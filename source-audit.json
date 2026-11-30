@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-04",
+  "auditedAt": "2026-11-30",
   "sources": [
     {
       "sourceName": "PTIT-KLTN Vietnamese Recipe Dataset",
@@ -151,6 +151,100 @@
       "importDecision": "export_complete_not_app_imported",
       "reviewedAt": "2026-11-14",
       "notes": "Published terms say all IP in site content belongs to Ajinomoto Vietnam and the content may not be used, copied or changed without consent (except cases under law). User confirmed permission for this project in chat on 2026-11-14; no document was attached to the repository. The local export keeps source image URLs but does not download image files. See the archive README and quality-report.json for schema, resume command and field coverage."
+    },
+    {
+      "sourceName": "Cookpad Vietnam — vegetarian search catalog and detail archive",
+      "sourceUrl": "https://cookpad.com/vn/tim-kiem/Chay",
+      "datasetUrl": ["https://cookpad.com/robots.txt", "https://cookpad.com/vn/dieu-khoan"],
+      "accessStatus": "3,920 unique recipe IDs discovered across 131 pages; detail HTML processed for 3,920/3,920 records; image download stopped at HTTP 503 without bypass",
+      "license": "Specific project permission reported by the user; the grant document and exact terms are not stored in this repository",
+      "redistributionAllowed": "user_confirmed_for_this_project; use remains subject to the actual grant terms",
+      "permissionScope": "User confirmed permission for recipe content and image use in this project on 2026-11-30; image rights are limited to the scope the user says was granted",
+      "attributionRequired": "Not established from a grant document; app records retain author and source URL",
+      "totalRecords": 3920,
+      "discoveredRecipeUrls": 3920,
+      "uniqueRecipes": 3920,
+      "hasInstructions": "3,920 detail records contain ingredient and instruction fields; completeness is source-level and does not certify recipe correctness",
+      "hasQuantities": "3,920 detail records contain ingredient entries; the source report does not guarantee every entry has a usable quantity",
+      "detailMetrics": {
+        "withDescription": 3919,
+        "withServings": 1715,
+        "withCookingTime": 1043,
+        "withCoverImage": 3879,
+        "withStepImages": 2274,
+        "stepImageUrlsIdentified": 6137
+      },
+      "imageMetrics": {
+        "imageUrlsIdentified": 10016,
+        "imageFilesDownloaded": 8149,
+        "downloadPending": 1867,
+        "recordsWithoutCoverImage": 41,
+        "stopReason": "HTTP 503; no access restriction was bypassed"
+      },
+      "dataQuality": "Search results are broad and were not verified as vegetarian. Detail data is archived separately; 41 records lack a cover image and 1,867 authorized image files remain pending after HTTP 503.",
+      "localExportPath": "data-archive/cookpad-vegetarian/recipes.jsonl",
+      "appCatalogPath": "public/data/cookpad/recipes.json",
+      "importDecision": "separate_app_catalog; not merged into the first-party production recipe dataset",
+      "permissionStatus": "USER_CONFIRMED_BY_OPERATOR; grant document not independently verified in repository",
+      "reviewedAt": "2026-11-30",
+      "notes": "Discovery and detail processing are complete in the archive. The app catalog is generated separately. Do not interpret discovery membership as vegetarian classification or source completeness as independent recipe validation. Metrics come from data-archive/cookpad-vegetarian/report.json."
+    },
+    {
+      "sourceName": "AnChay",
+      "sourceUrl": "https://anchay.com.vn/mon-chay",
+      "datasetUrl": "https://anchay.com.vn/mon-chay?page=1",
+      "accessStatus": "33 listed recipes found across 3 pages; all 33 detail pages fetched successfully",
+      "license": "User-reported project permission recorded in the source archive; no grant document is stored in this repository",
+      "redistributionAllowed": "user_reported_for_this_project; subject to the actual grant terms",
+      "attributionRequired": "Not established from a grant document; source author and URL are retained",
+      "totalRecords": 33,
+      "uniqueRecipes": 33,
+      "hasInstructions": "19/33 source records have complete instructions; 17 meet the archive's complete-recipe criteria",
+      "hasQuantities": "20/33 have complete quantities; 22/33 have complete ingredient lists",
+      "imageMetrics": {
+        "recipeSpecificHeroImages": 17,
+        "stepImages": 56,
+        "genericImageCandidatesNotUsed": 16
+      },
+      "dataQuality": "Archive reports 11 title duplicates against Cookpad but no ingredient-and-method duplicates. The app builder retains 15 complete catalog entries from this source archive.",
+      "localExportPath": "data-archive/anchay-source/recipes.jsonl",
+      "appCatalogPath": "public/data/anchay/index.json",
+      "importDecision": "complete_entries_in_separate_source_catalog",
+      "permissionStatus": "USER_REPORTED_PERMISSION; grant document not independently verified in repository",
+      "reviewedAt": "2026-11-30",
+      "notes": "Source data marks content and image rights as user-reported and not independently verified. Recipe records are transcribed from source and are not marked as cook-tested. Metrics come from data-archive/anchay-source/report.json."
+    },
+    {
+      "sourceName": "Wikibooks Cookbook",
+      "sourceUrl": "https://en.wikibooks.org/wiki/Category:Vegan_recipes",
+      "datasetUrl": "https://en.wikibooks.org/wiki/Wikibooks:Copyrights",
+      "accessStatus": "Public text; page-by-page license/history inspection required",
+      "license": "Most text CC BY-SA 4.0 and GFDL dual license, with page-specific exceptions possible",
+      "redistributionAllowed": "conditional_on_page_license_and_ShareAlike_compliance",
+      "attributionRequired": "yes",
+      "totalRecords": null,
+      "uniqueRecipes": null,
+      "hasInstructions": "not surveyed for this project",
+      "hasQuantities": "not surveyed for this project",
+      "dataQuality": "Candidate open recipe source; no recipes imported or sampled",
+      "importDecision": "reference_only",
+      "notes": "If adapting text, preserve attribution and CC BY-SA-compatible release. Images have separate licenses. Current app licensing compatibility has not been assessed."
+    },
+    {
+      "sourceName": "Wikimedia Commons — individual food images",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia/en",
+      "datasetUrl": "https://commons.wikimedia.org/w/api.php",
+      "accessStatus": "Public media catalog; no specific recipe image selected",
+      "license": "Varies per file; verify file page and rights for every image",
+      "redistributionAllowed": "conditional_on_individual_file_license",
+      "attributionRequired": "usually yes for CC BY/CC BY-SA; read exact file terms",
+      "totalRecords": null,
+      "uniqueRecipes": null,
+      "hasInstructions": false,
+      "hasQuantities": false,
+      "dataQuality": "Image source candidate only; not a recipe source and not evidence a photo depicts the exact prepared dish",
+      "importDecision": "reference_only",
+      "notes": "Store author, source file page, exact license URL and attribution. Verify dish identity manually; no images downloaded."
     }
   ]
 }
