@@ -1,4 +1,4 @@
-const CACHE = "fresh-shell-v14";
+const CACHE = "fresh-shell-v16";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -63,6 +63,18 @@ self.addEventListener("fetch", (event) => {
 
   if (requestUrl.pathname === "/data/youtube/catalog.json") {
     event.respondWith(fetch(event.request, { cache: "no-store" }).catch(() => Response.error()));
+    return;
+  }
+  if (requestUrl.pathname.startsWith("/data/cookpad/")) {
+    event.respondWith(caches.open(CACHE).then(async (cache) => {
+      try {
+        const response = await fetch(event.request, { cache: "no-store" });
+        if (response.ok) await cache.put(event.request, response.clone());
+        return response;
+      } catch {
+        return (await cache.match(event.request)) || Response.error();
+      }
+    }));
     return;
   }
   if (

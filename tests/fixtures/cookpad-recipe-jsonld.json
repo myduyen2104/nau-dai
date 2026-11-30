@@ -1,0 +1,12 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": "Fixture recipe",
+  "description": "Fixture description",
+  "url": "https://cookpad.com/vn/cong-thuc/25588890",
+  "image": "https://img-global.cpcdn.com/recipes/example/1200x630/photo.jpg",
+  "author": { "@type": "Person", "name": "Fixture author" },
+  "recipeYield": "2 người",
+  "recipeIngredient": ["1 muỗng dầu"],
+  "recipeInstructions": [{ "@type": "HowToStep", "text": "Fixture step", "image": "https://img-global.cpcdn.com/steps/example/photo.jpg" }]
+}

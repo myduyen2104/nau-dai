@@ -3,6 +3,54 @@
   "records": [
     {
       "source": "mnnm",
+      "recipeId": "monngonmoingay:canh-suon-heo-ham-dau-tuoi",
+      "thumbPath": "/images/sources/mnnm/canh-suon-heo-ham-dau-tuoi-thumb.webp",
+      "cardImagePath": "/images/sources/mnnm/canh-suon-heo-ham-dau-tuoi-card.webp",
+      "imagePath": "/images/sources/mnnm/canh-suon-heo-ham-dau-tuoi-detail.webp",
+      "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/11/CANH-SUON-HAM-DAU-TUOI.png"
+    },
+    {
+      "source": "mnnm",
+      "recipeId": "monngonmoingay:goi-muc-khoai-mon-xot-chanh-day",
+      "thumbPath": "/images/sources/mnnm/goi-muc-khoai-mon-xot-chanh-day-thumb.webp",
+      "cardImagePath": "/images/sources/mnnm/goi-muc-khoai-mon-xot-chanh-day-card.webp",
+      "imagePath": "/images/sources/mnnm/goi-muc-khoai-mon-xot-chanh-day-detail.webp",
+      "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/11/GOI-MUC-CHANH-DAY.png"
+    },
+    {
+      "source": "mnnm",
+      "recipeId": "monngonmoingay:ga-nuong-han-quoc",
+      "thumbPath": "/images/sources/mnnm/ga-nuong-han-quoc-thumb.webp",
+      "cardImagePath": "/images/sources/mnnm/ga-nuong-han-quoc-card.webp",
+      "imagePath": "/images/sources/mnnm/ga-nuong-han-quoc-detail.webp",
+      "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/11/GA-NUONG-HAN-QUOC.png"
+    },
+    {
+      "source": "mnnm",
+      "recipeId": "monngonmoingay:canh-hen-nau-me",
+      "thumbPath": "/images/sources/mnnm/canh-hen-nau-me-thumb.webp",
+      "cardImagePath": "/images/sources/mnnm/canh-hen-nau-me-card.webp",
+      "imagePath": "/images/sources/mnnm/canh-hen-nau-me-detail.webp",
+      "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/11/CANH-HEN-NAU-ME-.png"
+    },
+    {
+      "source": "mnnm",
+      "recipeId": "monngonmoingay:sup-gyoza-miso-cay",
+      "thumbPath": "/images/sources/mnnm/sup-gyoza-miso-cay-thumb.webp",
+      "cardImagePath": "/images/sources/mnnm/sup-gyoza-miso-cay-card.webp",
+      "imagePath": "/images/sources/mnnm/sup-gyoza-miso-cay-detail.webp",
+      "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/10/Sup-Gyoza-Miso-Cay.png"
+    },
+    {
+      "source": "mnnm",
+      "recipeId": "monngonmoingay:salad-uc-ga-xot-viet-quat",
+      "thumbPath": "/images/sources/mnnm/salad-uc-ga-xot-viet-quat-thumb.webp",
+      "cardImagePath": "/images/sources/mnnm/salad-uc-ga-xot-viet-quat-card.webp",
+      "imagePath": "/images/sources/mnnm/salad-uc-ga-xot-viet-quat-detail.webp",
+      "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/10/Salad-Uc-Ga-Xot-Viet-Quat-2.png"
+    },
+    {
+      "source": "mnnm",
       "recipeId": "monngonmoingay:suon-cong-nuong-rau-cu",
       "thumbPath": "/images/sources/mnnm/suon-cong-nuong-rau-cu-thumb.webp",
       "cardImagePath": "/images/sources/mnnm/suon-cong-nuong-rau-cu-card.webp",
@@ -16,14 +64,6 @@
       "cardImagePath": "/images/sources/mnnm/thit-bo-xao-dau-rong-sa-te-card.webp",
       "imagePath": "/images/sources/mnnm/thit-bo-xao-dau-rong-sa-te-detail.webp",
       "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/09/Thit-Bo-Xao-Dau-Rong-Sa-Te.png"
-    },
-    {
-      "source": "mnnm",
-      "recipeId": "monngonmoingay:gyoza-chien-gion",
-      "thumbPath": "/images/sources/mnnm/gyoza-chien-gion-thumb.webp",
-      "cardImagePath": "/images/sources/mnnm/gyoza-chien-gion-card.webp",
-      "imagePath": "/images/sources/mnnm/gyoza-chien-gion-detail.webp",
-      "sourceUrl": "https://monngonmoingay.com/wp-content/uploads/2026/09/Gyoza-Chien-Gion.png"
     },
     {
       "source": "knorr",

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "stage": "REVIEW_ONLY",
+  "authorship": "Original Nấu Đại Đi development drafts, independently authored; not derived from Cookpad or Wikibooks recipe text",
+  "defaultReviewStatus": "NEEDS_REVIEW",
+  "defaultDietStatus": "NEEDS_INGREDIENT_REVIEW",
+  "defaultImageStatus": "IMAGE_PENDING",
+  "recipes": [
+    {
+      "id": "review-cp-001",
+      "name": "Cơm nắm đậu gà sả và rau củ",
+      "servings": 2,
+      "prepMinutes": 20,
+      "cookMinutes": 25,
+      "dietaryClassification": "VEGAN_CANDIDATE",
+      "containsAlliums": true,
+      "ingredients": [
+        {"name":"Gạo lứt","quantity":150,"unit":"g"}, {"name":"Đậu gà chín","quantity":160,"unit":"g"}, {"name":"Cà rốt","quantity":60,"unit":"g"}, {"name":"Sả băm","quantity":12,"unit":"g"}, {"name":"Nước tương","quantity":12,"unit":"ml"}, {"name":"Dầu mè","quantity":5,"unit":"ml"}, {"name":"Mè rang","quantity":5,"unit":"g"}, {"name":"Muối","quantity":2,"unit":"g"}
+      ],
+      "steps": ["Vo gạo lứt, ngâm 30 phút nếu có thời gian; nấu với 330 ml nước đến khi hạt mềm và ráo.", "Áp chảo sả với dầu mè 30 giây, thêm cà rốt thái hạt lựu và 30 ml nước; nấu 4–5 phút.", "Cho đậu gà và nước tương vào, đảo nhẹ 2 phút; nêm muối rồi trộn cùng cơm.", "Để hỗn hợp nguội bớt, nắm thành 6 phần; rắc mè rang trước khi dùng."],
+      "image": {"status":"IMAGE_PENDING","plan":"Tạo ảnh minh họa riêng sau khi công thức được bếp thử duyệt; caption phải ghi ảnh minh họa AI, không phải ảnh món thật."}
+    },
+    {
+      "id": "review-cp-002",
+      "name": "Nấm bào ngư nướng sả đậu phộng",
+      "servings": 2,
+      "prepMinutes": 15,
+      "cookMinutes": 18,
+      "dietaryClassification": "VEGAN_CANDIDATE",
+      "containsAlliums": true,
+      "ingredients": [
+        {"name":"Nấm bào ngư","quantity":300,"unit":"g"}, {"name":"Sả băm","quantity":15,"unit":"g"}, {"name":"Nước tương","quantity":15,"unit":"ml"}, {"name":"Dầu ăn","quantity":10,"unit":"ml"}, {"name":"Đường","quantity":5,"unit":"g"}, {"name":"Đậu phộng rang","quantity":20,"unit":"g"}, {"name":"Ớt","quantity":3,"unit":"g"}, {"name":"Nước cốt chanh","quantity":10,"unit":"ml"}
+      ],
+      "steps": ["Làm nóng lò ở 220°C; xé nấm thành miếng lớn và thấm khô.", "Trộn sả, nước tương, dầu, đường và ớt; áo đều nấm, để 10 phút.", "Trải nấm thành lớp đơn trên khay, nướng 12–15 phút và lật một lần đến khi cạnh vàng.", "Rưới chanh, rắc đậu phộng giã dập; kiểm tra độ mặn trước khi phục vụ."],
+      "image": {"status":"IMAGE_PENDING","plan":"Tạo ảnh minh họa riêng sau kiểm duyệt; không lấy ảnh Cookpad."}
+    },
+    {
+      "id": "review-cp-003",
+      "name": "Bắp cải cuộn đậu hũ và nấm hấp",
+      "servings": 2,
+      "prepMinutes": 25,
+      "cookMinutes": 15,
+      "dietaryClassification": "VEGAN_CANDIDATE",
+      "containsAlliums": true,
+      "ingredients": [
+        {"name":"Lá bắp cải lớn","quantity":8,"unit":"lá"}, {"name":"Đậu hũ chắc","quantity":180,"unit":"g"}, {"name":"Nấm mèo khô","quantity":5,"unit":"g"}, {"name":"Nấm hương tươi","quantity":80,"unit":"g"}, {"name":"Hành boa rô","quantity":15,"unit":"g"}, {"name":"Nước tương","quantity":10,"unit":"ml"}, {"name":"Bột bắp","quantity":5,"unit":"g"}, {"name":"Tiêu","quantity":1,"unit":"g"}
+      ],
+      "steps": ["Ngâm nấm mèo 15 phút, vắt ráo và băm nhỏ; chần lá bắp cải 1 phút rồi để ráo.", "Nghiền đậu hũ, trộn với nấm, boa rô, nước tương, bột bắp và tiêu.", "Chia nhân lên 8 lá, gấp hai bên và cuộn chặt; đặt mép cuộn xuống xửng.", "Hấp trên nước sôi 12–15 phút đến khi nhân nóng đều; dùng cùng nước tương pha loãng."],
+      "image": {"status":"IMAGE_PENDING","plan":"Ảnh món thật do bếp thử chụp hoặc minh họa AI có nhãn."}
+    },
+    {
+      "id": "review-cp-004",
+      "name": "Súp khoai môn đậu trắng và nấm",
+      "servings": 2,
+      "prepMinutes": 15,
+      "cookMinutes": 30,
+      "dietaryClassification": "VEGAN_CANDIDATE",
+      "containsAlliums": true,
+      "ingredients": [
+        {"name":"Khoai môn","quantity":220,"unit":"g"}, {"name":"Đậu trắng chín","quantity":120,"unit":"g"}, {"name":"Nấm hương tươi","quantity":100,"unit":"g"}, {"name":"Hành boa rô","quantity":20,"unit":"g"}, {"name":"Nước dùng rau củ","quantity":600,"unit":"ml"}, {"name":"Nước cốt dừa","quantity":60,"unit":"ml"}, {"name":"Dầu ăn","quantity":5,"unit":"ml"}, {"name":"Muối","quantity":3,"unit":"g"}
+      ],
+      "steps": ["Gọt khoai môn, cắt khối 2 cm; lau khô tay và dao sau sơ chế.", "Phi boa rô với dầu 1 phút, cho nấm vào đảo 3 phút.", "Thêm khoai và nước dùng, đun nhỏ lửa 18–22 phút đến khi khoai mềm.", "Cho đậu trắng và nước cốt dừa vào, nấu thêm 3 phút; nêm muối và tắt bếp."],
+      "image": {"status":"IMAGE_PENDING","plan":"Tạo ảnh minh họa riêng sau khi xác nhận thành phẩm thực tế."}
+    },
+    {
+      "id": "review-cp-005",
+      "name": "Gỏi củ sen cam và đậu phộng",
+      "servings": 2,
+      "prepMinutes": 25,
+      "cookMinutes": 5,
+      "dietaryClassification": "VEGAN_CANDIDATE",
+      "containsAlliums": false,
+      "ingredients": [
+        {"name":"Củ sen","quantity":180,"unit":"g"}, {"name":"Cam","quantity":150,"unit":"g"}, {"name":"Cà rốt","quantity":60,"unit":"g"}, {"name":"Đậu phộng rang","quantity":20,"unit":"g"}, {"name":"Nước cốt chanh","quantity":15,"unit":"ml"}, {"name":"Đường","quantity":8,"unit":"g"}, {"name":"Muối","quantity":2,"unit":"g"}, {"name":"Rau húng","quantity":8,"unit":"g"}
+      ],
+      "steps": ["Gọt củ sen, thái lát mỏng; luộc trong nước sôi 3–4 phút rồi làm nguội nhanh.", "Tách cam lấy múi, bào sợi cà rốt; trộn chanh, đường và muối thành nước trộn.", "Trộn củ sen, cà rốt với nước trộn 5 phút; thêm cam và rau húng, đảo nhẹ.", "Rắc đậu phộng ngay trước khi ăn để giữ độ giòn."],
+      "image": {"status":"IMAGE_PENDING","plan":"Ảnh chụp món hoàn thiện sau bếp thử hoặc hình minh họa AI có nhãn."}
+    },
+    {
+      "id": "review-cp-006",
+      "name": "Cháo gạo lứt bí đỏ nấm đậu",
+      "servings": 2,
+      "prepMinutes": 10,
+      "cookMinutes": 45,
+      "dietaryClassification": "VEGAN_CANDIDATE",
+      "containsAlliums": false,
+      "ingredients": [
+        {"name":"Gạo lứt","quantity":100,"unit":"g"}, {"name":"Bí đỏ","quantity":180,"unit":"g"}, {"name":"Đậu xanh cà vỏ","quantity":50,"unit":"g"}, {"name":"Nấm rơm","quantity":100,"unit":"g"}, {"name":"Nước","quantity":1000,"unit":"ml"}, {"name":"Gừng","quantity":8,"unit":"g"}, {"name":"Muối","quantity":3,"unit":"g"}, {"name":"Dầu mè","quantity":5,"unit":"ml"}
+      ],
+      "steps": ["Vo gạo và đậu xanh; ngâm riêng 20 phút nếu muốn rút ngắn thời gian nấu.", "Cho gạo, đậu và nước vào nồi, đun sôi rồi hạ nhỏ lửa, khuấy định kỳ 30 phút.", "Thêm bí đỏ cắt khối, nấm và gừng thái sợi; nấu 12–15 phút đến khi bí mềm.", "Nêm muối, tắt bếp và thêm dầu mè; điều chỉnh nước nóng nếu cháo đặc hơn mong muốn."],
+      "image": {"status":"IMAGE_PENDING","plan":"Tạo ảnh minh họa riêng, không khẳng định là ảnh chụp thành phẩm."}
+    }
+  ]
+}

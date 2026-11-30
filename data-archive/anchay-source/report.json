@@ -1,0 +1,320 @@
+{
+  "source": "AnChay",
+  "discovered": 33,
+  "detail_pages_ok": 33,
+  "detail_failures": [],
+  "complete_ingredients": 22,
+  "complete_quantities": 20,
+  "complete_instructions": 19,
+  "with_servings": 33,
+  "with_prep_time": 33,
+  "with_cook_time": 33,
+  "complete_recipes": 17,
+  "complete_recipe_ids": [
+    "anchay:34",
+    "anchay:33",
+    "anchay:32",
+    "anchay:30",
+    "anchay:29",
+    "anchay:28",
+    "anchay:27",
+    "anchay:26",
+    "anchay:24",
+    "anchay:23",
+    "anchay:22",
+    "anchay:21",
+    "anchay:20",
+    "anchay:15",
+    "anchay:8",
+    "anchay:2",
+    "anchay:1"
+  ],
+  "recipe_specific_hero_images": 17,
+  "step_images": 56,
+  "generic_image_candidates_not_used": 16,
+  "with_nutrition": 33,
+  "duplicates_by_normalized_title": [
+    {
+      "id": "anchay:33",
+      "name": "Hủ tíu chay",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.091,
+          "same_ingredient_set": false,
+          "method_similarity": 0.038,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": 0.009,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": 0.013,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:32",
+      "name": "Salad Kiều Mạch Chay",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": 0.021,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:31",
+      "name": "Canh Chua Đậu Rồng Nấm Chay",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.053,
+          "same_ingredient_set": false,
+          "method_similarity": 0.027,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:24",
+      "name": "Bún trộn chay",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.111,
+          "same_ingredient_set": false,
+          "method_similarity": 0.086,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.176,
+          "same_ingredient_set": false,
+          "method_similarity": 0.027,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": 0.033,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": 0.019,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.13,
+          "same_ingredient_set": false,
+          "method_similarity": 0.038,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.048,
+          "same_ingredient_set": false,
+          "method_similarity": 0.017,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.167,
+          "same_ingredient_set": false,
+          "method_similarity": 0.057,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.143,
+          "same_ingredient_set": false,
+          "method_similarity": 0.023,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:21",
+      "name": "Gói chay thập cẩm",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": 0.03,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:17",
+      "name": "Bún chả giò chay",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:16",
+      "name": "Nấm đùi gà kho gừng",
+      "existing_sources": [
+        "data-archive/monngonmoingay_source_2026-11-14/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:15",
+      "name": "Canh rong biển hạt sen",
+      "existing_sources": [
+        "data-archive/monngonmoingay_source_2026-11-14/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/monngonmoingay_source_2026-11-14/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": 0.036,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:13",
+      "name": "Bún bò Huế chay",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl",
+        "data-archive/monngonmoingay_source_2026-11-14/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:8",
+      "name": "Lẩu nấm chay thập cẩm",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.217,
+          "same_ingredient_set": false,
+          "method_similarity": 0.075,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    },
+    {
+      "id": "anchay:6",
+      "name": "Gỏi cuốn ngũ sắc chay",
+      "existing_sources": [
+        "data-archive/cookpad-vegetarian/recipes.jsonl"
+      ],
+      "ingredient_comparisons": [
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.083,
+          "same_ingredient_set": false,
+          "method_similarity": null,
+          "same_method": false
+        },
+        {
+          "source": "data-archive/cookpad-vegetarian/recipes.jsonl",
+          "ingredient_jaccard": 0.0,
+          "same_ingredient_set": false,
+          "method_similarity": null,
+          "same_method": false
+        }
+      ],
+      "match_type": "normalized_title_collision; review ingredient similarity and cooking method before merge"
+    }
+  ],
+  "possible_duplicates_by_ingredients_and_method": 0,
+  "missing_ingredients": [
+    "anchay:19",
+    "anchay:17",
+    "anchay:16",
+    "anchay:14",
+    "anchay:13",
+    "anchay:12",
+    "anchay:11",
+    "anchay:10",
+    "anchay:9",
+    "anchay:7",
+    "anchay:5"
+  ],
+  "missing_steps": [
+    "anchay:19",
+    "anchay:17",
+    "anchay:16",
+    "anchay:14",
+    "anchay:13",
+    "anchay:12",
+    "anchay:11",
+    "anchay:10",
+    "anchay:9",
+    "anchay:7",
+    "anchay:6",
+    "anchay:5",
+    "anchay:4",
+    "anchay:3"
+  ],
+  "missing_images": [
+    "anchay:20",
+    "anchay:19",
+    "anchay:17",
+    "anchay:16",
+    "anchay:14",
+    "anchay:13",
+    "anchay:12",
+    "anchay:11",
+    "anchay:10",
+    "anchay:9",
+    "anchay:7",
+    "anchay:6",
+    "anchay:5",
+    "anchay:4",
+    "anchay:3",
+    "anchay:1"
+  ]
+}

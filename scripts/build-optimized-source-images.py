@@ -44,6 +44,25 @@ def process_image(img_bytes, base_name, out_dir):
         "imagePath": f"/{detail_rel}"
     }
 
+def local_image_paths(base_name, out_dir):
+    directory = os.path.join(ROOT, "public", out_dir)
+    return {
+        "thumbPath": os.path.join(directory, f"{base_name}-thumb.webp"),
+        "cardImagePath": os.path.join(directory, f"{base_name}-card.webp"),
+        "imagePath": os.path.join(directory, f"{base_name}-detail.webp"),
+    }
+
+def ensure_image_variants(base_name, out_dir):
+    paths = local_image_paths(base_name, out_dir)
+    if all(os.path.isfile(path) and os.path.getsize(path) > 0 for path in paths.values()):
+        return True
+    source_path = next((paths[key] for key in ("imagePath", "cardImagePath", "thumbPath") if os.path.isfile(paths[key]) and os.path.getsize(paths[key]) > 0), None)
+    if not source_path:
+        return False
+    with open(source_path, "rb") as image_file:
+        process_image(image_file.read(), base_name, out_dir)
+    return all(os.path.isfile(path) and os.path.getsize(path) > 0 for path in paths.values())
+
 def main():
     records = []
     
@@ -57,8 +76,7 @@ def main():
             if not url or not r_id:
                 continue
             slug = r_id.split(":")[-1]
-            card_file = os.path.join(ROOT, "public/images/sources/mnnm", f"{slug}-card.webp")
-            if os.path.exists(card_file):
+            if ensure_image_variants(slug, "images/sources/mnnm"):
                 records.append({
                     "source": "mnnm",
                     "recipeId": r_id,
@@ -93,8 +111,7 @@ def main():
             if not r_id:
                 continue
             slug = r_id.split(":")[-1]
-            card_file = os.path.join(ROOT, "public/images/sources/knorr", f"{slug}-card.webp")
-            if os.path.exists(card_file):
+            if ensure_image_variants(slug, "images/sources/knorr"):
                 records.append({
                     "source": "knorr",
                     "recipeId": r_id,

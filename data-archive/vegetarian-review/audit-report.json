@@ -1,0 +1,389 @@
+{
+  "generatedAt": "2026-11-27T02:52:06.693Z",
+  "sourceCatalog": {
+    "recipeCount": 40,
+    "ingredientCount": 167
+  },
+  "existingCatalogClassification": {
+    "potentialVegetarianOrVegan": 6,
+    "veganCandidates": 5,
+    "lactoVegetarian": 1,
+    "ovoVegetarian": 0,
+    "lactoOvoVegetarian": 0,
+    "notVegetarian": 29,
+    "unknown": 5,
+    "explicitlyDietReviewed": 0,
+    "eligibleForVegetarianDisplay": 0,
+    "methodology": "Conservative name/category scan only; potential candidates still require ingredient provenance and human review. Missing or unmapped ingredient IDs classify as UNKNOWN."
+  },
+  "reviewStage": {
+    "originalDraftCount": 6,
+    "completeQuantityDrafts": 6,
+    "draftsWithSteps": 6,
+    "exactDuplicates": 0,
+    "nearDuplicatePairs": [],
+    "productionEligible": 0,
+    "reason": "All are untested editorial drafts with NEEDS_REVIEW dietary status and IMAGE_PENDING."
+  },
+  "cookpadReference": {
+    "metadataRecords": 30,
+    "status": "reference only; excluded from app dataset",
+    "contentRightsVerified": 0,
+    "imageRightsVerified": 0
+  },
+  "productionCounts": {
+    "currentProductionRecipes": 40,
+    "productionVegetarianRecipesAdded": 0,
+    "totalRecipesEligibleForVegetarianDisplay": 0
+  },
+  "classifications": [
+    {
+      "id": "carrot-egg",
+      "name": "Trứng xào cà rốt",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "tomato-egg",
+      "name": "Trứng xào cà chua",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "noodle-egg",
+      "name": "Mì xào trứng ốp la",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "tofu-tomato",
+      "name": "Đậu hũ sốt cà",
+      "classification": "VEGAN_CANDIDATE",
+      "confidence": "medium",
+      "hasAlliums": true
+    },
+    {
+      "id": "garlic-greens",
+      "name": "Cải ngọt xào tỏi",
+      "classification": "UNKNOWN",
+      "confidence": "low",
+      "hasAlliums": true
+    },
+    {
+      "id": "cabbage-egg",
+      "name": "Bắp cải xào trứng",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "chicken-carrot",
+      "name": "Su su cà rốt xào thịt gà",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "pork-cabbage",
+      "name": "Bắp cải xào thịt băm",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "beef-tomato",
+      "name": "Bò xào cà chua",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "shrimp-greens",
+      "name": "Tôm xào cà chua rau cải",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "pumpkin-soup",
+      "name": "Canh bí đỏ nấu tôm tươi",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "potato-soup",
+      "name": "Canh khoai tây cà rốt thịt băm",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "bread-egg",
+      "name": "Bánh mì trứng ốp la rau củ",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "cucumber-salad",
+      "name": "Salad dưa leo sốt giấm",
+      "classification": "VEGAN_CANDIDATE",
+      "confidence": "medium",
+      "hasAlliums": true
+    },
+    {
+      "id": "fried-rice",
+      "name": "Cơm rang trứng",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "garlic-noodle",
+      "name": "Mì xào rau cải",
+      "classification": "UNKNOWN",
+      "confidence": "low",
+      "hasAlliums": true
+    },
+    {
+      "id": "glass-noodle-stir",
+      "name": "Miến xào rau củ chay",
+      "classification": "UNKNOWN",
+      "confidence": "low",
+      "hasAlliums": true
+    },
+    {
+      "id": "glass-noodle-soup",
+      "name": "Miến nước rau củ",
+      "classification": "VEGAN_CANDIDATE",
+      "confidence": "medium",
+      "hasAlliums": true
+    },
+    {
+      "id": "carrot-salad",
+      "name": "Gỏi bắp cải cà rốt chay",
+      "classification": "VEGAN_CANDIDATE",
+      "confidence": "medium",
+      "hasAlliums": true
+    },
+    {
+      "id": "mushroom-egg",
+      "name": "Trứng gà non xào nấm",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "tofu-greens",
+      "name": "Đậu hũ xào cải thìa",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": false
+    },
+    {
+      "id": "shrimp-tomato",
+      "name": "Tôm sốt cà chua và tỏi",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "fish-boil",
+      "name": "Cá diêu hồng hấp gừng hành",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "potato-egg",
+      "name": "Khoai tây xào trứng",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "tomato-soup",
+      "name": "Canh cà chua trứng",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "coconut-pumpkin",
+      "name": "Canh bí đỏ nấu nước cốt dừa chay",
+      "classification": "UNKNOWN",
+      "confidence": "low",
+      "hasAlliums": true
+    },
+    {
+      "id": "peanut-noodle",
+      "name": "Mì Ý trộn sốt đậu phộng",
+      "classification": "VEGAN_CANDIDATE",
+      "confidence": "medium",
+      "hasAlliums": true
+    },
+    {
+      "id": "cabbage-soup",
+      "name": "Canh bắp cải thịt bằm",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "egg-steam",
+      "name": "Trứng hấp mềm",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "potato-mash",
+      "name": "Khoai tây nghiền bơ",
+      "classification": "LACTO_VEGETARIAN",
+      "confidence": "medium",
+      "hasAlliums": false
+    },
+    {
+      "id": "corn-egg",
+      "name": "Bắp xào trứng",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "pasta-tomato",
+      "name": "Mì Ý xào rau củ",
+      "classification": "UNKNOWN",
+      "confidence": "low",
+      "hasAlliums": true
+    },
+    {
+      "id": "chicken-soup",
+      "name": "Canh gà rau củ",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "shrimp-noodle",
+      "name": "Mì nước tôm trứng",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": false
+    },
+    {
+      "id": "rice-cooker-cheese-flan",
+      "name": "Bánh flan phô mai nồi cơm điện",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": false
+    },
+    {
+      "id": "rice-cooker-yogurt-sponge",
+      "name": "Bánh bông lan sữa chua nồi cơm điện",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": false
+    },
+    {
+      "id": "air-fryer-honey-chicken-feet",
+      "name": "Chân gà nướng mật ong nồi chiên không dầu",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": false
+    },
+    {
+      "id": "air-fryer-lemon-butter-salmon",
+      "name": "Cá hồi nướng giấy bạc sốt bơ tỏi chanh",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    },
+    {
+      "id": "air-fryer-sweet-potato-cheese-sticks",
+      "name": "Bánh khoai lang que nhân phô mai nồi chiên không dầu",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": false
+    },
+    {
+      "id": "rice-cooker-hainanese-chicken-rice",
+      "name": "Cơm gà Hải Nam nấu bằng nồi cơm điện",
+      "classification": "NOT_VEGETARIAN",
+      "confidence": "high",
+      "hasAlliums": true
+    }
+  ],
+  "draftChecks": [
+    {
+      "id": "review-cp-001",
+      "name": "Cơm nắm đậu gà sả và rau củ",
+      "exactDuplicate": null,
+      "similarNames": [],
+      "similarIngredientSets": [],
+      "fullQuantities": true,
+      "hasSteps": true,
+      "status": "NEEDS_REVIEW",
+      "eligibleForProduction": false
+    },
+    {
+      "id": "review-cp-002",
+      "name": "Nấm bào ngư nướng sả đậu phộng",
+      "exactDuplicate": null,
+      "similarNames": [],
+      "similarIngredientSets": [],
+      "fullQuantities": true,
+      "hasSteps": true,
+      "status": "NEEDS_REVIEW",
+      "eligibleForProduction": false
+    },
+    {
+      "id": "review-cp-003",
+      "name": "Bắp cải cuộn đậu hũ và nấm hấp",
+      "exactDuplicate": null,
+      "similarNames": [],
+      "similarIngredientSets": [],
+      "fullQuantities": true,
+      "hasSteps": true,
+      "status": "NEEDS_REVIEW",
+      "eligibleForProduction": false
+    },
+    {
+      "id": "review-cp-004",
+      "name": "Súp khoai môn đậu trắng và nấm",
+      "exactDuplicate": null,
+      "similarNames": [],
+      "similarIngredientSets": [],
+      "fullQuantities": true,
+      "hasSteps": true,
+      "status": "NEEDS_REVIEW",
+      "eligibleForProduction": false
+    },
+    {
+      "id": "review-cp-005",
+      "name": "Gỏi củ sen cam và đậu phộng",
+      "exactDuplicate": null,
+      "similarNames": [],
+      "similarIngredientSets": [],
+      "fullQuantities": true,
+      "hasSteps": true,
+      "status": "NEEDS_REVIEW",
+      "eligibleForProduction": false
+    },
+    {
+      "id": "review-cp-006",
+      "name": "Cháo gạo lứt bí đỏ nấm đậu",
+      "exactDuplicate": null,
+      "similarNames": [],
+      "similarIngredientSets": [],
+      "fullQuantities": true,
+      "hasSteps": true,
+      "status": "NEEDS_REVIEW",
+      "eligibleForProduction": false
+    }
+  ]
+}
