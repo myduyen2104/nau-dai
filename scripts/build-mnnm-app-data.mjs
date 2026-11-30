@@ -32,6 +32,14 @@ function ingredientNames(recipe) {
   return [...new Set((recipe.ingredients ?? []).map((ingredient) => decodeHtml(ingredient.name?.trim() ?? "")).filter(Boolean))];
 }
 
+function hasInstructionContent(section) {
+  const steps = (section.steps ?? []).map((step) => decodeHtml(step).trim()).filter(Boolean);
+  if (steps.length) return true;
+  const text = decodeHtml(section.text ?? "").trim();
+  const label = decodeHtml(section.name ?? section.key ?? "").trim().replace(/[:：]+$/u, "");
+  return Boolean(text && text.replace(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}\\s*[:：]?`, "iu"), "").trim());
+}
+
 function imageSizeScore(url) {
   const parsed = new URL(url);
   const file = parsed.pathname.split("/").pop() ?? "";
@@ -96,9 +104,9 @@ for (const line of sourceLines) {
     category: categoryFor(recipe.tags),
     tags: (recipe.tags ?? []).map((tag) => decodeHtml(tag)),
     ingredient_names: names,
-    ingredient_count: names.length,
-    has_ingredients: normalizedIngredients.length > 0,
-    has_instructions: sections.some((section) => section.steps.length > 0 || section.text.trim()),
+    ingredient_count: normalizedIngredients.filter((ingredient) => ingredient.kind !== "product").length,
+    has_ingredients: normalizedIngredients.some((ingredient) => ingredient.kind !== "product" && ingredient.name.trim()),
+    has_instructions: (recipe.instruction_sections ?? []).some(hasInstructionContent),
     prep_time: recipe.prep_time ?? null,
     cook_time: recipe.cook_time ?? null,
     total_time: recipe.total_time ?? null,
