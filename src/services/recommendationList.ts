@@ -5,7 +5,7 @@ import { normalizeVietnamese } from "../utils/ingredientMatcher.ts";
 export type RecommendationListFilters = {
   query?: string;
   category?: string;
-  source?: "all" | "internal" | "copper" | "mnnm" | "knorr" | "other";
+  source?: "all" | "internal" | "copper" | "mnnm" | "knorr" | "cookpad" | "anchay" | "other";
   match?: "all" | "high" | "medium" | "low";
   matchedOnly?: boolean;
   quickOnly?: boolean;
@@ -26,9 +26,11 @@ export function uniqueRecommendationsByRecipeTitle<T>(items: T[], getTitle: (ite
   });
 }
 
-export function recommendationSource(recipe: Recipe): "internal" | "copper" | "mnnm" | "knorr" {
+export function recommendationSource(recipe: Recipe): "internal" | "copper" | "mnnm" | "knorr" | "cookpad" | "anchay" {
   if (recipe.source.title === "Món Ngon Mỗi Ngày") return "mnnm";
   if (recipe.source.title === "Knorr Việt Nam") return "knorr";
+  if (recipe.source.title === "Cookpad") return "cookpad";
+  if (recipe.source.title === "AnChay") return "anchay";
   if (recipe.id.startsWith("copper:") || recipe.source.title.toLocaleLowerCase("en").includes("copper")) return "copper";
   return "internal";
 }

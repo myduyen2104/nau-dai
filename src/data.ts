@@ -514,11 +514,12 @@ export type RecipeIngredient = {
   note?: string;
   instructionAdded?: boolean;
 };
-export type RecipeStep = { order: number; instruction: string; durationMinutes?: number };
+export type RecipeStep = { order: number; instruction: string; durationMinutes?: number; imageUrl?: string };
 export type Recipe = {
   id: string;
   slug: string;
   name: string;
+  author?: string;
   emoji: string;
   imageUrl?: string;
   imageFallbacks?: string[];
@@ -533,6 +534,7 @@ export type Recipe = {
   totalTime: number | null;
   difficulty: string;
   servings: number | null;
+  nutritionPerServing?: Record<string, number>;
   required: string[];
   optional: string[];
   ingredients: RecipeIngredient[];

@@ -86,7 +86,7 @@ function safeForPreferences(food: PantryFood, preferences: FlexiblePreferences):
   return true;
 }
 
-type CreativeRecipeKind = "tofu-tomato" | "tomato-egg" | "potato-egg" | "eggplant-pork" | "tomato-stuffed-pork" | "cabbage-pork-rolls" | "steamed-egg-mushroom" | "yam-fish-ball-soup" | "cha-lua-sprout-stir" | "crispy-dumpling-greens" | "dumpling-soup-greens" | "roast-duck-rice" | "roast-duck-bread" | "roast-duck-greens" | "pha-lau-bread" | "pha-lau-noodle" | "lap-xuong-quail-egg" | "egg-lap-xuong" | "frozen-fried-chicken" | "frozen-fried-chicken-rice" | "glass-noodle-stir-fry" | "fresh-noodle-stir-fry" | "rice-lap-xuong" | "fried-nem-chua-rice-chayote-greens" | "nui-fish-ball-tomato";
+type CreativeRecipeKind = "tofu-tomato" | "tomato-egg" | "potato-egg" | "eggplant-pork" | "tomato-stuffed-pork" | "cabbage-pork-rolls" | "steamed-egg-mushroom" | "yam-fish-ball-soup" | "cha-lua-sprout-stir" | "crispy-dumpling-greens" | "dumpling-soup-greens" | "roast-duck-rice" | "roast-duck-bread" | "roast-duck-greens" | "pha-lau-bread" | "pha-lau-noodle" | "lap-xuong-quail-egg" | "egg-lap-xuong" | "frozen-fried-chicken" | "frozen-fried-chicken-rice" | "glass-noodle-stir-fry" | "fresh-noodle-stir-fry" | "rice-lap-xuong" | "fried-nem-chua-rice-chayote-greens" | "nui-fish-ball-tomato" | "tofu-greens-soup" | "tofu-pork-braise" | "egg-greens-fry";
 type CreativeRecipePreset = Pick<Recipe, "name" | "category" | "emoji" | "method" | "minutes" | "equipment"> & { steps: string[]; tips: string[] };
 
 function creativePreset(kind: CreativeRecipeKind, foods: PantryFood[]): CreativeRecipePreset {
@@ -97,6 +97,7 @@ function creativePreset(kind: CreativeRecipeKind, foods: PantryFood[]): Creative
   const potato = food("potato");
   const eggplant = food("eggplant");
   const pork = food("ground-pork");
+  const braiseProtein = foods.find((item) => item.category === "Thịt")?.name ?? pork;
   const cabbage = food("cabbage");
   const mushroom = food("mushroom");
   const yam = food("purple-yam");
@@ -121,6 +122,21 @@ function creativePreset(kind: CreativeRecipeKind, foods: PantryFood[]): Creative
   const leafyGreen = foods.find((item) => item.kind === "vegetable" && item.stock.id !== "bean-sprout" && !["scallion", "green-onion", "hanh-la"].includes(item.stock.id))?.name ?? "rau cải";
   const skillet = ["Chảo", "Nồi"];
   switch (kind) {
+    case "tofu-greens-soup": return {
+      name: `Canh ${leafyGreen.toLocaleLowerCase("vi")} nấu đậu hũ`, category: "Canh & súp", emoji: "🥣", method: "canh", minutes: 20, equipment: ["Nồi"],
+      steps: [`Rửa sạch ${leafyGreen.toLocaleLowerCase("vi")}, cắt khúc vừa ăn. Thấm đậu hũ rồi cắt miếng vuông khoảng 2 cm.`, "Đun sôi khoảng 700 ml nước trong nồi; có thể dùng nước dùng rau củ nếu đang có.", "Cho đậu hũ vào nấu nhẹ 3–4 phút, nêm một ít muối hoặc nước tương rồi nếm lại.", `Cho ${leafyGreen.toLocaleLowerCase("vi")} vào nồi, nấu vừa sôi lại 2–3 phút đến khi rau chín mềm vừa ý. Tắt bếp, dùng nóng.`],
+      tips: ["Cho rau vào gần cuối để rau giữ màu và không bị nhũn."],
+    };
+    case "tofu-pork-braise": return {
+      name: `Đậu hũ kho ${braiseProtein.toLocaleLowerCase("vi")}`, category: "Món kho", emoji: "🍲", method: "kho", minutes: 30, equipment: ["Nồi có nắp"],
+      steps: [`Thấm khô đậu hũ, cắt miếng vừa ăn. Cắt ${braiseProtein.toLocaleLowerCase("vi")} thành miếng mỏng hoặc vừa miệng nếu cần.`, `Áp chảo đậu với ít dầu đến khi hai mặt se vàng, gắp ra. Cho ${braiseProtein.toLocaleLowerCase("vi")} vào nồi, đảo đến khi đổi màu và chín săn.`, "Thêm đậu hũ, khoảng 150 ml nước và một ít nước mắm hoặc nước tương; nêm nhẹ, có thể thêm chút đường nếu thích.", `Đậy nắp kho lửa nhỏ 12–15 phút, trở nhẹ một lần để thấm đều. Kiểm tra ${braiseProtein.toLocaleLowerCase("vi")} chín hoàn toàn, nếm lại rồi tắt bếp.`],
+      tips: ["Nếu thịt đang có là thịt xay, đảo tơi và nấu chín hoàn toàn trước khi thêm đậu."],
+    };
+    case "egg-greens-fry": return {
+      name: `Trứng chiên ${leafyGreen.toLocaleLowerCase("vi")}`, category: "Món chiên", emoji: "🍳", method: "chiên", minutes: 20, equipment: ["Chảo"],
+      steps: [`Rửa ${leafyGreen.toLocaleLowerCase("vi")}, để ráo và thái nhỏ. Đập trứng vào tô, nêm một nhúm muối rồi đánh tan.`, `Chần hoặc xào ${leafyGreen.toLocaleLowerCase("vi")} nhanh 1–2 phút cho vừa mềm; để nguội bớt và chắt ráo nước.`, `Trộn rau với trứng. Làm nóng chảo có một lớp dầu mỏng, đổ hỗn hợp vào và dàn đều.`, "Chiên lửa vừa nhỏ đến khi mặt dưới vàng và phần trứng se lại; lật cẩn thận, chiên mặt còn lại đến khi trứng chín hoàn toàn. Dùng nóng."],
+      tips: ["Để rau ráo trước khi trộn giúp trứng không bị nhiều nước và dễ lật hơn."],
+    };
     case "nui-fish-ball-tomato": return {
       name: "Nui sốt cà chua cá viên chiên", category: "Món nui", emoji: "🍝", method: "nui sốt", minutes: 25, equipment: ["Nồi", "chảo"],
       steps: [
@@ -529,6 +545,14 @@ export function suggestFlexibleRecipes(
   const dumplingGreens = leafyGreen ?? vegetables.find((food) => food.stock.id !== "bean-sprout" && !["scallion", "green-onion", "hanh-la"].includes(food.stock.id) && !["purple-yam", "pumpkin", "winter-melon", "luffa", "bottle-gourd"].includes(food.stock.id));
   const chayoteInStock = stockFood("chayote");
   const rauLanInStock = stockFood("rau-lan");
+  // Seed a varied first page before broad stir-fry pairing loops. These are
+  // concrete dishes with matching instructions, only shown when the required
+  // ingredients are actually in the fridge.
+  const soupGreens = vegetables.find((food) => ["bok-choy", "spinach", "water-spinach", "cabbage"].includes(food.stock.id));
+  const braiseMeat = proteins.find((food) => food.category === "Thịt" && !food.preCooked && !food.springRoll && !food.friedNemChua && !food.dumpling);
+  if (tofuInStock && soupGreens) add([tofuInStock, soupGreens], "canh", "tofu-greens-soup");
+  if (tofuInStock && braiseMeat) add([tofuInStock, braiseMeat], "om", "tofu-pork-braise");
+  if (eggInStock && soupGreens) add([eggInStock, soupGreens], "chiên", "egg-greens-fry");
   if (nemChuaRanInStock && rice && chayoteInStock && rauLanInStock) {
     add([nemChuaRanInStock, rice, chayoteInStock, rauLanInStock], "chiên", "fried-nem-chua-rice-chayote-greens");
   }

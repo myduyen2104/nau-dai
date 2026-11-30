@@ -1,4 +1,4 @@
-const scalableUnits = new Set(["g", "gram", "grams", "kg", "mg", "ml", "milliliter", "l", "liter", "tsp", "teaspoon", "tbsp", "tablespoon", "cup", "cups", "pcs", "pc", "piece", "pieces", "qua", "cu", "trai", "con", "bo", "phan", "cu", "bo", "goi", "tep", "nhanh", "lat", "mieng", "cai"]);
+const scalableUnits = new Set(["g", "gram", "grams", "kg", "mg", "ml", "milliliter", "l", "liter", "tsp", "teaspoon", "tbsp", "tablespoon", "cup", "cups", "pcs", "pc", "piece", "pieces", "qua", "cu", "trai", "con", "bo", "phan", "cu", "bo", "goi", "tep", "nhanh", "lat", "mieng", "cai", "muong canh", "muong ca phe", "thia canh", "thia ca phe"]);
 
 export function isScalableRecipeUnit(unit: string): boolean {
   const normalized = unit.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\./g, "").trim();
