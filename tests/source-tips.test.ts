@@ -25,12 +25,11 @@ test("Knorr app recipes retain only tips explicitly marked in source instruction
   assert.ok(withTips.every((recipe) => recipe.tips.every((tip) => !/thêm một bí quyết|còn rất nhiều bí quyết|có thêm một bí quyết/i.test(tip))));
 });
 
-test("homepage cooking-tip feed contains short, linked tips from both publishers", async () => {
+test("homepage cooking-tip feed contains short linked tips from the enabled publisher", async () => {
   const feed = await readJson<{ tips: { text: string; source: string; sourceUrl: string | null }[] }>("public/data/cooking-tips.json");
   assert.ok(feed.tips.some((tip) => tip.source === "Món Ngon Mỗi Ngày"));
-  assert.ok(feed.tips.some((tip) => tip.source === "Knorr Việt Nam"));
+  assert.equal(feed.tips.some((tip) => tip.source === "Knorr Việt Nam"), false, "Knorr is no longer part of the update feed");
+  assert.ok(feed.tips.every((tip) => tip.source === "Món Ngon Mỗi Ngày"));
   assert.ok(feed.tips.every((tip) => tip.text.length <= 180));
   assert.ok(feed.tips.every((tip) => tip.sourceUrl?.startsWith("https://")));
-  const firstKnorr = feed.tips.find((tip) => tip.source === "Knorr Việt Nam");
-  assert.ok(firstKnorr?.text, "a concise Knorr editorial tip should lead the Knorr section");
 });

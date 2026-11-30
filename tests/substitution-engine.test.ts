@@ -5,7 +5,20 @@ import { defaultRecommendationPreferences, recommendRecipes, type EngineRecipe }
 import { ingredientSubstitutions, getRecipeSubstitutions } from "../src/services/substitutions.ts";
 import { buildIngredientIndex } from "../src/utils/ingredientMatcher.ts";
 
-const soup = recipes.find((item) => item.id === "chicken-soup") as EngineRecipe;
+const sourceSoup = recipes.find((item) => item.id === "chicken-soup") as EngineRecipe;
+// Keep this engine fixture intentionally small so recommendation tests remain
+// independent from edits to the production recipe's ingredient list.
+const soup: EngineRecipe = {
+  ...sourceSoup,
+  ingredients: ["chicken", "carrot", "potato"].map((ingredientId) => ({
+    ingredientId,
+    quantity: null,
+    unit: "",
+    optional: false,
+  })),
+  required: ["chicken", "carrot", "potato"],
+  optional: [],
+};
 const now = new Date("2026-11-06T12:00:00");
 const index = buildIngredientIndex(ingredients);
 const prefs = { ...defaultRecommendationPreferences };

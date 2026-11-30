@@ -12,7 +12,8 @@ test("public recipe image manifest is valid and synchronized with its source", (
   assert.equal(publicManifest.records.length, sourceManifest.records.length);
   assert.deepEqual(publicManifest.records.map(({ source, recipeId }) => [source, recipeId]), sourceManifest.records.map(({ source, recipeId }) => [source, recipeId]));
   for (const record of publicManifest.records) {
-    assert.ok(record.imagePath.startsWith("/images/"));
+    assert.ok(record.imagePath.startsWith("/images/") || record.imagePath.startsWith("/data/cookpad/images/"));
+    assert.ok(record.cardImagePath.startsWith("/images/") || record.cardImagePath.startsWith("/data/cookpad/images/"));
     assert.ok(!("promptSummary" in record));
     assert.ok(!("modifications" in record));
   }

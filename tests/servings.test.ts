@@ -5,6 +5,8 @@ import { formatRecipeQuantity, scaleRecipeQuantity } from "../src/utils/servings
 test("điều chỉnh lượng theo khẩu phần khi có định lượng và phần gốc", () => {
   assert.equal(scaleRecipeQuantity(3, "quả", 2, 4), 6);
   assert.equal(scaleRecipeQuantity(2.5, "g", 4, 2), 1.25);
+  assert.equal(scaleRecipeQuantity(2, "muỗng canh", 2, 4), 4);
+  assert.equal(scaleRecipeQuantity(1, "muỗng cà phê", 2, 4), 2);
 });
 
 test("không tạo định lượng khi thiếu lượng hoặc số phần gốc", () => {

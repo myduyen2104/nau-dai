@@ -276,10 +276,10 @@ test("engine nhận baseline 37 món nội bộ hiện tại và 3 mục Copper,
     ingredients: item.ingredients.map((ingredient) => ({ ingredientId: ingredient.ingredientId ?? ingredient.sourceName, sourceName: ingredient.sourceName, quantity: null, unit: "", optional: false })),
   }));
   const results = recommendRecipes({ recipes: [...recipes, ...external], stock: [{ id: "egg" }], ingredients, preferences: { ...defaultRecommendationPreferences }, now: new Date("2026-11-04T12:00:00Z") });
-  assert.deepEqual(recipes.map((item) => item.id).sort(), currentInternalRecipeIds);
+  assert.deepEqual(recipes.map((item) => item.id).sort(), [...currentInternalRecipeIds].sort());
   assert.ok(deliberatelyRemovedRecipeIds.every((id) => !recipes.some((item) => item.id === id)));
   assert.ok(recipes.every((item) => item.source.title === "Công thức nội bộ — chưa xác minh độc lập"));
   assert.equal(external.length, 3);
-  assert.equal(results.length, 40);
+  assert.equal(results.length, recipes.length + external.length);
   assert.ok(results.filter((result) => result.recipeId.startsWith("copper:")).every((result) => result.category === "discover" && !result.hasFullInstructions));
 });

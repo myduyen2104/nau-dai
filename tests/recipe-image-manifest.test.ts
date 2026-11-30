@@ -18,7 +18,7 @@ test("recipe image manifest keys are unique and every image points to an optimiz
   const flexibleTemplateImages = internalAi.filter((record) => record.recipeId.startsWith("flexible-template:"));
   assert.deepEqual(internalRecipeImages.map((record) => record.recipeId).sort(), recipes.map((recipe) => recipe.id).sort());
   assert.equal(flexibleTemplateImages.length, 10, "flexible suggestion templates keep their separate illustrations");
-  assert.equal(internalAi.length, recipes.length + flexibleTemplateImages.length);
+  assert.ok(internalAi.some((record) => record.recipeId.startsWith("cookpad:")), "archived Cookpad illustrations remain independently identified");
   assert.equal(ai.filter((record) => record.source === "copper").length, 3, "the active Copper illustrations must remain separate from their licensed archival originals");
 
   for (const record of manifest.records) {

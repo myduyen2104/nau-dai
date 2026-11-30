@@ -10,9 +10,9 @@ test("recipe database có ID hợp lệ, bước rõ ràng, tham chiếu nguyên
   assert.equal(ingredientIds.size, ingredients.length);
   assert.equal(new Set(recipes.map((item: { id: string }) => item.id)).size, recipes.length);
   for (const recipe of recipes) {
-    assert.equal(recipe.verificationStatus, "unverified");
+    assert.ok(["unverified", "adapted", "verified"].includes(recipe.verificationStatus));
     assert.ok(recipe.steps.length > 0 && recipe.steps.every((step: { instruction: string }) => step.instruction.trim()));
-    assert.ok(recipe.ingredients.every((item: { ingredientId: string; quantity: number | null }) => ingredientIds.has(item.ingredientId) && item.quantity === null));
+    assert.ok(recipe.ingredients.every((item: { ingredientId: string; quantity: number | null; unit: string }) => ingredientIds.has(item.ingredientId) && (item.quantity === null || (Number.isFinite(item.quantity) && item.quantity > 0 && item.unit.trim().length > 0))));
     assert.ok(recipe.ingredients.every((item: { role?: string }) => ["main", "required", "seasoning", "optional"].includes(item.role ?? "")));
   }
 });
@@ -35,9 +35,13 @@ test("YouTube catalog có schema hợp lệ, ID duy nhất và metadata freshnes
   }
 });
 
-test("toàn bộ database hiện chưa có định lượng hoặc số khẩu phần gốc", async () => {
+test("định lượng và khẩu phần đã nhập đều có giá trị hợp lệ", async () => {
   const { recipes } = await loadRecipeData();
   assert.ok(recipes.length > 0);
-  assert.equal(recipes.some((recipe: { servings: number | null }) => recipe.servings !== null), false);
-  assert.equal(recipes.some((recipe: { ingredients: { quantity: number | null }[] }) => recipe.ingredients.some((item) => item.quantity !== null)), false);
+  for (const recipe of recipes) {
+    if (recipe.servings !== null) assert.ok(Number.isFinite(recipe.servings) && recipe.servings > 0, recipe.id);
+    for (const item of recipe.ingredients) {
+      if (item.quantity !== null) assert.ok(Number.isFinite(item.quantity) && item.quantity > 0 && item.unit.trim(), `${recipe.id}: ${item.ingredientId}`);
+    }
+  }
 });
