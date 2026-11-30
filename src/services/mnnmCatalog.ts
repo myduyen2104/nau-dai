@@ -33,10 +33,13 @@ export type MnnmRecipeDetail = {
 
 export function normalizeMnnmInstructionSteps(sections: MnnmRecipeDetail["instruction_sections"]): { sectionName: string; instruction: string }[] {
   return sections.flatMap((section) => {
+    const sectionLabel = section.name.trim().replace(/[:：]+$/u, "");
     const instructions = section.steps.length ? section.steps : section.text.trim() ? [section.text.trim()] : [];
     const normalized: string[] = [];
     for (let index = 0; index < instructions.length; index += 1) {
       const instruction = instructions[index].trim();
+      const compact = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase("vi").replace(/[^\p{L}\p{N}]/gu, "");
+      if (!instruction || compact(instruction) === compact(sectionLabel)) continue;
       if (/^yêu cầu thành phẩm\s*:\s*$/iu.test(instruction)) {
         const outcomes: string[] = [];
         while (index + 1 < instructions.length && /^(?:trạng thái|màu sắc|hương vị)\s*:/iu.test(instructions[index + 1].trim())) {
