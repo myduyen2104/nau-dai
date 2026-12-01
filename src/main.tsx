@@ -222,6 +222,9 @@ function loadYouTubePlayerApi(): Promise<YouTubePlayerApi> {
   });
   return youtubePlayerApiPromise;
 }
+function sendYouTubePlaybackCommand(iframe: HTMLIFrameElement | null, command: "playVideo" | "pauseVideo") {
+  iframe?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: command, args: [] }), "https://www.youtube-nocookie.com");
+}
 const isIOSDevice = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
 function IngredientVisual({ name, emoji, className }: { name: string; emoji: string; className: string }) {
@@ -718,6 +721,7 @@ function App() {
   const [videoNoteDraft, setVideoNoteDraft] = useState("");
   const [videoFormError, setVideoFormError] = useState("");
   const [activeTrendingVideoId, setActiveTrendingVideoId] = useState<string | null>(null);
+  const [playingTrendingVideoId, setPlayingTrendingVideoId] = useState<string | null>(null);
   const [videoDetailsVideoId, setVideoDetailsVideoId] = useState<string | null>(null);
   const [trendingVideos, setTrendingVideos] = useState<YouTubeCatalogVideo[]>([]);
   const [trendingCatalogStatus, setTrendingCatalogStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -1489,7 +1493,11 @@ function App() {
           onStateChange: (event) => {
             const currentSeconds = Math.max(0, event.target.getCurrentTime() || 0);
             if (event.data === api.PlayerState.PLAYING) {
+              setPlayingTrendingVideoId(activeTrendingVideoId);
               void persistVideoHistoryEvent(activeTrendingVideoId, "started");
+            }
+            if (event.data === api.PlayerState.PAUSED || event.data === api.PlayerState.ENDED) {
+              setPlayingTrendingVideoId((currentId) => currentId === activeTrendingVideoId ? null : currentId);
             }
             if (event.data === api.PlayerState.PAUSED && currentSeconds >= 20) void persistVideoHistoryEvent(activeTrendingVideoId, "watched", currentSeconds);
             if (event.data === api.PlayerState.ENDED) {
@@ -3170,6 +3178,7 @@ function App() {
               }}><div className={`video-pull-indicator${videoPulling || videoPullReady || trendingFeedRefreshing ? " is-visible" : ""}`} role="status" aria-live="polite"><ArrowDown size={17}/><span>{trendingFeedRefreshing ? "Đang cập nhật clip" : videoPullReady ? "Thả để cập nhật" : "Kéo xuống để cập nhật"}</span></div>{visibleTrendingVideos.map((video, index) => {
                 const saved = savedVideos.some((item) => item.url === video.videoUrl);
                 const playing = activeTrendingVideoId === video.videoId;
+                const playbackRunning = playingTrendingVideoId === video.videoId;
                 const failed = failedTrendingVideoIds.includes(video.videoId);
                 return <article className="trend-card trend-feed-card" data-trend-video-id={video.videoId} key={video.videoId}>
                   {videoDetailsVideoId === video.videoId ? <section className="trend-video-details" aria-labelledby={`video-details-${video.videoId}`}>
@@ -3178,13 +3187,16 @@ function App() {
                   </section> : <>
                     <div className={`trend-player${failed ? " is-failed" : ""}`}>
                       {playing && !failed
-                        ? <iframe className="trend-youtube-frame" ref={(element) => { youtubePlayerContainerRef.current = element; }} src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`} title={`Video hướng dẫn nấu ăn: ${video.title}`} allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
+                        ? <>
+                          <iframe className="trend-youtube-frame" ref={(element) => { youtubePlayerContainerRef.current = element; }} src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`} title={`Video hướng dẫn nấu ăn: ${video.title}`} allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
+                          <button className="trend-player-tap-toggle" type="button" aria-label={playbackRunning ? `Tạm dừng video: ${video.title}` : `Phát tiếp video: ${video.title}`} onTouchStart={(event) => event.stopPropagation()} onTouchMove={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); const iframe = event.currentTarget.closest(".trend-feed-card")?.querySelector<HTMLIFrameElement>(".trend-youtube-frame") ?? null; const command = playbackRunning ? "pauseVideo" : "playVideo"; sendYouTubePlaybackCommand(iframe, command); setPlayingTrendingVideoId(playbackRunning ? null : video.videoId); }}/>
+                        </>
                         : <button className="trend-player-poster" onClick={() => { if (videoPullTriggeredRef.current) { videoPullTriggeredRef.current = false; return; } if (failed) window.open(video.videoUrl, "_blank", "noopener,noreferrer"); else setActiveTrendingVideoId(video.videoId); }} aria-label={failed ? `Mở video gốc trên YouTube: ${video.title}` : `Phát video: ${video.title}`}><img src={`https://i.ytimg.com/vi/${encodeURIComponent(video.videoId)}/hqdefault.jpg`} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" onError={(event) => { const image = event.currentTarget; if (image.dataset.triedStandard !== "1") { image.dataset.triedStandard = "1"; image.src = `https://i.ytimg.com/vi/${encodeURIComponent(video.videoId)}/mqdefault.jpg`; } else image.style.visibility = "hidden"; }}/><span className="trend-play-button">{failed ? <ExternalLink size={25}/> : <Play size={25} fill="currentColor"/>}</span><small>{failed ? "Mở YouTube" : "Chạm để xem"}</small></button>}
                     </div>
                     <div className="trend-card-actions">
                       <button className="trend-details-button" onClick={() => { youtubePlayerRef.current?.pauseVideo(); setActiveTrendingVideoId(null); setVideoDetailsVideoId(video.videoId); }} aria-label={`Xem chi tiết clip: ${video.title}`}><BookOpen size={17}/><span>Chi tiết</span></button>
                       <button className={`trend-save-button${saved ? " is-saved" : ""}`} onClick={() => toggleSavedTrendingVideo(video)} aria-pressed={saved}><Bookmark size={18} fill={saved ? "currentColor" : "none"}/><span>{saved ? "Đã lưu" : "Lưu"}</span></button>
-                      <a className="trend-original" href={video.videoUrl} target="_blank" rel="noreferrer" aria-label="Mở video trên YouTube"><ExternalLink size={17}/><span>Mở YouTube</span></a>
+                      <a className="trend-original" href={video.videoUrl} target="_blank" rel="noreferrer" aria-label="Mở video trên YouTube"><ExternalLink size={17}/><span>YouTube</span></a>
                     </div>
                   </>}
                 </article>;
