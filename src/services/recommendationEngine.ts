@@ -61,6 +61,7 @@ export type RecipeRecommendation = {
   matchedIngredients: string[];
   missingIngredients: string[];
   quantityShortages: { ingredientId: string; needed: number; available: number; unit: string }[];
+  ingredientAvailability: { ingredientId: string; status: "missing" | "shortage" | "enough" | "unknown" | "optional"; needed: number | null; available: number | null; unit: string }[];
   matchPercentage: number;
   category: "ready" | "substitution" | "almost" | "use_soon" | "discover";
   urgent: boolean;
@@ -205,6 +206,7 @@ function isAllowed(recipe: EngineRecipe, prefs: RecommendationPreferences, ingre
 
 function classifyQuantities(recipe: EngineRecipe, stock: StockItem[], stockIds: string[], recipeIds: string[], neededServings: number | undefined, index: ReturnType<typeof buildIngredientIndex>) {
   const quantityShortages: RecipeRecommendation["quantityShortages"] = [];
+  const ingredientAvailability: RecipeRecommendation["ingredientAvailability"] = [];
   let allComparable = recipe.ingredients.filter((item) => !item.optional).length > 0;
   const quantityById = new Map<string, StockItem[]>();
   for (let position = 0; position < stock.length; position++) {
@@ -216,21 +218,38 @@ function classifyQuantities(recipe: EngineRecipe, stock: StockItem[], stockIds: 
     }
   }
   recipe.ingredients.forEach((item, position) => {
-    if (item.optional) return;
+    if (item.optional) { ingredientAvailability.push({ ingredientId: item.ingredientId, status: "optional", needed: null, available: null, unit: item.unit }); return; }
+    const matchingPositions = stockIds.map((stockId, stockPosition) => isMatch(recipeIds[position], stockId, recipe.method, index) ? stockPosition : -1).filter((stockPosition) => stockPosition >= 0);
+    if (!matchingPositions.length) {
+      ingredientAvailability.push({ ingredientId: item.ingredientId, status: "missing", needed: item.quantity === null ? null : item.quantity * (recipe.servings && neededServings ? neededServings / recipe.servings : 1), available: 0, unit: item.unit });
+      allComparable = false;
+      return;
+    }
     const needed = validQuantity(item.quantity);
     const recipeUnit = normalizedUnit(item.unit);
     const recipeUnitInfo = dimensions[recipeUnit];
     const candidates = (quantityById.get(recipeIds[position]) ?? []).map((stockItem) => ({
       quantity: validQuantity(stockItem.quantity), unit: normalizedUnit(stockItem.unit ?? ""),
     })).filter((candidate) => candidate.quantity !== null && !!dimensions[candidate.unit]);
-    if (needed === null || !recipeUnitInfo || !candidates.length) { allComparable = false; return; }
+    const scaledNeeded = needed === null ? null : needed * (recipe.servings && neededServings ? neededServings / recipe.servings : 1);
+    if (needed === null || !recipeUnitInfo || !candidates.length) { allComparable = false; ingredientAvailability.push({ ingredientId: item.ingredientId, status: "unknown", needed: scaledNeeded, available: null, unit: item.unit }); return; }
     const compatible = candidates.filter((candidate) => dimensions[candidate.unit].dimension === recipeUnitInfo.dimension);
-    if (!compatible.length) { allComparable = false; return; }
+    if (!compatible.length) { allComparable = false; ingredientAvailability.push({ ingredientId: item.ingredientId, status: "unknown", needed: scaledNeeded, available: null, unit: item.unit }); return; }
     const available = compatible.reduce((sum, candidate) => sum + candidate.quantity! * dimensions[candidate.unit].factor, 0) / recipeUnitInfo.factor;
-    const scaledNeeded = needed * (recipe.servings && neededServings ? neededServings / recipe.servings : 1);
-    if (available + 1e-9 < scaledNeeded) quantityShortages.push({ ingredientId: item.ingredientId, needed: scaledNeeded, available, unit: item.unit });
+    const status = available + 1e-9 < scaledNeeded! ? "shortage" : "enough";
+    ingredientAvailability.push({ ingredientId: item.ingredientId, status, needed: scaledNeeded, available, unit: item.unit });
+    if (status === "shortage") quantityShortages.push({ ingredientId: item.ingredientId, needed: scaledNeeded!, available, unit: item.unit });
   });
-  return { quantityShortages, quantitiesComparable: allComparable };
+  return { quantityShortages, ingredientAvailability, quantitiesComparable: allComparable };
+}
+
+export function calculateIngredientAvailability(recipe: EngineRecipe, stock: StockItem[], ingredients: IngredientIndexEntry[], servings?: number, now = new Date()) {
+  const index = buildIngredientIndex(ingredients);
+  const unsafeIds = new Set(stock.filter((item) => isExpired(item, now)).map((item) => stockCanonicalId(item, index)));
+  const activeStock = stock.filter((item) => !isExpired(item, now) && !unsafeIds.has(stockCanonicalId(item, index)));
+  const stockIds = activeStock.map((item) => stockCanonicalId(item, index));
+  const recipeIds = recipe.ingredients.map((item) => recipeCanonicalId(item, index));
+  return classifyQuantities(recipe, activeStock, stockIds, recipeIds, servings, index);
 }
 
 function makeReasons(recipe: EngineRecipe, matched: string[], missing: string[], quantity: ReturnType<typeof classifyQuantities>, urgencyNames: string[], labels: Map<string, string>) {
@@ -316,10 +335,10 @@ export function recommendRecipes(input: RecommendationInput): RecipeRecommendati
       && [...availableByOriginal.keys()].every((id) => missingIngredients.includes(id));
     const category: RecipeRecommendation["category"] = !fullInstructions || !usableIngredients
       ? "discover"
-      : missingIngredients.length === 0 && quantity.quantityShortages.length === 0
+      : missingIngredients.length === 0 && quantity.quantityShortages.length === 0 && quantity.quantitiesComparable
         && urgencyNames.length > 0
         ? "use_soon"
-        : missingIngredients.length === 0 && quantity.quantityShortages.length === 0
+        : missingIngredients.length === 0 && quantity.quantityShortages.length === 0 && quantity.quantitiesComparable
           ? "ready"
           : canCookWithSubstitutions && quantity.quantityShortages.length === 0
             ? "substitution"
@@ -332,7 +351,7 @@ export function recommendRecipes(input: RecommendationInput): RecipeRecommendati
     const reasons = makeReasons(recipe, actualMatchedIds, missingIngredients, quantity, urgencyNames, labels);
     const quantityStatus: RecipeRecommendation["quantityStatus"] = quantity.quantityShortages.length ? "shortage" : quantity.quantitiesComparable ? "sufficient" : "unknown";
     if (category === "substitution") reasons.push("Có thể cân nhắc thay nguyên liệu còn thiếu bằng lựa chọn đang có trong tủ lạnh.");
-    return [{ recipeId: recipe.id, score, matchedIngredients, missingIngredients, quantityShortages: quantity.quantityShortages, matchPercentage, category, urgent: urgencyNames.length > 0, substitutions, reasons, hasFullInstructions: fullInstructions, quantityStatus }];
+    return [{ recipeId: recipe.id, score, matchedIngredients, missingIngredients, quantityShortages: quantity.quantityShortages, ingredientAvailability: quantity.ingredientAvailability, matchPercentage, category, urgent: urgencyNames.length > 0, substitutions, reasons, hasFullInstructions: fullInstructions, quantityStatus }];
   });
   const categoryOrder = { ready: 0, substitution: 1, use_soon: 2, almost: 3, discover: 4 };
   const nameById = new Map(input.recipes.map((recipe) => [recipe.id, recipe.name]));

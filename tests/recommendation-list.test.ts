@@ -12,7 +12,7 @@ const recipe = (id: string, name: string, category: string, sourceTitle: string)
   verificationStatus: "unverified", dataStatus: "full_recipe",
 });
 const recommendation = (recipeId: string, matchPercentage: number, matchedIngredients: string[]): RecipeRecommendation => ({
-  recipeId, score: matchPercentage, matchPercentage, matchedIngredients, missingIngredients: [], quantityShortages: [],
+  recipeId, score: matchPercentage, matchPercentage, matchedIngredients, missingIngredients: [], quantityShortages: [], ingredientAvailability: [],
   category: "almost", urgent: false, substitutions: [], reasons: [], hasFullInstructions: true, quantityStatus: "unknown",
 });
 

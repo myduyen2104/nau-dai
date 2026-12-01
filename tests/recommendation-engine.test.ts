@@ -49,7 +49,11 @@ test("tủ lạnh trống không tạo gợi ý nấu ngay", () => {
 });
 
 test("đủ các loại nguyên liệu bắt buộc được xếp nhóm ready", () => {
-  const result = resultFor(input([recipe("tomato-egg", ["egg", "tomato"])] , [{ id: "egg" }, { id: "tomato" }]), "tomato-egg");
+  const item = recipe("tomato-egg", ["egg", "tomato"], { ingredients: [
+    { ingredientId: "egg", quantity: 1, unit: "quả", optional: false },
+    { ingredientId: "tomato", quantity: 1, unit: "quả", optional: false },
+  ] });
+  const result = resultFor(input([item], [{ id: "egg", quantity: 1, unit: "quả" }, { id: "tomato", quantity: 1, unit: "quả" }]), "tomato-egg");
   assert.equal(result.category, "ready");
   assert.equal(result.matchPercentage, 100);
 });
@@ -81,9 +85,9 @@ test("thiếu nguyên liệu chính không được bù điểm bằng nhiều g
 
 test("nguyên liệu tùy chọn không làm món bị tính thiếu", () => {
   const result = resultFor(input([recipe("optional", ["egg"], { ingredients: [
-    { ingredientId: "egg", quantity: null, unit: "", optional: false },
+    { ingredientId: "egg", quantity: 1, unit: "quả", optional: false },
     { ingredientId: "tomato", quantity: null, unit: "", optional: true },
-  ] })], [{ id: "egg" }]), "optional");
+  ] })], [{ id: "egg", quantity: 1, unit: "quả" }]), "optional");
   assert.equal(result.category, "ready");
   assert.deepEqual(result.missingIngredients, []);
 });
@@ -113,9 +117,9 @@ test("nguyên liệu cụ thể chỉ thay nguyên liệu cha trong phương ph�
   assert.deepEqual(recommendRecipes(input([recipe("specific", ["pork-belly"])] , [{ id: "pork" }]))[0].matchedIngredients, []);
 });
 
-test("không có định lượng thì chỉ xác nhận đủ loại nguyên liệu", () => {
+test("không có định lượng thì không phân món vào nhóm đủ nguyên liệu", () => {
   const result = resultFor(input([recipe("egg", ["egg"])] , [{ id: "egg", quantity: "2", unit: "quả" }]), "egg");
-  assert.equal(result.category, "ready");
+  assert.equal(result.category, "almost");
   assert.deepEqual(result.quantityShortages, []);
   assert.match(result.reasons.join(" "), /chưa thể xác nhận đủ số lượng/i);
   assert.equal(result.quantityStatus, "unknown");
@@ -126,6 +130,31 @@ test("định lượng cùng đơn vị được so sánh và quy đổi theo kh
   const result = resultFor(input([item], [{ id: "egg", quantity: "2", unit: "quả" }], { preferences: { ...defaultRecommendationPreferences, servings: 4 } }), "quantity");
   assert.deepEqual(result.quantityShortages, [{ ingredientId: "egg", needed: 6, available: 2, unit: "quả" }]);
   assert.equal(result.category, "almost");
+});
+
+test("một quả trứng trong tủ không bị coi là đủ khi công thức cần bốn quả", () => {
+  const item = recipe("egg-steam", ["egg"], { servings: 2, ingredients: [{ ingredientId: "egg", quantity: 4, unit: "quả", optional: false }] });
+  const result = resultFor(input([item], [{ id: "egg", quantity: "1", unit: "quả" }], { preferences: { ...defaultRecommendationPreferences, servings: 2 } }), "egg-steam");
+  assert.deepEqual(result.quantityShortages, [{ ingredientId: "egg", needed: 4, available: 1, unit: "quả" }]);
+  assert.deepEqual(result.ingredientAvailability, [{ ingredientId: "egg", status: "shortage", needed: 4, available: 1, unit: "quả" }]);
+});
+
+test("đổi khẩu phần từ bốn xuống hai quả tính lại lượng thiếu còn một", () => {
+  const item = recipe("egg-steam", ["egg"], { servings: 2, ingredients: [{ ingredientId: "egg", quantity: 4, unit: "quả", optional: false }] });
+  const result = resultFor(input([item], [{ id: "egg", quantity: "1", unit: "quả" }], { preferences: { ...defaultRecommendationPreferences, servings: 1 } }), "egg-steam");
+  assert.deepEqual(result.quantityShortages, [{ ingredientId: "egg", needed: 2, available: 1, unit: "quả" }]);
+  assert.equal(result.ingredientAvailability[0].status, "shortage");
+});
+
+test("gia vị tùy chọn không bị tính là thiếu và lượng kho không rõ không được coi là đủ", () => {
+  const item = recipe("optional-and-unknown", ["egg"], { ingredients: [
+    { ingredientId: "egg", quantity: 2, unit: "quả", optional: false },
+    { ingredientId: "tomato", quantity: 1, unit: "quả", optional: true },
+  ] });
+  const result = resultFor(input([item], [{ id: "egg" }]), "optional-and-unknown");
+  assert.equal(result.ingredientAvailability.find((entry) => entry.ingredientId === "egg")?.status, "unknown");
+  assert.equal(result.ingredientAvailability.find((entry) => entry.ingredientId === "tomato")?.status, "optional");
+  assert.equal(result.quantityStatus, "unknown");
 });
 
 test("định lượng khối lượng quy đổi kg sang g", () => {

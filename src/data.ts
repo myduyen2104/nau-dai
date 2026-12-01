@@ -1154,12 +1154,13 @@ export const recipes: Recipe[] = [
 const sourcedRecipeData: Record<string, {
   name?: string;
   source?: RecipeSource;
-  servings: number;
+  servings: number | null;
   preparationTime: number;
   cookingTime: number;
   difficulty: string;
   ingredients: RecipeIngredient[];
   steps: string[];
+  stepDurations?: (number | null)[];
   equipment?: string[];
   tips?: string[];
 }> = {
@@ -1256,10 +1257,13 @@ const sourcedRecipeData: Record<string, {
   },
   "egg-steam": {
     source: recipeSource("https://www.dienmayxanh.com/vao-bep/cach-lam-trung-hap-mem-min-nung-ninh-bo-duong-cho-be-de-lam-23658", "Trứng hấp mềm mịn — Điện máy XANH", "exact"),
-    servings: 1, preparationTime: 5, cookingTime: 20, difficulty: "Dễ",
+    // The source page says “Cho 1 - 2 người” while its JSON-LD recipeYield is
+    // “1”. Keep the listed ingredient amounts, but do not scale an ambiguous yield.
+    servings: null, preparationTime: 5, cookingTime: 20, difficulty: "Dễ",
     ingredients: measured(["egg", 2, "quả"], ["water", 1, "chén"], ["salt", 0.5, "muỗng cà phê"], ["soy-sauce", 1, "muỗng cà phê", true], ["scallion", 1, "nhánh", true]),
     steps: ["Đánh tan 2 quả trứng với muối. Đong lượng trứng trong chén, thêm lượng nước ấm khoảng gấp đôi rồi khuấy đều.", "Lọc hỗn hợp qua rây, hớt bọt và đổ vào tô chịu nhiệt. Đậy tô bằng nắp hoặc đĩa nhỏ để nước ngưng tụ không nhỏ xuống mặt trứng.", "Đặt tô vào xửng khi nước đã sôi nhẹ, hấp lửa vừa khoảng 20 phút. Xiên tăm vào giữa; khi rút ra sạch, trứng đã chín. Dùng với hành lá hoặc chút nước tương."],
-    tips: ["Nguồn hướng dẫn dùng nước ấm 50–70°C và tỷ lệ nước xấp xỉ gấp đôi thể tích trứng."],
+    stepDurations: [null, null, 20],
+    tips: ["Nguồn ghi khẩu phần cho 1–2 người nhưng JSON-LD ghi 1; ứng dụng giữ nguyên định lượng nguồn và không tự quy đổi khẩu phần. Dùng nước ấm 50–70°C, lượng nước xấp xỉ gấp đôi thể tích trứng."],
   },
   "carrot-egg": {
     source: recipeSource("https://voh.com.vn/dinh-duong/mon-ngon-tu-ca-rot-389056.html", "Các món ngon từ cà rốt: cà rốt xào trứng — VOH", "exact"),
@@ -1470,7 +1474,7 @@ for (const recipe of recipes) {
   recipe.ingredients = data.ingredients;
   recipe.required = data.ingredients.filter((ingredient) => !ingredient.optional).map((ingredient) => ingredient.ingredientId);
   recipe.optional = data.ingredients.filter((ingredient) => ingredient.optional).map((ingredient) => ingredient.ingredientId);
-  recipe.steps = data.steps.map((instruction, index) => ({ order: index + 1, instruction }));
+  recipe.steps = data.steps.map((instruction, index) => ({ order: index + 1, instruction, ...(data.stepDurations?.[index] ? { durationMinutes: data.stepDurations[index]! } : {}) }));
   recipe.tips = data.tips ?? [];
 }
 export const emojiFor = (id: string) =>

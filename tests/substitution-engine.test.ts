@@ -34,10 +34,10 @@ test("verified potato swap in chicken soup creates its own category when sweet p
   assert.equal(result.substitutions[0].availability, "in_fridge");
 });
 
-test("the distinct substitution category ranks below a ready recipe and above an almost recipe", () => {
-  const ready: EngineRecipe = { ...soup, id: "ready", name: "Món đủ nguyên liệu", ingredients: [{ ingredientId: "chicken", quantity: null, unit: "", optional: false }], required: ["chicken"], optional: [] };
+test("the distinct substitution category ranks below a quantitatively ready recipe and above an almost recipe", () => {
+  const ready: EngineRecipe = { ...soup, id: "ready", name: "Món đủ nguyên liệu", ingredients: [{ ingredientId: "chicken", quantity: 1, unit: "con", optional: false }], required: ["chicken"], optional: [] };
   const almost: EngineRecipe = { ...soup, id: "almost", name: "Canh thiếu nguyên liệu", ingredients: [{ ingredientId: "chicken", quantity: null, unit: "", optional: false }, { ingredientId: "garlic", quantity: null, unit: "", optional: false }], required: ["chicken", "garlic"], optional: [] };
-  const results = recommendRecipes({ recipes: [almost, soup, ready], stock: [{ id: "chicken" }, { id: "carrot" }, { id: "sweet-potato" }], ingredients, preferences: prefs, now });
+  const results = recommendRecipes({ recipes: [almost, soup, ready], stock: [{ id: "chicken", quantity: 1, unit: "con" }, { id: "carrot" }, { id: "sweet-potato" }], ingredients, preferences: prefs, now });
   assert.equal(results[0].category, "ready");
   assert.equal(results[1].category, "substitution");
   assert.ok(results.findIndex((item) => item.category === "almost") > results.findIndex((item) => item.category === "substitution"));
@@ -133,8 +133,12 @@ test("recommendation never rewrites the source recipe or ingredient quantity", (
 });
 
 test("a complete original recipe stays above substitution recipes", () => {
-  const complete = { ...soup, id: "complete", name: "Canh đủ nguyên liệu" };
-  const results = recommendRecipes({ recipes: [soup, complete], stock: [{ id: "chicken" }, { id: "carrot" }, { id: "potato" }, { id: "sweet-potato" }], ingredients, preferences: prefs, now });
+  const complete = { ...soup, id: "complete", name: "Canh đủ nguyên liệu", ingredients: [
+    { ingredientId: "chicken", quantity: 1, unit: "con", optional: false },
+    { ingredientId: "carrot", quantity: 1, unit: "củ", optional: false },
+    { ingredientId: "potato", quantity: 1, unit: "củ", optional: false },
+  ] };
+  const results = recommendRecipes({ recipes: [soup, complete], stock: [{ id: "chicken", quantity: 1, unit: "con" }, { id: "carrot", quantity: 1, unit: "củ" }, { id: "potato", quantity: 1, unit: "củ" }, { id: "sweet-potato" }], ingredients, preferences: prefs, now });
   assert.equal(results[0].recipeId, "complete");
   assert.equal(results[0].category, "ready");
 });

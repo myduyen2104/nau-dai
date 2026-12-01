@@ -1388,6 +1388,10 @@ h1, h2, h3 { color: #1a1c18; }
 .home-welcome > p { margin: 0; color: #505a51; font-size: 14px; line-height: 1.45; }
 .home-search { height: 52px; display: flex; align-items: center; gap: 9px; margin-top: 3px; padding: 0 7px 0 15px; border: 1px solid #edf0e8; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(30,50,35,.035); color: #56665a; }
 .home-search:focus-within { border-color: #9acba6; box-shadow: 0 0 0 3px rgba(0,103,56,.1); }
+.home-search-entry { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 11px; margin: 12px 0 16px; padding: 0 14px; border: 1px solid #ece7d8; border-radius: 16px; background: #fffefa; color: #526359; text-align: left; font: 600 14px/1.3 "Plus Jakarta Sans",sans-serif; box-shadow: 0 2px 8px rgba(30,50,35,.035); }
+.home-search-entry > span { flex: 1; }
+.home-search-entry svg:first-child { color: #087044; }
+.home-search-entry:focus-visible { outline: 3px solid #9acba6; outline-offset: 2px; }
 .home-search input { min-width: 0; flex: 1; height: 100%; border: 0; outline: 0; background: transparent; color: #1a1c18; font-size: 13px; }
 .app .home-search input,
 .app :is(.searchbox, .avoid-search, .saved-search) input { font-size: 16px; }
@@ -2333,6 +2337,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .cook-timer-display.is-finished strong { color: #a72c00; }
 .cook-timer-controls { display: grid; grid-template-columns: 1fr 1.45fr 1fr; gap: 8px; }
 .cook-timer-controls button { min-width: 0; min-height: 45px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; border: 0; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.cook-timer-inputs { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 8px; margin-bottom: 9px; }
+.cook-timer-inputs label { display: grid; gap: 4px; color: #576258; font-size: 11px; font-weight: 700; }
+.cook-timer-inputs input { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #dce5d9; border-radius: 11px; background: #fff; color: #1a1c18; font-size: 16px; }
+.cook-timer-confirmed { min-height: 44px; padding: 0 13px; border: 0; border-radius: 999px; background: #e5f4e8; color: #00522b; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.cook-timer-quick-action { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; margin: 9px 16px 0; border: 0; border-radius: 999px; background: #e5f4e8; color: #00522b; font-size: 13px; font-weight: 800; }
+.cook-timer-controls { grid-template-columns: 1fr 1fr; }
 .cook-timer-adjust { background: #f4f4ed; color: #1a1c18; }
 .cook-timer-toggle { background: #ff8430; color: #1a1c18; }
 .cook-timer-toggle:disabled { background: #e8e9e2; color: #576258; cursor: default; }
@@ -2438,9 +2448,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .cook-tip h2 { margin: 2px 0 5px; font-size: 14px; line-height: 19px; }
 .cook-tip p { margin: 0; color: #763300; font-size: 13px; line-height: 1.55; }
 .cook-actions { z-index: 45; gap: 8px; padding: 10px max(14px,calc((100vw - 780px)/2)) calc(10px + env(safe-area-inset-bottom)); border-color: #e8e9e2; background: rgba(250,250,243,.96); backdrop-filter: blur(12px); }
+.app-page-cook .cook-mode-screen { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+.app-page-cook .cook-recipe-image { order: 5; height: clamp(128px, 20vh, 190px); margin: 18px 16px 0; border-radius: 16px; }
 .cook-previous { width: auto; min-width: 54px; height: 54px; flex: 0 0 auto; gap: 6px; padding: 0 14px; border-radius: 999px; background: #e8e9e2; font-size: 12px; font-weight: 700; }
 .cook-next { min-height: 54px; border-radius: 999px; background: #1e824c; box-shadow: 0 7px 16px rgba(30,130,76,.2); font-size: 13px; }
 .cook-next:active, .cook-timer-controls button:active { transform: scale(.98); }
+.fridge-result-type-filters { margin: 4px 0 12px; }
+.fridge-result-type-filters button { width: auto; min-height: 38px; padding: 0 13px; }
 @media (min-width: 700px) {
   .app-page-cook { min-height: 100dvh; }
   .app-page-cook > .cook-topbar { min-height: 76px; }
@@ -2487,11 +2501,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: rgba(255,255,255,.84);
   color: #006738;
 }
-.fridge-lead h1, .fridge-lead p { transform: translateY(40px); }
+.fridge-lead h1, .fridge-lead p { transform: translateY(20px); }
+.fridge-lead .device-storage-note { display: none !important; }
 .fridge-lead h1 { margin: 0; color: #173828; font-size: clamp(28px, 3vw, 36px); }
-.fridge-lead p { max-width: 29ch; color: #405145; font-size: 13px; line-height: 1.5; }
+.fridge-lead p { max-width: 29ch; color: #69776c; font-size: 13px; line-height: 1.5; }
 @media (max-width: 699px) {
-  .fridge-lead { min-height: 214px; padding: 17px; background-position: center, 20% 55%; background-size: 100% 100%, 100% auto; }
+  .fridge-lead { min-height: 214px; padding: 17px; background-position: center, 100% 100%; background-size: 100% 100%, 90% auto; }
   .fridge-lead h1 { font-size: 27px; }
   .fridge-lead p { max-width: 25ch; font-size: 12px; }
 }
@@ -3437,6 +3452,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .app .recent-recipe-list .recipe-card-cta { position: static; width: 100%; min-height: 42px; justify-content: space-between; margin: 5px 0 0; padding: 0 13px; border-radius: 999px; background: #006738; color: #fff; font-size: 12px; }
 .app .recent-recipe-list .card-tags { padding-right: 0; }
 .app .recent-recipe-list .recipe-card-cta svg { display: block; }
+.fridge-empty-actions .fridge-alternative-tab { border-color: #006738; background: #006738; color: #fff; }
+.fridge-empty-actions .fridge-alternative-tab:hover { background: #00572f; }
 @media (max-width: 699px) {
   .fridge-lead h1 { max-width: 16ch; font-size: 28px; }
   .fridge-meal-planner { margin: 14px 0 18px; padding: 15px; border-radius: 16px; }
@@ -3444,6 +3461,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .fridge-planner-copy p { font-size: 12px; }
   .fridge-planner-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .fridge-planner-options button { width: 100%; min-height: 44px; padding: 0 9px; }
+  .fridge-result-type-filters { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+  .fridge-result-type-filters::-webkit-scrollbar { display: none; }
+  .fridge-result-type-filters button { width: auto; flex: 0 0 auto; min-height: 38px; }
+  .app .fridge-result-type-filters { display: flex; flex-flow: row nowrap; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+  .app .fridge-result-type-filters button { flex: 0 0 auto; white-space: nowrap; }
   .fridge-planner-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .fridge-planner-actions > button { min-width: 0; padding: 0 10px; font-size: 11px; }
   .fridge-planner-actions .fridge-planner-primary { margin-left: 0; }
@@ -3474,4 +3496,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 900px) {
   .app-page-explore .library-emoji,
   .app-page-explore .library-emoji.has-recipe-image { aspect-ratio: 1.9 / 1; }
+}
+
+@media (max-width: 699px) {
+  .app .fridge-lead h1,
+  .app.app-page-fridge .fridge-lead h1,
+  .app.app-page-fridge .fridge-lead p { transform: translateY(58px); }
+  .app .fridge-lead h1 { font-size: 24px; line-height: 1.2; }
+  .app.app-page-fridge .fridge-lead p { max-width: 34ch; font-size: 12px; line-height: 1.4; }
 }

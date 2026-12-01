@@ -107,7 +107,7 @@ type CookpadCatalogItem = {
   contentReuseStatus?: string;
 };
 type ExploreDishGroup = "all" | "rice" | "noodles" | "vegetarian" | "soup" | "braised" | "stir-fried" | "fried" | "salad";
-type FridgePlanStep = "ingredients" | "dish" | "protein" | "results";
+type FridgePlanStep = "ingredients" | "results";
 type CookedRecipeRecord = { id: string; recipe: Recipe; cookedAt: string };
 const fridgeMealTypeOptions = [
   { id: "rice", label: "Cơm", terms: ["com"] },
@@ -119,23 +119,13 @@ const fridgeMealTypeOptions = [
   { id: "porridge", label: "Cháo", terms: ["chao"] },
   { id: "soup", label: "Canh & súp", terms: ["canh", "sup"] },
 ];
-const fridgeProteinOptions = [
-  { id: "beef", label: "Bò", category: "Thịt", terms: ["thit bo", "bo"] },
-  { id: "chicken", label: "Gà", category: "Thịt", terms: ["thit ga", "ga"] },
-  { id: "pork", label: "Heo", category: "Thịt", terms: ["thit heo", "thit lon", "heo", "lon"] },
-  { id: "shrimp", label: "Tôm", category: "Hải sản", terms: ["tom"] },
-  { id: "squid", label: "Mực", category: "Hải sản", terms: ["muc"] },
-  { id: "egg", label: "Trứng", category: "Trứng", terms: ["trung"] },
-  { id: "tofu", label: "Đậu hũ", category: "Đậu & hạt", terms: ["dau hu", "dau phu"] },
-  { id: "fish", label: "Cá", category: "Hải sản", terms: ["ca"] },
-];
 type LibraryResultEntry =
   | { kind: "recipe"; key: string; recipe: Recipe; name: string }
   | { kind: "source"; key: string; item: SourceRecipeCatalogItem; name: string }
   | { kind: "mnnm"; key: string; item: MnnmCatalogItem; name: string }
   | { kind: "anchay"; key: string; item: AnchayCatalogItem; name: string };
 type LibraryResultGroup = CanonicalRecipeCandidate<LibraryResultEntry>;
-type RecommendationRuntime = Pick<typeof import("./services/recommendationEngine"), "defaultRecommendationPreferences" | "recommendRecipes">;
+type RecommendationRuntime = Pick<typeof import("./services/recommendationEngine"), "defaultRecommendationPreferences" | "recommendRecipes" | "calculateIngredientAvailability">;
 type FlexibleSuggestionRuntime = Pick<typeof import("./services/flexibleRecipeSuggestions"), "suggestFlexibleRecipes">;
 const cookpadDetailCache = new Map<string, Omit<CookpadCatalogItem, "id" | "name" | "source_url" | "author" | "has_detail" | "detail_url">>();
 function lunarDayInfo(lunar: { day: number; month: number }, monthLength?: number): { label: string; shortLabel: string } | null {
@@ -712,8 +702,7 @@ function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [showInstallHelp, setShowInstallHelp] = useState(() => {
     if (isStandalone()) return false;
-    try { return qrInstallRequested || window.sessionStorage.getItem("nau-dai-install-help-dismissed") !== "1"; }
-    catch { return qrInstallRequested; }
+    return qrInstallRequested;
   });
   const dismissInstallHelp = () => {
     try { window.sessionStorage.setItem("nau-dai-install-help-dismissed", "1"); } catch { /* Session storage may be disabled. */ }
@@ -738,6 +727,8 @@ function App() {
   const [failedTrendingVideoIds, setFailedTrendingVideoIds] = useState<string[]>([]);
   const [videoHistoryMessage, setVideoHistoryMessage] = useState("");
   const [libraryQuery, setLibraryQuery] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
+  const [focusLibrarySearchOnEnter, setFocusLibrarySearchOnEnter] = useState(false);
+  const librarySearchRef = useRef<HTMLInputElement | null>(null);
   const [libraryCategory, setLibraryCategory] = useState("Tất cả");
   const [exploreDishGroup, setExploreDishGroup] = useState<ExploreDishGroup>("all");
   const [libraryStatus, setLibraryStatus] = useState("Tất cả");
@@ -824,8 +815,8 @@ function App() {
   }, []);
   const [stock, setStock] = useState<Stock[]>(() => load("fridge-stock", [])),
     [fridgePlanStep, setFridgePlanStep] = useState<FridgePlanStep>("ingredients"),
+    [fridgeAutoTabPending, setFridgeAutoTabPending] = useState(false),
     [fridgeMealTypes, setFridgeMealTypes] = useState<string[]>([]),
-    [fridgeMainIngredients, setFridgeMainIngredients] = useState<string[]>([]),
     [prefs, setPrefs] = useState<Pref>(loadPrefs),
     [query, setQuery] = useState(""),
     [pickerOpen, setPickerOpen] = useState(false),
@@ -856,6 +847,8 @@ function App() {
     [cookTimerSeconds, setCookTimerSeconds] = useState<number | null>(initialCookingSession.timerSeconds),
     [cookTimerRunning, setCookTimerRunning] = useState(initialCookingSession.timerRunning),
     [cookTimerDeadline, setCookTimerDeadline] = useState<number | null>(initialCookingSession.timerDeadline),
+    [cookTimerMinutesDraft, setCookTimerMinutesDraft] = useState("0"),
+    [cookTimerRemainderDraft, setCookTimerRemainderDraft] = useState("0"),
     [cookTimerExpanded, setCookTimerExpanded] = useState(() => initialCookingSession.timerRunning || initialCookingSession.timerSeconds !== null || Boolean(initialCookingSession.recipe?.steps[initialCookingSession.step]?.durationMinutes)),
     [cookSoundOn, setCookSoundOn] = useState(() => load("fresh-cook-sound", true)),
     [cookVibrationOn, setCookVibrationOn] = useState(() => load("fresh-cook-vibration", true)),
@@ -1108,6 +1101,8 @@ function App() {
     setCookTimerRunning(false);
     setCookTimerDeadline(null);
     setCookTimerExpanded(typeof duration === "number" && duration > 0);
+    setCookTimerMinutesDraft(String(typeof duration === "number" && duration > 0 ? Math.floor(duration) : 0));
+    setCookTimerRemainderDraft(String(typeof duration === "number" && duration > 0 ? Math.round(duration * 60) % 60 : 0));
     alarmFiredForRef.current = "";
     timerExpiredForRef.current = "";
   }, [cookingRecipe?.id, cookingStep]);
@@ -1302,8 +1297,13 @@ function App() {
     return () => controller.abort();
   }, [page, knorrHomeRecipes]);
   useEffect(() => {
-    const cookedNeedsCookpad = page === "favorites" && cooked.some((id) => id.startsWith("cookpad:"));
-    if (!( ["home", "explore", "fridge"].includes(page) || cookedNeedsCookpad) || cookpadCatalog !== null) return;
+    if (page !== "explore" || !focusLibrarySearchOnEnter) return;
+    const frame = window.requestAnimationFrame(() => { librarySearchRef.current?.focus(); setFocusLibrarySearchOnEnter(false); });
+    return () => window.cancelAnimationFrame(frame);
+  }, [page, focusLibrarySearchOnEnter]);
+  useEffect(() => {
+    const savedNeedsCookpad = page === "favorites" && (favorites.some((id) => id.startsWith("cookpad:")) || cooked.some((id) => id.startsWith("cookpad:")));
+    if (!( ["home", "explore", "fridge"].includes(page) || savedNeedsCookpad) || cookpadCatalog !== null) return;
     let cancelled = false;
     const controller = new AbortController();
     setCookpadLoad("loading");
@@ -1320,7 +1320,7 @@ function App() {
       })
       .catch(() => { if (!cancelled) setCookpadLoad("error"); });
     return () => { cancelled = true; controller.abort(); };
-  }, [page, cookpadCatalog, cooked]);
+  }, [page, cookpadCatalog, favorites, cooked]);
   useEffect(() => {
     const savedNeedsKnorr = page === "favorites" && (favorites.some((id) => id.startsWith("knorr:")) || cooked.some((id) => id.startsWith("knorr:")));
     if ((page !== "explore" && page !== "fridge" && !(page === "home" && homeFeatureShufflePending) && !savedNeedsKnorr)
@@ -1602,6 +1602,8 @@ function App() {
     { avoid: prefs.avoid, vegan: prefs.vegan, vegetarian: prefs.vegetarian, avoidMeat: prefs.avoidMeat, avoidSeafood: prefs.avoidSeafood },
   ) ?? [], [flexibleSuggestionRuntime, stock, prefs, ingredientCatalogVersion]);
   const recommendationById = useMemo(() => new Map(recommendations.map((item) => [item.recipeId, item])), [recommendations]);
+  const ingredientAvailabilityFor = (recipe: Recipe) => recommendationById.get(recipe.id)?.ingredientAvailability
+    ?? (recommendationRuntime ? recommendationRuntime.calculateIngredientAvailability(recipe, stock, ingredients, prefs.servings).ingredientAvailability : undefined);
   const recommendationsByCategory = useMemo(() => ({
     ready: recommendations.filter((item) => item.category === "ready"),
     substitution: recommendations.filter((item) => item.category === "substitution"),
@@ -1692,15 +1694,7 @@ function App() {
   const matchesFridgePlan = (recipe: Recipe) => {
     const dishText = normalizeVietnamese(`${recipe.name} ${recipe.category}`);
     const dishMatches = !fridgeMealTypes.length || fridgeMealTypeOptions.some((option) => fridgeMealTypes.includes(option.id) && option.terms.some((term) => dishText.includes(term)));
-    const proteinMatches = !fridgeMainIngredients.length || fridgeProteinOptions.some((option) => fridgeMainIngredients.includes(option.id) && recipe.ingredients.some((item) => {
-      const name = normalizeVietnamese(item.sourceName ?? nameFor(item.ingredientId));
-      const resolved = resolveIngredientId(name, ingredientIndex);
-      const category = ingredients.find((ingredient) => ingredient.id === resolved)?.category;
-      const normalizedName = name.replace(/[^a-z0-9]+/g, " ").trim();
-      const hasProteinName = option.terms.some((term) => ` ${normalizedName} `.includes(` ${term} `));
-      return hasProteinName && (!category || category === option.category);
-    }));
-    return dishMatches && proteinMatches;
+    return dishMatches;
   };
   const fridgePlanRecommendationsByCategory = useMemo(() => {
     const filterByPlan = (items: typeof filteredRecommendationsByCategory.ready) => items.filter((item) => {
@@ -1714,7 +1708,26 @@ function App() {
       use_soon: filterByPlan(filteredRecommendationsByCategory.use_soon),
       discover: filterByPlan(filteredRecommendationsByCategory.discover),
     };
-  }, [filteredRecommendationsByCategory, recipeById, fridgeMealTypes, fridgeMainIngredients, ingredientIndex]);
+  }, [filteredRecommendationsByCategory, recipeById, fridgeMealTypes]);
+  const alternativeFridgeTab = (Object.keys(fridgePlanRecommendationsByCategory) as (keyof typeof fridgePlanRecommendationsByCategory)[])
+    .filter((category) => category !== tab && fridgePlanRecommendationsByCategory[category].length > 0)
+    .sort((a, b) => {
+      const order = { ready: 0, substitution: 1, use_soon: 2, almost: 3, discover: 4 };
+      return order[a] - order[b];
+    })[0];
+  const alternativeFridgeItems = alternativeFridgeTab ? fridgePlanRecommendationsByCategory[alternativeFridgeTab] : [];
+  const alternativeFridgeLabel = alternativeFridgeTab === "almost"
+    ? alternativeFridgeItems.some((item) => item.missingIngredients.length > 0) ? "còn thiếu nguyên liệu" : "còn thiếu định lượng"
+    : alternativeFridgeTab === "substitution" ? "có thể thay nguyên liệu"
+      : alternativeFridgeTab === "use_soon" ? "cần dùng sớm" : "đủ nguyên liệu";
+  useEffect(() => {
+    if (!fridgeAutoTabPending || page !== "fridge" || fridgePlanStep !== "results") return;
+    const next = (["ready", "substitution", "use_soon", "almost"] as const).find((category) => fridgePlanRecommendationsByCategory[category].length > 0);
+    if (next) {
+      setTab(next);
+      setFridgeAutoTabPending(false);
+    }
+  }, [fridgeAutoTabPending, page, fridgePlanStep, fridgePlanRecommendationsByCategory]);
   const fridgePlanRecommendations = fridgePlanRecommendationsByCategory[tab];
   const fridgePlanFlexibleSuggestions = flexibleSuggestions.filter(matchesFridgePlan);
   const visibleRecommendations = fridgePlanRecommendations.slice(0, recommendationLimit);
@@ -2186,22 +2199,30 @@ function App() {
     });
     setShoppingQuery("");
   }
-  function addMissingRecipesToShopping(recipesToShop: Recipe[]) {
-    const pantryKeys = new Set(stock.filter((item) => !isExpired(item)).flatMap((item) => [canonical(item.id), canonical(item.name ?? nameFor(item.id))]));
+  async function addMissingRecipesToShopping(recipesToShop: Recipe[]) {
+    const engine = recommendationRuntime ?? await import("./services/recommendationEngine");
     const missing = new Map<string, { name: string; quantity: string; unit: string; recipeId: string }>();
-    recipesToShop.forEach((recipe) => recipe.ingredients.filter((item) => !item.optional).forEach((item) => {
+    recipesToShop.forEach((recipe) => {
+      const availabilityItems = engine.calculateIngredientAvailability(recipe, stock, ingredients, prefs.servings).ingredientAvailability;
+      recipe.ingredients.filter((item) => !item.optional && item.ingredientId !== "water" && item.role !== "seasoning" && ingredients.find((entry) => entry.id === item.ingredientId)?.category !== "Gia vị").forEach((item) => {
       const name = item.sourceName ?? nameFor(item.ingredientId);
-      const resolved = resolveIngredientId(name, ingredientIndex);
-      if (pantryKeys.has(canonical(item.ingredientId)) || pantryKeys.has(canonical(name)) || (resolved && pantryKeys.has(canonical(resolved)))) return;
+      const availability = availabilityItems.find((entry) => entry.ingredientId === item.ingredientId);
+      if (availability?.status === "enough" || availability?.status === "optional") return;
       const displayName = canonicalShoppingIngredientName(ingredients.find((entry) => entry.id === item.ingredientId)?.name ?? name, ingredientIndex);
       const key = shoppingIngredientIdentity(displayName, ingredientIndex);
+      const amount = availability?.status === "unknown" ? null : availability?.status === "shortage" && availability.needed !== null && availability.available !== null
+        ? Math.max(0, availability.needed - availability.available)
+        : availability?.status === "missing" && availability.needed !== null
+          ? availability.needed
+          : item.quantity;
       if (!missing.has(key)) missing.set(key, {
         name: displayName,
-        quantity: item.quantity === null ? "" : formatRecipeQuantity(item.quantity),
-        unit: item.quantity === null ? "" : item.unit,
+        quantity: amount === null ? "" : formatRecipeQuantity(amount),
+        unit: amount === null ? "" : item.unit,
         recipeId: recipe.id,
       });
-    }));
+      });
+    });
     const additions = [...missing.values()];
     if (additions.length) setShoppingItems((items) => {
       let next = [...items];
@@ -2333,9 +2354,13 @@ function App() {
     setCookTimerDeadline(Date.now() + cookTimerSeconds * 1000);
     setCookTimerRunning(true);
   }
-  function addCookTimerMinute() {
-    setCookTimerSeconds((seconds) => (seconds ?? 0) + 60);
-    if (cookTimerRunning) setCookTimerDeadline((deadline) => deadline === null ? null : deadline + 60_000);
+  function setCookTimerFromDraft() {
+    const minutes = Math.max(0, Math.min(999, Number.parseInt(cookTimerMinutesDraft, 10) || 0));
+    const seconds = Math.max(0, Math.min(59, Number.parseInt(cookTimerRemainderDraft, 10) || 0));
+    setCookTimerSeconds(minutes * 60 + seconds);
+    setCookTimerDeadline(null);
+    setCookTimerRunning(false);
+    setCookTimerExpanded(true);
   }
   function resetCookTimer() {
     stopCookAlarm();
@@ -2412,6 +2437,7 @@ function App() {
   function showTab(t: "ready" | "substitution" | "almost" | "use_soon" | "discover") {
     setTab(t);
     setFridgePlanStep("results");
+    setFridgeAutoTabPending(true);
     if (page === "fridge") {
       window.requestAnimationFrame(() => document.getElementById("fridge-recommendations")?.scrollIntoView({ behavior: "smooth", block: "start" }));
       return;
@@ -2647,6 +2673,7 @@ function App() {
               <h1 id="home-title">{homeGreeting}!</h1>
               <p>Hôm nay trong gian bếp nhỏ thơm mùi gì thế?</p>
             </section>
+            <button type="button" className="home-search-entry" onClick={() => { setFocusLibrarySearchOnEnter(true); setPage("explore"); }}><Search size={18}/><span>Tìm món hoặc nguyên liệu</span><ChevronRight size={17}/></button>
             {homeFeaturedRecipe ? <section className={`home-feature${homeFeatureHasImage ? "" : " is-no-image"}`} aria-label="Món ăn gợi ý hôm nay">
               <button className="home-feature-image" data-emoji={homeFeaturedRecipe.emoji} onClick={() => openRecipe(homeFeaturedRecipe)} aria-label={`Mở món ${homeFeaturedRecipe.name}`}>
                 {(() => {
@@ -2795,8 +2822,7 @@ function App() {
             <section className="page-lead fridge-lead">
               <span className="screen-kicker"><Leaf size={14}/> BẾP NHÀ MÌNH</span>
               <h1>Hôm nay tủ lạnh có gì?</h1>
-              <p>Chọn những nguyên liệu bạn đang có, Nấu Đại Đi sẽ sắp xếp gợi ý bữa ăn phù hợp.</p>
-              <small className="device-storage-note">Dữ liệu tủ lạnh được lưu trên thiết bị này. Có thể sao lưu trong Cài đặt.</small>
+              <p>Chọn những nguyên liệu bạn đang có.<br/>Nấu Đại Đi sẽ sắp xếp gợi ý bữa ăn phù hợp.</p>
             </section>
             <section className="input-card">
               <div className="add-heading"><div><b>Thêm vào tủ</b></div><button type="button" className={pickerOpen ? "picker-toggle active" : "picker-toggle"} onClick={() => setPickerOpen((v) => !v)} aria-expanded={pickerOpen} aria-controls="ingredient-picker"><Grid2X2 size={16}/>{pickerOpen ? "Thu gọn" : "Chọn nhanh"}</button></div>
@@ -2908,20 +2934,8 @@ function App() {
               <p>Thêm hạn dùng để ưu tiên nguyên liệu sắp hết hạn.</p>
             </div>}
             {stock.length > 0 && fridgePlanStep !== "results" && <section className="fridge-meal-planner" aria-live="polite">
-              {fridgePlanStep === "ingredients" ? <>
-                <div className="fridge-planner-copy"><span>BƯỚC 1 · NGUYÊN LIỆU</span><h2>Đã chọn đủ đồ chưa?</h2><p>Bạn có thể thêm món vừa mua ở ô phía trên rồi bắt đầu chọn bữa ăn.</p></div>
-                <button type="button" className="fridge-planner-primary" onClick={() => setFridgePlanStep("dish")}>Gợi ý món từ tủ lạnh <ArrowRight size={17}/></button>
-              </> : fridgePlanStep === "dish" ? <>
-                <div className="fridge-planner-progress"><span className="is-done">✓</span><i/><span className="is-current">2</span><i/><span>3</span></div>
-                <div className="fridge-planner-copy"><span>BƯỚC 2 · MÓN MUỐN ĂN</span><h2>Hôm nay bạn muốn ăn gì?</h2><p>Chọn một hoặc nhiều món; nếu chưa biết, Nấu Đại Đi sẽ tự chọn theo nguyên liệu trong tủ.</p></div>
-                <div className="fridge-planner-options">{fridgeMealTypeOptions.map((option) => <button type="button" key={option.id} className={fridgeMealTypes.includes(option.id) ? "is-selected" : ""} aria-pressed={fridgeMealTypes.includes(option.id)} onClick={() => setFridgeMealTypes((current) => current.includes(option.id) ? current.filter((id) => id !== option.id) : [...current, option.id])}>{option.label}</button>)}</div>
-                <div className="fridge-planner-actions"><button type="button" className="fridge-planner-random" onClick={() => { setFridgeMealTypes([]); setFridgeMainIngredients([]); showTab(bestFridgeTab(filteredRecommendationsByCategory)); }}>Không biết ăn gì · Nấu đại đi</button><button type="button" className="fridge-planner-primary" onClick={() => setFridgePlanStep("protein")}>Tiếp tục <ArrowRight size={17}/></button></div>
-              </> : <>
-                <div className="fridge-planner-progress"><span className="is-done">✓</span><i/><span className="is-done">✓</span><i/><span className="is-current">3</span></div>
-                <div className="fridge-planner-copy"><span>BƯỚC 3 · MÓN CHÍNH</span><h2>Bạn muốn ăn cùng gì?</h2><p>Có thể chọn nhiều loại hoặc bỏ qua để xem tất cả gợi ý phù hợp.</p></div>
-                <div className="fridge-planner-options">{fridgeProteinOptions.map((option) => <button type="button" key={option.id} className={fridgeMainIngredients.includes(option.id) ? "is-selected" : ""} aria-pressed={fridgeMainIngredients.includes(option.id)} onClick={() => setFridgeMainIngredients((current) => current.includes(option.id) ? current.filter((id) => id !== option.id) : [...current, option.id])}>{option.label}</button>)}</div>
-                <div className="fridge-planner-actions"><button type="button" className="fridge-planner-back" onClick={() => setFridgePlanStep("dish")}>Quay lại</button><button type="button" className="fridge-planner-primary" onClick={() => showTab(bestFridgeTab(fridgePlanRecommendationsByCategory))}>Xem gợi ý <ArrowRight size={17}/></button></div>
-              </>}
+              <div className="fridge-planner-copy"><span>NGUYÊN LIỆU ĐÃ CHỌN</span><h2>Muốn xem món nấu được?</h2><p>Gợi ý sẽ mở ngay. Bạn có thể lọc theo nhóm món sau đó.</p></div>
+              <button type="button" className="fridge-planner-primary" onClick={() => showTab(bestFridgeTab(fridgePlanRecommendationsByCategory))}>Xem món nấu được <ArrowRight size={17}/></button>
             </section>}
             {stock.length > 0 && fridgePlanStep === "results" && <section className="fridge-summary" aria-label="Tóm tắt tủ lạnh">
               <div className="fridge-summary-heading"><span className="fridge-summary-icon"><Apple size={20}/></span><div><b>Trong tủ</b></div></div>
@@ -2934,9 +2948,10 @@ function App() {
             {fridgePlanStep === "results" && useSoonItems.length > 0 && <section className="fridge-rescue-panel"><div><span className="rescue-symbol"><Clock size={18}/></span><span><b>Cần ưu tiên dùng sớm</b><small>Nấu Đại Đi sẽ đưa các món này lên trước trong gợi ý.</small></span></div><div className="rescue-items">{useSoonItems.map((item) => { const name = ingredients.find((entry) => entry.id === item.id)?.name ?? item.name ?? item.id; return <span className="rescue-item" key={item.id}>{name}<small>{item.fresh === "urgent" ? "Dùng ngay" : item.expiresAt ? `Hạn ${item.expiresAt}` : "Sắp hết hạn"}</small></span>; })}</div></section>}
             {stock.length > 0 && fridgePlanStep === "results" && <section className="fridge-recommendations" id="fridge-recommendations" aria-labelledby="fridge-recommendations-title">
               <div className="fridge-ready-heading">
-                <div><h2 id="fridge-recommendations-title">Món gợi ý từ tủ lạnh</h2><p>{fridgeMealTypes.length || fridgeMainIngredients.length ? "Đã lọc theo món bạn chọn; món thiếu nguyên liệu sẽ ghi rõ phần còn thiếu." : "Gợi ý được chọn theo nguyên liệu bạn đang có và ưu tiên món nấu được ngay."}</p></div>
-                <button type="button" className="fridge-plan-edit" onClick={() => setFridgePlanStep("dish")}>Đổi lựa chọn</button>
+                <div><h2 id="fridge-recommendations-title">Món gợi ý từ tủ lạnh</h2><p>{fridgeMealTypes.length ? "Đã lọc theo nhóm món; mỗi món ghi rõ phần có và phần còn thiếu." : "Gợi ý theo nguyên liệu trong tủ; chạm nhóm món để lọc nếu muốn."}</p></div>
+                {fridgeMealTypes.length > 0 && <button type="button" className="fridge-plan-edit" onClick={() => setFridgeMealTypes([])}>Bỏ lọc</button>}
               </div>
+              <div className="fridge-planner-options fridge-result-type-filters" role="group" aria-label="Lọc gợi ý theo nhóm món">{fridgeMealTypeOptions.map((option) => <button type="button" key={option.id} className={fridgeMealTypes.includes(option.id) ? "is-selected" : ""} aria-pressed={fridgeMealTypes.includes(option.id)} onClick={() => setFridgeMealTypes((current) => current.includes(option.id) ? current.filter((id) => id !== option.id) : [...current, option.id])}>{option.label}</button>)}</div>
               {fridgePlanFlexibleSuggestions.length > 0 && <FlexibleSuggestionPanel recipes={fridgePlanFlexibleSuggestions} onOpen={openRecipe}/>}
               <div className="tabs fridge-recommendation-tabs" role="tablist" aria-label="Nhóm món gợi ý từ tủ lạnh">
                 <button role="tab" aria-selected={tab === "ready"} className={tab === "ready" ? "active" : ""} onClick={() => setTab("ready")}>Đủ nguyên liệu <span>{fridgePlanRecommendationsByCategory.ready.length}</span></button>
@@ -2965,9 +2980,9 @@ function App() {
                 {visibleRecommendations.map((item) => {
                   const recipe = recipeById.get(item.recipeId);
                   if (!recipe) return null;
-                  return <RecipeCard key={recipe.id} recipe={recipe} missing={item.missingIngredients} owned={item.matchedIngredients} ratio={item.matchPercentage} urgent={item.urgent} quantityStatus={item.quantityStatus} score={item.score} reasons={item.reasons} substitutions={item.substitutions} ingredientName={(id) => recommendationName(recipe, id)} onClick={() => openRecipe(recipe)} />;
+                  return <RecipeCard key={recipe.id} recipe={recipe} missing={item.missingIngredients} owned={item.matchedIngredients} ratio={item.matchPercentage} urgent={item.urgent} quantityStatus={item.quantityStatus} quantityShortages={item.quantityShortages} score={item.score} reasons={item.reasons} substitutions={item.substitutions} ingredientName={(id) => recommendationName(recipe, id)} onClick={() => openRecipe(recipe)} />;
                 })}
-              </div> : <div className="preview-empty fridge-recommendations-empty"><span className="preview-empty-mark"><CookingPot size={21}/></span><div><b>{fridgeMealTypes.length || fridgeMainIngredients.length ? "Chưa tìm thấy món khớp lựa chọn" : libraryQuery || libraryCategory !== "Tất cả" || librarySourceFilter !== "all" || libraryStatus !== "Tất cả" || libraryDiet || libraryQuickOnly || recommendationMatchFilter !== "all" || recommendationMatchedOnly ? "Không có món khớp bộ lọc" : tab === "ready" ? "Chưa có công thức khớp hoàn toàn" : "Chưa có món trong nhóm này"}</b><p>Thử bỏ bớt lựa chọn hoặc bộ lọc để xem thêm món.</p></div><div className="fridge-empty-actions">{(fridgeMealTypes.length > 0 || fridgeMainIngredients.length > 0) && <button type="button" onClick={() => { setFridgeMealTypes([]); setFridgeMainIngredients([]); }}>Bỏ lựa chọn</button>}{(libraryQuery || libraryCategory !== "Tất cả" || librarySourceFilter !== "all" || libraryStatus !== "Tất cả" || libraryDiet || libraryQuickOnly || recommendationMatchFilter !== "all" || recommendationMatchedOnly) && <button type="button" onClick={() => { setLibraryQuery(""); setLibraryCategory("Tất cả"); setLibrarySourceFilter("all"); setLibraryStatus("Tất cả"); setLibraryDiet(false); setLibraryQuickOnly(false); setRecommendationMatchFilter("all"); setRecommendationMatchedOnly(false); }}>Xóa bộ lọc</button>}{!fridgeMealTypes.length && !fridgeMainIngredients.length && libraryQuery === "" && libraryCategory === "Tất cả" && librarySourceFilter === "all" && libraryStatus === "Tất cả" && !libraryDiet && !libraryQuickOnly && recommendationMatchFilter === "all" && !recommendationMatchedOnly && (["ready", "substitution", "almost", "use_soon"] as const).some((category) => category !== tab && fridgePlanRecommendationsByCategory[category].length > 0) && <button type="button" onClick={() => { const next = (["ready", "substitution", "use_soon", "almost"] as const).find((category) => category !== tab && fridgePlanRecommendationsByCategory[category].length > 0); if (next) setTab(next); }}>Xem nhóm gợi ý khác</button>}</div></div>}
+              </div> : <div className="preview-empty fridge-recommendations-empty"><span className="preview-empty-mark"><CookingPot size={21}/></span><div><b>{fridgeMealTypes.length ? "Chưa tìm thấy món khớp nhóm này" : libraryQuery || libraryCategory !== "Tất cả" || librarySourceFilter !== "all" || libraryStatus !== "Tất cả" || libraryDiet || libraryQuickOnly || recommendationMatchFilter !== "all" || recommendationMatchedOnly ? "Không có món khớp bộ lọc" : tab === "ready" ? "Chưa có công thức khớp hoàn toàn" : "Chưa có món trong nhóm này"}</b><p>Thử bỏ bớt lựa chọn hoặc bộ lọc để xem thêm món.</p></div><div className="fridge-empty-actions">{alternativeFridgeTab && libraryQuery.trim() && <button type="button" className="fridge-alternative-tab" onClick={() => setTab(alternativeFridgeTab)}>Xem {alternativeFridgeItems.length} món {alternativeFridgeLabel}</button>}{fridgeMealTypes.length > 0 && <button type="button" onClick={() => setFridgeMealTypes([])}>Bỏ lọc nhóm món</button>}{(libraryQuery || libraryCategory !== "Tất cả" || librarySourceFilter !== "all" || libraryStatus !== "Tất cả" || libraryDiet || libraryQuickOnly || recommendationMatchFilter !== "all" || recommendationMatchedOnly) && <button type="button" onClick={() => { setLibraryQuery(""); setLibraryCategory("Tất cả"); setLibrarySourceFilter("all"); setLibraryStatus("Tất cả"); setLibraryDiet(false); setLibraryQuickOnly(false); setRecommendationMatchFilter("all"); setRecommendationMatchedOnly(false); }}>Xóa bộ lọc</button>}{!libraryQuery.trim() && !fridgeMealTypes.length && libraryCategory === "Tất cả" && librarySourceFilter === "all" && libraryStatus === "Tất cả" && !libraryDiet && !libraryQuickOnly && recommendationMatchFilter === "all" && !recommendationMatchedOnly && (["ready", "substitution", "almost", "use_soon"] as const).some((category) => category !== tab && fridgePlanRecommendationsByCategory[category].length > 0) && <button type="button" onClick={() => { const next = (["ready", "substitution", "use_soon", "almost"] as const).find((category) => category !== tab && fridgePlanRecommendationsByCategory[category].length > 0); if (next) setTab(next); }}>Xem nhóm gợi ý khác</button>}</div></div>}
               {fridgePlanRecommendations.length > recommendationLimit && <button className="recommendation-load-more" onClick={() => setRecommendationLimit((current) => current + RECOMMENDATION_PAGE_SIZE)}>Xem thêm {Math.min(RECOMMENDATION_PAGE_SIZE, fridgePlanRecommendations.length - recommendationLimit)} món</button>}
             </section>}
           </>
@@ -3001,7 +3016,7 @@ function App() {
         {page === "explore" && (
           <>
             <div className="library-tools">
-              <label className="searchbox library-search"><Search size={17}/><input aria-label="Tìm món hoặc nguyên liệu" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Tìm món hoặc nguyên liệu…"/>{libraryQuery && <button type="button" className="library-query-clear" onClick={() => setLibraryQuery("")} aria-label="Xóa từ khóa tìm món"><X size={16}/></button>}</label>
+              <label className="searchbox library-search"><Search size={17}/><input ref={librarySearchRef} id="library-search" aria-label="Tìm món hoặc nguyên liệu" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Tìm món hoặc nguyên liệu…"/>{libraryQuery && <button type="button" className="library-query-clear" onClick={() => setLibraryQuery("")} aria-label="Xóa từ khóa tìm món"><X size={16}/></button>}</label>
             </div>
             {!libraryQuery.trim() && <>
             <div className="explore-dish-group-bar" role="group" aria-label="Lọc theo nhóm món">
@@ -3094,7 +3109,7 @@ function App() {
               <button type="submit" disabled={!shoppingQuery.trim()}><Plus size={17}/> Thêm</button>
             </form>
           </section>
-          {stock.length > 0 && <p className="shopping-pantry-note"><CheckCircle2 size={16}/> Các nguyên liệu đã có trong tủ được đánh dấu để tránh mua trùng.</p>}
+          {stock.length > 0 && <p className="shopping-pantry-note"><CheckCircle2 size={16}/> Đã trừ lượng có trong tủ khỏi số cần mua; nguyên liệu chưa rõ lượng sẽ không tự cộng.</p>}
           {shoppingItems.length ? <div className="shopping-groups">
             {[...new Set(shoppingItems.map((item) => shoppingCategoryFor(item.name)))].map((category) => <section className="shopping-group" key={category}>
               <div className="shopping-group-heading"><h2>{category}</h2></div>
@@ -3103,7 +3118,7 @@ function App() {
                 const isInFridge = stock.some((entry) => entry.id === itemIngredientId || canonical(entry.name ?? nameFor(entry.id)) === canonical(item.name));
                 return <article className={`shopping-row${item.checked ? " is-checked" : ""}`} key={item.id}>
                   <button className="shopping-check" onClick={() => setShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, checked: !entry.checked } : entry))} aria-label={item.checked ? `Bỏ đánh dấu ${item.name}` : `Đánh dấu đã mua ${item.name}`} aria-pressed={item.checked}>{item.checked ? <Check size={16}/> : <span/>}</button>
-                  <div className="shopping-item-copy"><b>{item.name}</b><small>{item.quantity ? `${item.quantity}${item.unit ? ` ${item.unit}` : ""}` : item.recipeId && recipeById.get(item.recipeId) ? `Từ ${recipeById.get(item.recipeId)!.name} · chưa rõ lượng` : "Chưa rõ lượng"}{isInFridge ? " · Đã có trong tủ" : ""}</small></div>
+                  <div className="shopping-item-copy"><b>{item.name}</b><small>{item.quantity ? `${item.quantity}${item.unit ? ` ${item.unit}` : ""}` : item.recipeId && recipeById.get(item.recipeId) ? `Từ ${recipeById.get(item.recipeId)!.name} · chưa rõ lượng` : "Chưa rõ lượng"}{isInFridge ? item.recipeId ? item.quantity ? " · Còn thiếu sau khi trừ lượng trong tủ" : " · Có trong tủ, cần kiểm tra lượng" : " · Đã có trong tủ" : ""}</small></div>
                   <details className="shopping-item-edit"><summary aria-label={`Sửa số lượng ${item.name}`}>Sửa</summary><div className="shopping-edit-fields"><label>Số lượng<input inputMode="decimal" aria-label={`Số lượng cần mua ${item.name}`} value={item.quantity} onChange={(event) => setShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, quantity: event.target.value } : entry))}/></label><label>Đơn vị<input aria-label={`Đơn vị cần mua ${item.name}`} value={item.unit} onChange={(event) => setShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, unit: event.target.value } : entry))}/></label></div></details>
                   {item.recipeId && <button className="shopping-source-link" onClick={() => { const recipe = recipeById.get(item.recipeId!); if (recipe) openRecipe(recipe); }} aria-label={`Mở món liên quan đến ${item.name}`}><ChevronRight size={17}/></button>}
                   <button className="shopping-remove" onClick={() => setShoppingItems((items) => items.filter((entry) => entry.id !== item.id))} aria-label={`Xóa ${item.name} khỏi sổ đi chợ`}><X size={16}/></button>
@@ -3132,8 +3147,8 @@ function App() {
             <audio ref={alarmAudioRef} src="/audio/timer-end.mp3" preload="auto" aria-hidden="true" onEnded={stopCookVibration}/>
             <div className="cook-timer-heading"><span><Clock size={18}/> {cookTimerSeconds === 0 ? "HẾT GIỜ HẸN" : "HẸN GIỜ BƯỚC NÀY"}</span><small>{activeCookStep?.durationMinutes ? "Theo thời lượng trong hướng dẫn" : "Chưa có thời lượng trong dữ liệu"}</small></div>
             <div className={`cook-timer-display${cookTimerSeconds === 0 ? " is-finished" : ""}`} aria-live="polite"><strong>{cookTimerLabel}</strong><span>{cookTimerSeconds === null ? "Chưa đặt" : "phút : giây"}</span></div>
+            {!activeCookStep?.durationMinutes && <div className="cook-timer-inputs"><label>Phút<input type="number" min="0" max="999" inputMode="numeric" value={cookTimerMinutesDraft} onChange={(event) => setCookTimerMinutesDraft(event.target.value)}/></label><label>Giây<input type="number" min="0" max="59" inputMode="numeric" value={cookTimerRemainderDraft} onChange={(event) => setCookTimerRemainderDraft(event.target.value)}/></label><button type="button" className="cook-timer-confirmed" onClick={setCookTimerFromDraft}>Đặt giờ</button></div>}
             <div className="cook-timer-controls">
-              <button className="cook-timer-adjust" onClick={addCookTimerMinute}><Plus size={16}/> 1 phút</button>
               <button className="cook-timer-toggle" onClick={startOrPauseCookTimer} disabled={cookTimerSeconds === null || cookTimerSeconds === 0}>{cookTimerRunning ? <><Pause size={19}/> Tạm dừng</> : <><Play size={19}/> {cookTimerSeconds === 0 ? "Hết giờ" : "Bắt đầu"}</>}</button>
               <button className="cook-timer-adjust" onClick={resetCookTimer}><RotateCcw size={16}/> Đặt lại</button>
             </div>
@@ -3146,6 +3161,7 @@ function App() {
             <small className="cook-alert-footnote">Thông báo cần được cấp quyền. Nếu đóng hẳn app, trình duyệt có thể dừng timer web.</small>
             </div>
           </details>
+          {activeCookStep?.durationMinutes && <button type="button" className="cook-timer-quick-action" onClick={() => { setCookTimerSeconds(Math.round(activeCookStep.durationMinutes! * 60)); setCookTimerMinutesDraft(String(Math.floor(activeCookStep.durationMinutes!))); setCookTimerRemainderDraft(String(Math.round(activeCookStep.durationMinutes! * 60) % 60)); setCookTimerExpanded(true); }}>Hẹn {activeCookStep.durationMinutes} phút <Clock size={16}/></button>}
           <section className="cook-ingredients"><div className="cook-ingredients-heading"><h2><CookingPot size={19}/> Nguyên liệu món này</h2><span>{cookingRecipe.ingredients.length} thành phần</span></div>{cookingRecipe.ingredients.map((item) => {
             const name = item.sourceName ?? nameFor(item.ingredientId);
             const targetId = resolveIngredientId(name, ingredientIndex);
@@ -3155,8 +3171,17 @@ function App() {
                 || canonical(stockName) === canonical(name)
                 || (!!targetId && resolveIngredientId(stockName, ingredientIndex) === targetId);
             });
-            const present = matchingStock.length > 0 && !matchingStock.some(isExpired);
-            return <div className="cook-ingredient-row" key={item.ingredientId}><span className={present ? "ingredient-present-dot" : "ingredient-needed-dot"}/><span>{name}</span><small>{item.quantity === null ? item.note ?? (item.optional ? "Tùy chọn" : "Chưa rõ lượng") : `${formatRecipeQuantity(item.quantity)} ${item.unit}`.trim()}</small><em>{present ? "Có trong tủ" : "Chưa có trong tủ"}</em></div>;
+            const availability = ingredientAvailabilityFor(cookingRecipe)?.find((entry) => entry.ingredientId === item.ingredientId);
+            const present = availability ? ["enough", "shortage", "unknown", "optional"].includes(availability.status) : matchingStock.length > 0 && !matchingStock.some(isExpired);
+            const scaledNeeded = scaleRecipeQuantity(item.quantity, item.unit, cookingRecipe.servings, prefs.servings);
+            const amountLabel = item.quantity === null ? item.note ?? (item.optional ? "Tùy chọn" : "Chưa rõ lượng") : `${formatRecipeQuantity(scaledNeeded ?? item.quantity)} ${item.unit}${scaledNeeded === null && cookingRecipe.servings !== null ? " · lượng gốc" : ""}`.trim();
+            const availabilityLabel = availability?.status === "shortage" && availability.needed !== null && availability.available !== null
+              ? `Có ${formatRecipeQuantity(availability.available)} ${availability.unit} · thiếu ${formatRecipeQuantity(Math.max(0, availability.needed - availability.available))} ${availability.unit}`
+              : availability?.status === "enough" ? "Đủ trong tủ"
+                : availability?.status === "missing" ? "Chưa có trong tủ"
+                  : availability?.status === "unknown" ? "Có trong tủ · chưa rõ lượng"
+                    : item.optional ? "Tùy chọn" : present ? "Có trong tủ · chưa rõ lượng" : "Chưa có trong tủ";
+            return <div className="cook-ingredient-row" key={item.ingredientId}><span className={present ? "ingredient-present-dot" : "ingredient-needed-dot"}/><span>{name}</span><small>{amountLabel}</small><em>{availabilityLabel}</em></div>;
           })}</section>
           {cookingRecipe.tips.length > 0 && <aside className="cook-tip"><span className="cook-tip-icon"><Lightbulb size={19}/></span><div><h2>Mẹo cho món này</h2>{cookingRecipe.tips.slice(0, 2).map((tip, index) => <p key={`${index}-${tip}`}>{shortSourceTip(tip)}</p>)}</div></aside>}
           <div className="cook-actions"><button className="cook-previous" onClick={() => { stopCookAlarm(); setCookingStep((step) => Math.max(0, step - 1)); }} disabled={cookingStep === 0} aria-label="Về bước trước"><ArrowLeft size={19}/><span>Trước</span></button><button className="cook-next" onClick={() => {
@@ -3174,7 +3199,7 @@ function App() {
             </div>
             {savedPageTab === "cooked" ? (cookedRecipes.length > 0 ? <section className="history-box cooked-recipe-history" aria-label="Lịch sử món đã nấu">
               <div className="section-heading-inline"><h3><CheckCircle2 size={17}/> Món đã nấu <span>{cookedRecipes.length}</span></h3></div>
-              <div className="recent-recipe-list">{cookedRecipes.map((recipe) => <RecipeBrowseCard key={recipe.id} recipe={recipe} onClick={() => openRecipe(recipeById.get(recipe.id) ?? recipe)}/>)}</div>
+              <div className="recent-recipe-list">{cookedRecipes.map((recipe) => <RecipeBrowseCard key={recipe.id} recipe={recipe} cookpadItem={cookpadCatalog?.find((item) => item.id === recipe.id)} onClick={() => openRecipe(recipeById.get(recipe.id) ?? recipe)}/>)}</div>
             </section> : <div className="no-results saved-empty"><span><CheckCircle2 size={22}/></span><h3>Chưa có món đã nấu</h3><p>Khi bạn hoàn tất một công thức, món sẽ được lưu ở đây.</p></div>) : <>
             {favorites.length > 0 && <section className="saved-controls" aria-label="Tìm và lọc món đã lưu">
               <label className="searchbox saved-search"><Search size={17}/><input aria-label="Tìm trong món đã lưu" value={savedQuery} onChange={(event) => setSavedQuery(event.target.value)} placeholder="Tìm món đã lưu…"/>{savedQuery && <button type="button" onClick={() => setSavedQuery("")} aria-label="Xóa nội dung tìm kiếm"><X size={15}/></button>}</label>
@@ -3197,6 +3222,7 @@ function App() {
                     <RecipeBrowseCard
                       key={r.id}
                       recipe={r}
+                      cookpadItem={cookpadCatalog?.find((item) => item.id === r.id)}
                       onClick={() => openRecipe(r)}
                     />
                   );
@@ -3207,7 +3233,7 @@ function App() {
               <button type="button" className="recent-history-toggle" aria-expanded={recentHistoryOpen} onClick={() => setRecentHistoryOpen((open) => !open)}><span className="recent-history-icon"><History size={17}/></span><span className="recent-history-label"><b>Đã xem gần đây</b><small>Các món bạn vừa mở</small></span><span className="recent-history-count">{recentRecipeIds.length}</span><ChevronRight size={18} className="recent-history-chevron"/></button>
               {recentHistoryOpen && <div className="recent-history-content"><div className="section-heading-inline"><span>{recentRecipeIds.length} món gần đây</span>{history.length > 0 && <button className="text-button" onClick={() => { if (window.confirm("Xóa toàn bộ lịch sử xem món? Danh sách món đã nấu sẽ được giữ nguyên.")) setHistory([]); }}>Xóa lịch sử</button>}</div><div className="recent-recipe-list">{recentRecipeIds.map((id) => {
                 const recipe = recipeById.get(id)!;
-                return <RecipeBrowseCard key={id} recipe={recipe} onClick={() => openRecipe(recipe)} />;
+                return <RecipeBrowseCard key={id} recipe={recipe} cookpadItem={cookpadCatalog?.find((item) => item.id === id)} onClick={() => openRecipe(recipe)} />;
               })}</div></div>}
             </section>}
             {savedVideos.length > 0 && <section className="history-box saved-video-box"><h3>Video muốn thử <span>{savedVideos.length}</span></h3>{savedVideos.map((video) => <article className="saved-video" key={video.id}><div><small>{video.platform === "youtube" ? "YouTube" : video.platform === "tiktok" ? "TikTok" : "Facebook"} · đã lưu {new Date(video.savedAt).toLocaleDateString("vi-VN")}</small>{video.note && <p>{video.note}</p>}<a href={video.url} target="_blank" rel="noreferrer">Mở video <ExternalLink size={13}/></a></div><button className="icon-button" onClick={() => setSavedVideos((items) => items.filter((item) => item.id !== video.id))} aria-label="Xóa link video"><X size={16}/></button></article>)}</section>}
@@ -3602,7 +3628,7 @@ function App() {
                 return <div className="servings-row">
                   <div>
                     <h3>Nguyên liệu</h3>
-                    <span>{canAdjust ? `${prefs.servings} phần${modal.servings !== prefs.servings ? ` · điều chỉnh từ ${modal.servings} phần` : ""}` : "Chưa có định lượng để điều chỉnh khẩu phần"}</span>
+                    <span>{canAdjust ? `${prefs.servings} phần${modal.servings !== prefs.servings ? ` · điều chỉnh từ ${modal.servings} phần` : ""}` : modal.id === "egg-steam" ? "Nguồn ghi 1–2 người; giữ nguyên định lượng, không tự quy đổi" : "Chưa có định lượng để điều chỉnh khẩu phần"}</span>
                   </div>
                 </div>;
               })()}
@@ -3617,8 +3643,11 @@ function App() {
                   const canonicalId = ingredientIndex.byId.has(id) ? id : resolveIngredientId(item.sourceName ?? id, ingredientIndex) ?? `custom:${normalizeVietnamese(item.sourceName ?? id)}`;
                   const matchedIngredient = ingredients.find((ingredient) => ingredient.id === canonicalId);
                   const recipeRecommendation = recommendationById.get(modal.id);
-                  const have = ids.has(id) || !!recipeRecommendation?.matchedIngredients.includes(canonicalId);
-                  const shortage = recipeRecommendation?.quantityShortages.find((entry) => entry.ingredientId === id);
+                  const availability = ingredientAvailabilityFor(modal)?.find((entry) => entry.ingredientId === id);
+                  const have = availability ? availability.status === "enough" || availability.status === "shortage" || availability.status === "unknown" : ids.has(id) || !!recipeRecommendation?.matchedIngredients.includes(canonicalId);
+                  const shortage = availability?.status === "shortage" && availability.needed !== null && availability.available !== null
+                    ? { needed: availability.needed, available: availability.available, unit: availability.unit }
+                    : recipeRecommendation?.quantityShortages.find((entry) => entry.ingredientId === id);
                   const scaledQuantity = scaleRecipeQuantity(item.quantity, item.unit, modal.servings, prefs.servings);
                   const embeddedQuantity = sourceIngredientName.match(/(?:\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+|½|¼)\s*(?:kg|g|mg|ml|l|m|muỗng(?:\s+(?:canh|cà\s+phê))?|thìa(?:\s+(?:canh|cà\s+phê))?|chén|tô|củ|trái|quả|con|cây|lá|bó|gói|miếng|nhánh)\s*$/iu)?.[0]?.trim();
                   const sourceNote = item.note && normalizeVietnamese(item.note) !== normalizeVietnamese(sourceIngredientName) ? item.note : embeddedQuantity ?? null;
@@ -3632,7 +3661,7 @@ function App() {
                       </span>
                       <span className={mnnmRecipeSelection || have ? "have" : "need"}>
                         {mnnmRecipeSelection || modal.source.title === "Knorr Việt Nam" ? neededText ?? "–" : have
-                          ? shortage ? `Đang có · thiếu ${formatRecipeQuantity(Math.max(0, shortage.needed - shortage.available))} ${shortage.unit} (có ${formatRecipeQuantity(shortage.available)}, cần ${formatRecipeQuantity(shortage.needed)})` : neededText ? `Đang có · cần ${neededText}` : "Đang có"
+                          ? shortage ? `Có ${formatRecipeQuantity(shortage.available)} ${shortage.unit} · cần ${formatRecipeQuantity(shortage.needed)} · thiếu ${formatRecipeQuantity(Math.max(0, shortage.needed - shortage.available))} ${shortage.unit}` : availability?.status === "unknown" || !availability ? "Có trong tủ · chưa xác minh đủ lượng" : neededText ? `Đủ trong tủ · cần ${neededText}` : "Đủ trong tủ"
                           : item.optional
                             ? "Tùy chọn"
                           : neededText ? `Cần thêm · ${neededText}` : "Cần thêm"}{item.quantity === null && !item.note && !item.optional && modal.source.title !== "Knorr Việt Nam" ? " · Chưa có định lượng" : ""}
@@ -3811,15 +3840,19 @@ function flexibleRecipeImageMatches(recipe: Recipe) {
   return actual.length === expected.length && actual.every((id, index) => id === [...expected].sort()[index]);
 }
 
-function RecipeBrowseCard({ recipe, onClick }: { recipe: Recipe; onClick: () => void }) {
+function RecipeBrowseCard({ recipe, onClick, cookpadItem }: { recipe: Recipe; onClick: () => void; cookpadItem?: CookpadCatalogItem }) {
   const image = recipeImageFor(recipe.id);
   const sourceImage = recipe.imageUrl
     ? recipe.source.title === "Cookpad" ? cookpadImageVariant(recipe.imageUrl, "card") : recipe.imageUrl
     : undefined;
-  const status = recipe.dataStatus === "full_recipe"
+  const isLazyCookpad = recipe.source.title === "Cookpad" && recipe.ingredients.length === 0 && recipe.steps.length === 0;
+  const status = isLazyCookpad
+    ? !cookpadItem ? "Đang tải tình trạng công thức" : cookpadItem.has_detail ? "Có công thức · tải chi tiết khi mở" : "Chỉ có thông tin tham khảo"
+    : recipe.dataStatus === "full_recipe"
     ? recipe.verificationStatus === "verified" ? "Đã xác minh" : recipe.verificationStatus === "adapted" ? "Có nguồn · đã điều chỉnh" : "Chưa xác minh"
     : recipe.dataStatus === "ingredients_only" ? "Thiếu hướng dẫn" : "Thiếu dữ liệu";
-  const meta = [recipe.totalTime ? `${recipe.totalTime} phút` : "", `${recipe.ingredients.length} nguyên liệu`, status].filter(Boolean).join(" · ");
+  const ingredientCount = isLazyCookpad ? cookpadItem?.ingredient_count : recipe.ingredients.length;
+  const meta = [recipe.totalTime ? `${recipe.totalTime} phút` : "", ingredientCount == null ? "" : `${ingredientCount} nguyên liệu`, status].filter(Boolean).join(" · ");
   return <button type="button" className="library-card saved-browse-card" onClick={onClick}>
     <span className={`library-emoji${image || sourceImage ? " has-recipe-image" : ""}`} data-emoji={recipe.emoji}>
       {image ? <img src={image.cardImagePath ?? image.imagePath} alt={`Ảnh món ${recipe.name}`} loading="lazy" decoding="async" onError={(event) => event.currentTarget.parentElement?.classList.add("image-unavailable")}/>
@@ -3837,6 +3870,7 @@ function RecipeCard({
   ratio,
   urgent,
   quantityStatus,
+  quantityShortages = [],
   score,
   reasons,
   substitutions = [],
@@ -3850,6 +3884,7 @@ function RecipeCard({
   ratio: number;
   urgent: boolean;
   quantityStatus?: "sufficient" | "shortage" | "unknown";
+  quantityShortages?: { ingredientId: string; needed: number; available: number; unit: string }[];
   score?: number;
   reasons?: string[];
   substitutions?: import("./services/substitutions.ts").SubstitutionSuggestion[];
@@ -3860,6 +3895,7 @@ function RecipeCard({
   const extraReasons = [...new Set((reasons ?? []).filter((reason) => !/công thức nội bộ|đủ loại nguyên liệu|còn thiếu|thiếu định lượng|chưa thể xác nhận đủ số lượng/i.test(reason)))].slice(0, 1);
   const image = recipeImageFor(recipe.id);
   const displayImage = image?.cardImagePath ?? image?.imagePath ?? recipe.imageUrl;
+  const sourceLabel = recipe.instructionReference?.title ?? recipe.source.title;
   return (
     <button className={`recipe-card${compact ? " compact" : ""}`} onClick={onClick}>
       <div className={`food-thumb${image || displayImage ? " has-recipe-image" : ""}`} data-emoji={recipe.emoji}>
@@ -3906,8 +3942,8 @@ function RecipeCard({
         </div>
         {compact ? <div className="home-recipe-summary">
           <span>{owned.length ? `Có ${owned.length} nguyên liệu trong tủ` : "Chưa có nguyên liệu khớp"}</span>
-          <span>{missing.length ? `Thiếu: ${missing.map((id) => ingredientName?.(id) ?? nameFor(id)).join(", ")}` : quantityStatus === "unknown" ? "Đủ loại nguyên liệu · chưa rõ lượng" : quantityStatus === "sufficient" ? "Đủ nguyên liệu theo lượng đã nhập" : "Chưa xác định đủ lượng"}</span>
-          <small>{recipe.verificationStatus === "verified" ? "Đã xác minh" : recipe.verificationStatus === "adapted" ? "Có nguồn tham khảo · đã điều chỉnh" : recipe.dataStatus === "ingredients_only" ? "Chưa có hướng dẫn nấu" : "Công thức nội bộ · chưa xác minh"}</small>
+          <span>{quantityShortages.length ? `Thiếu lượng: ${quantityShortages.map((entry) => `${ingredientName?.(entry.ingredientId) ?? nameFor(entry.ingredientId)} ${formatRecipeQuantity(Math.max(0, entry.needed - entry.available))} ${entry.unit}`).join(", ")}` : missing.length ? `Thiếu: ${missing.map((id) => ingredientName?.(id) ?? nameFor(id)).join(", ")}` : quantityStatus === "unknown" ? "Đủ loại nguyên liệu · chưa rõ lượng" : quantityStatus === "sufficient" ? "Đủ nguyên liệu theo lượng đã nhập" : "Chưa xác định đủ lượng"}</span>
+          <small>Nguồn: {sourceLabel} · {recipe.verificationStatus === "verified" ? "Đã xác minh" : recipe.verificationStatus === "adapted" ? "Đã điều chỉnh theo nguồn" : recipe.dataStatus === "ingredients_only" ? "Chưa có hướng dẫn nấu" : "Chưa xác minh độc lập"}</small>
         </div> : <>
           <div className="match-line">
             <div>
@@ -3915,6 +3951,7 @@ function RecipeCard({
               {missing.length > 0 && (
                 <span> · thiếu {missing.map((id) => ingredientName?.(id) ?? nameFor(id)).join(", ")}</span>
               )}
+              {quantityShortages.length > 0 && <span> · thiếu lượng {quantityShortages.map((entry) => `${ingredientName?.(entry.ingredientId) ?? nameFor(entry.ingredientId)} ${formatRecipeQuantity(Math.max(0, entry.needed - entry.available))} ${entry.unit}`).join(", ")}</span>}
             </div>
             <div className="match-meter">
               <i style={{ width: `${ratio}%` }} />
@@ -3922,17 +3959,10 @@ function RecipeCard({
           </div>
           <small className="honest-caption">
             {recipe.source.title.startsWith("Dinh dưỡng 2598")
-              ? "Dinh dưỡng 2598 · đủ trường theo kiểm tra tự động, chưa xác minh thủ công"
-              : recipe.dataStatus === "ingredients_only"
-              ? "Chỉ có danh sách nguyên liệu · chưa có hướng dẫn"
-              : recipe.dataStatus !== "full_recipe"
-              ? "Mới có thông tin món · chưa đủ để nấu"
-              : recipe.verificationStatus === "verified"
-              ? "Công thức đã xác minh"
-              : "Công thức nội bộ · chưa xác minh"}
+              ? `Nguồn: ${sourceLabel} · trường dữ liệu qua kiểm tra tự động`
+              : `Nguồn: ${sourceLabel} · ${recipe.dataStatus === "ingredients_only" ? "thiếu hướng dẫn" : recipe.dataStatus !== "full_recipe" ? "chưa đủ dữ liệu nấu" : recipe.verificationStatus === "verified" ? "đã xác minh" : recipe.verificationStatus === "adapted" ? "đã điều chỉnh" : "chưa xác minh độc lập"}`}
           </small>
           {quantityStatus === "unknown" && missing.length === 0 && recipe.dataStatus === "full_recipe" ? <small className="honest-caption">Đủ loại nguyên liệu · chưa xác định đủ số lượng</small> : null}
-          {quantityStatus === "shortage" ? <small className="honest-caption">Thiếu định lượng một hoặc nhiều nguyên liệu</small> : null}
           {extraReasons.length > 0 && <span className="recommendation-reasons">{extraReasons.map((reason, index) => <small className="recommendation-reason" key={index}>{reason}</small>)}</span>}
         </>}
       </div>
