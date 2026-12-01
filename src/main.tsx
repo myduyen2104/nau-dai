@@ -53,6 +53,8 @@ import { localDateKey, solarToVietnameseLunar } from "./utils/vietnameseLunarCal
 import { normalizeVietnamese, resolveIngredientId, buildIngredientIndex, canonicalIngredientPreference } from "./utils/ingredientMatcher";
 import { parseSupportedVideoUrl } from "./utils/trending";
 import { migrateLocalStorage } from "./utils/storageMigration";
+import { isDeviceBackupStorageKey, recoverAppStorageTransaction, replaceAppStorageFromBackup, updateStoredArray } from "./utils/deviceBackup";
+import { restoreCookTimerState } from "./utils/cookTimer";
 import { groupCanonicalRecipeCandidates, recipeSearchRelevance, sourceRecipeCompleteness, sourceRecipeEligibleForFridge, sourceRecipeMissingIngredients, sourceRecipeWarnings, type CanonicalRecipeCandidate, type SourceRecipeCatalogItem, type SourceRecipeDetail } from "./services/sourceRecipeCatalog";
 import { getSourceInstructionSupplement } from "./services/sourceInstructionSupplements";
 import { filterRecommendationList, RECOMMENDATION_PAGE_SIZE, uniqueRecommendationsByRecipeTitle } from "./services/recommendationList";
@@ -137,6 +139,7 @@ function lunarDayInfo(lunar: { day: number; month: number }, monthLength?: numbe
   return null;
 }
 const EXPLORE_DAILY_SEEN_KEY = "nau-dai-explore-daily-seen";
+try { recoverAppStorageTransaction(localStorage, isDeviceBackupStorageKey); } catch { /* Keep the recovery journal for the next launch if storage is still unavailable. */ }
 function readExploreDailySeen(): { date: string; ids: string[] } | null {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(EXPLORE_DAILY_SEEN_KEY) ?? "null");
@@ -280,10 +283,9 @@ function loadActiveCookSession(): ActiveCookSession {
   const step = Number.isInteger(record.step) ? Math.max(0, Math.min(record.step!, recipe.steps.length - 1)) : 0;
   const done = Array.isArray(record.done) ? record.done.filter((value): value is number => Number.isInteger(value) && value >= 0 && value < recipe.steps.length) : [];
   const deadline = typeof record.timerDeadline === "number" && Number.isFinite(record.timerDeadline) ? record.timerDeadline : null;
-  const running = record.timerRunning === true && deadline !== null && deadline > Date.now();
   const storedSeconds = typeof record.timerSeconds === "number" && Number.isFinite(record.timerSeconds) ? Math.max(0, record.timerSeconds) : null;
-  const remainingSeconds = running && deadline !== null ? Math.ceil((deadline - Date.now()) / 1000) : storedSeconds;
-  return { recipe: recipe as Recipe, step, done, timerSeconds: remainingSeconds, timerDeadline: running ? deadline : null, timerRunning: running };
+  const timer = restoreCookTimerState(record.timerRunning === true, deadline, storedSeconds);
+  return { recipe: recipe as Recipe, step, done, timerSeconds: timer.seconds, timerDeadline: timer.deadline, timerRunning: timer.running };
 }
 const canonical = normalizeVietnamese;
 const ingredientSearchKey = (value: string) => normalizeVietnamese(value).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -716,7 +718,7 @@ function App() {
   const [videoNoteDraft, setVideoNoteDraft] = useState("");
   const [videoFormError, setVideoFormError] = useState("");
   const [activeTrendingVideoId, setActiveTrendingVideoId] = useState<string | null>(null);
-  const [trendingOverlayVisible, setTrendingOverlayVisible] = useState(false);
+  const [videoDetailsVideoId, setVideoDetailsVideoId] = useState<string | null>(null);
   const [trendingVideos, setTrendingVideos] = useState<YouTubeCatalogVideo[]>([]);
   const [trendingCatalogStatus, setTrendingCatalogStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [trendingCatalogRetry, setTrendingCatalogRetry] = useState(0);
@@ -725,7 +727,6 @@ function App() {
   const [videoPullReady, setVideoPullReady] = useState(false);
   const [visibleTrendingCount, setVisibleTrendingCount] = useState(12);
   const [failedTrendingVideoIds, setFailedTrendingVideoIds] = useState<string[]>([]);
-  const [videoHistoryMessage, setVideoHistoryMessage] = useState("");
   const [libraryQuery, setLibraryQuery] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
   const [focusLibrarySearchOnEnter, setFocusLibrarySearchOnEnter] = useState(false);
   const librarySearchRef = useRef<HTMLInputElement | null>(null);
@@ -799,7 +800,19 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname.startsWith("127."))) {
+    if ("serviceWorker" in navigator && import.meta.env.DEV) {
+      // Never let the production cache-first service worker serve stale Vite modules.
+      void navigator.serviceWorker.getRegistrations().then((registrations) => {
+        registrations
+          .filter((registration) => new URL(registration.scope).origin === location.origin)
+          .forEach((registration) => { void registration.unregister(); });
+      }).catch(() => {});
+      if ("caches" in window) {
+        void caches.keys().then((keys) => Promise.all(
+          keys.filter((key) => key.startsWith("fresh-shell-")).map((key) => caches.delete(key)),
+        )).catch(() => {});
+      }
+    } else if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
     const onPrompt = (event: Event) => { event.preventDefault(); setInstallPrompt(event as InstallPromptEvent); };
@@ -1022,12 +1035,27 @@ function App() {
   useEffect(() => { savedVideosRef.current = savedVideos; }, [savedVideos]);
   const popNavigationRef = useRef(false);
   const lastNavigationRef = useRef({ page });
+  const modalOpenRef = useRef(Boolean(modal));
+  modalOpenRef.current = Boolean(modal);
+  const pushRecipeModalHistory = () => {
+    if (window.history.state?.recipeModal) return;
+    window.history.pushState({ ...(window.history.state ?? {}), recipeModal: true }, "", window.location.href);
+  };
+  const closeRecipeModal = () => {
+    if (window.history.state?.recipeModal) window.history.back();
+    else setModal(null);
+  };
   cookingStepRef.current = cookingStep;
   useEffect(() => { if (page === "cook" && !cookingRecipe) setPage("home"); }, [page, cookingRecipe]);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.has("q")) setLibraryQuery(params.get("q") ?? "");
     const onPopState = () => {
+      if (modalOpenRef.current) {
+        modalOpenRef.current = false;
+        setModal(null);
+        return;
+      }
       const next = new URLSearchParams(window.location.search);
       const requested = next.get("page");
       popNavigationRef.current = true;
@@ -1372,6 +1400,7 @@ function App() {
   useEffect(() => {
     if (page !== "trending") {
       setActiveTrendingVideoId(null);
+      setVideoDetailsVideoId(null);
       return;
     }
     let cancelled = false;
@@ -1381,7 +1410,6 @@ function App() {
     setTrendingCatalogStatus("loading");
     if (!preserveExistingVideos) setTrendingVideos([]);
     setActiveTrendingVideoId(null);
-    setVideoHistoryMessage("");
     const sessionSeed = (newVideoSessionSeed() + (++trendingSessionCounterRef.current * 0x9e3779b9)) >>> 0;
     void Promise.all([
       !preserveExistingVideos && cachedVideoCatalog && Date.now() - cachedVideoCatalog.loadedAt < 5 * 60 * 1000
@@ -1414,7 +1442,7 @@ function App() {
     return () => { cancelled = true; controller.abort(); };
   }, [page, prefs.vegetarian, prefs.quick, trendingCatalogRetry]);
   useEffect(() => {
-    if (page !== "trending" || !trendingVideos.length || typeof IntersectionObserver === "undefined") return;
+    if (page !== "trending" || videoDetailsVideoId || !trendingVideos.length || typeof IntersectionObserver === "undefined") return;
     const ratios = new Map<string, number>();
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -1439,21 +1467,12 @@ function App() {
     }, { threshold: [0, 0.25, 0.5, 0.6, 0.8, 1] });
     document.querySelectorAll<HTMLElement>("[data-trend-video-id]").forEach((card) => observer.observe(card));
     return () => observer.disconnect();
-  }, [page, trendingVideos, visibleTrendingCount]);
+  }, [page, trendingVideos, visibleTrendingCount, videoDetailsVideoId]);
   useEffect(() => {
     if (!resetVideoFeedScrollRef.current) return;
     resetVideoFeedScrollRef.current = false;
     requestAnimationFrame(() => trendingFeedRef.current?.scrollTo({ top: 0, behavior: "auto" }));
   }, [trendingVideos]);
-  useEffect(() => {
-    if (page !== "trending" || !activeTrendingVideoId) {
-      setTrendingOverlayVisible(false);
-      return;
-    }
-    setTrendingOverlayVisible(true);
-    const timeout = window.setTimeout(() => setTrendingOverlayVisible(false), 5000);
-    return () => window.clearTimeout(timeout);
-  }, [page, activeTrendingVideoId]);
   useEffect(() => {
     if (page !== "trending" || !activeTrendingVideoId || failedTrendingVideoIds.includes(activeTrendingVideoId)) return;
     const host = youtubePlayerContainerRef.current;
@@ -1466,11 +1485,12 @@ function App() {
         events: {
           onReady: (event) => {
             youtubePlayerRef.current = event.target;
-            event.target.playVideo();
           },
           onStateChange: (event) => {
             const currentSeconds = Math.max(0, event.target.getCurrentTime() || 0);
-            if (event.data === api.PlayerState.PLAYING) void persistVideoHistoryEvent(activeTrendingVideoId, "started");
+            if (event.data === api.PlayerState.PLAYING) {
+              void persistVideoHistoryEvent(activeTrendingVideoId, "started");
+            }
             if (event.data === api.PlayerState.PAUSED && currentSeconds >= 20) void persistVideoHistoryEvent(activeTrendingVideoId, "watched", currentSeconds);
             if (event.data === api.PlayerState.ENDED) {
               if (currentSeconds >= 20) void persistVideoHistoryEvent(activeTrendingVideoId, "watched", currentSeconds);
@@ -1479,7 +1499,6 @@ function App() {
           },
           onError: () => {
             setFailedTrendingVideoIds((ids) => ids.includes(activeTrendingVideoId) ? ids : [...ids, activeTrendingVideoId]);
-            setVideoHistoryMessage("YouTube không phát được clip này. Bạn có thể mở video gốc.");
           },
         },
       });
@@ -1487,7 +1506,6 @@ function App() {
     }).catch(() => {
       if (!disposed) {
         setFailedTrendingVideoIds((ids) => ids.includes(activeTrendingVideoId) ? ids : [...ids, activeTrendingVideoId]);
-        setVideoHistoryMessage("Không tải được trình phát YouTube. Hãy kiểm tra kết nối mạng.");
       }
     });
     return () => {
@@ -1504,7 +1522,13 @@ function App() {
     return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
   }, []);
   useEffect(() => { if (canPersist && !persist("fridge-saved-videos", savedVideos)) setStorageWarning("Không thể lưu danh sách video trên thiết bị."); }, [savedVideos, canPersist]);
-  useEffect(() => { if (canPersist && !persist("fresh-shopping-list", shoppingItems)) setStorageWarning("Không thể lưu danh sách đi chợ trên thiết bị."); }, [shoppingItems, canPersist]);
+  useEffect(() => {
+    const syncShoppingList = (event: StorageEvent) => {
+      if (event.key === "fresh-shopping-list" || event.key === null) setShoppingItems(load("fresh-shopping-list", []));
+    };
+    window.addEventListener("storage", syncShoppingList);
+    return () => window.removeEventListener("storage", syncShoppingList);
+  }, []);
   useEffect(() => {
     if (!modal) return;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -1513,7 +1537,7 @@ function App() {
     document.body.style.overflow = "hidden";
     dialog?.querySelector<HTMLElement>(".modal-top button")?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setModal(null); return; }
+      if (event.key === "Escape") { closeRecipeModal(); return; }
       if (event.key !== "Tab" || !dialog) return;
       const focusable = [...dialog.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])")]
         .filter((element) => element.offsetParent !== null);
@@ -1612,6 +1636,8 @@ function App() {
     discover: recommendations.filter((item) => item.category === "discover"),
   }), [recommendations]);
   const previewRecommendations = recommendationsByCategory.ready.length ? recommendationsByCategory.ready : recommendationsByCategory.substitution.length ? recommendationsByCategory.substitution : recommendationsByCategory.use_soon.length ? recommendationsByCategory.use_soon : recommendationsByCategory.almost;
+  const previewRecommendationCategory = recommendationsByCategory.ready.length ? "ready" : recommendationsByCategory.substitution.length ? "substitution" : recommendationsByCategory.use_soon.length ? "use_soon" : recommendationsByCategory.almost.length ? "almost" : null;
+  const previewRecommendationTitle = previewRecommendationCategory === "ready" ? "Món nấu được ngay" : previewRecommendationCategory === "substitution" ? "Món có thể nấu với thay thế" : previewRecommendationCategory === "use_soon" ? "Món nên nấu sớm" : previewRecommendationCategory === "almost" ? "Món gần đủ nguyên liệu" : stock.length ? "Chưa thấy món khớp" : "Tìm món theo nguyên liệu";
   const homeMinuteOfDay = clockNow.getHours() * 60 + clockNow.getMinutes();
   const isLunchTime = homeMinuteOfDay >= 10 * 60 + 30 && homeMinuteOfDay < 13 * 60;
   const isAfternoonSnackTime = homeMinuteOfDay >= 13 * 60 && homeMinuteOfDay < 17 * 60;
@@ -2019,7 +2045,37 @@ function App() {
     }
     setQuery("");
   }
-  const isAppStorageKey = (key: string) => key.startsWith("fridge-") || key.startsWith("fresh-") || key.startsWith("naudaidi-") || key === EXPLORE_DAILY_SEEN_KEY;
+  const isAppStorageKey = isDeviceBackupStorageKey;
+  const isValidBackupStorageValue = (key: string, value: unknown) => {
+    const isStringArray = Array.isArray(value) && value.every((item) => typeof item === "string");
+    if (key === "fridge-stock") return Array.isArray(value) && value.every((row) => row && typeof row.id === "string" && (row.name === undefined || typeof row.name === "string") && typeof row.quantity === "string" && typeof row.unit === "string" && ["fresh", "soon", "urgent", "spoiled"].includes(row.fresh) && (row.frozen === undefined || typeof row.frozen === "boolean") && (row.storageLocation === undefined || ["fridge", "freezer", "pantry"].includes(row.storageLocation)) && (!row.expiresAt || isValidDateOnly(row.expiresAt)));
+    if (["fridge-favorites", "fridge-history", "fridge-cooked"].includes(key)) return isStringArray;
+    if (key === "fresh-shopping-list") return Array.isArray(value) && value.every((row) => row && typeof row.id === "string" && typeof row.name === "string" && typeof row.quantity === "string" && typeof row.unit === "string" && typeof row.checked === "boolean" && (row.recipeId === undefined || typeof row.recipeId === "string"));
+    if (key === "fridge-cooked-recipes") return Array.isArray(value) && value.every((row) => row && typeof row.id === "string" && typeof row.cookedAt === "string" && row.recipe && row.recipe.id === row.id && typeof row.recipe.name === "string");
+    if (key === "fridge-saved-videos") return Array.isArray(value) && value.every((row) => row && typeof row.id === "string" && typeof row.note === "string" && typeof row.savedAt === "string" && Number.isFinite(Date.parse(row.savedAt)) && parseSupportedVideoUrl(row.url)?.platform === row.platform);
+    if (key === "fridge-prefs") {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+      const preferences = value as Record<string, unknown>;
+      return ["avoidMeat", "avoidSeafood", "vegetarian", "vegan", "noRice", "noFry", "noOven", "noDefrost", "quick", "allowSubstitutions"].every((field) => typeof preferences[field] === "boolean") && Array.isArray(preferences.avoid) && preferences.avoid.every((item) => typeof item === "string") && [15, 30, 45, 60].includes(Number(preferences.maxTime)) && Number.isInteger(Number(preferences.servings)) && Number(preferences.servings) >= 1 && Number(preferences.servings) <= 12;
+    }
+    if (key === "fresh-cook-sound" || key === "fresh-cook-vibration") return typeof value === "boolean";
+    if (key === "fresh-storage-version") return Number.isInteger(value) && Number(value) >= 0;
+    if (key === "naudaidi-home-feature-last-id") return typeof value === "string";
+    if (key === EXPLORE_DAILY_SEEN_KEY) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+      const seen = value as Record<string, unknown>;
+      return typeof seen.date === "string" && Array.isArray(seen.ids) && seen.ids.every((item) => typeof item === "string");
+    }
+    if (key === "fresh-active-cook-session") {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+      const session = value as Record<string, unknown>;
+      const recipe = session.recipe;
+      if (!recipe || typeof recipe !== "object" || Array.isArray(recipe)) return false;
+      const storedRecipe = recipe as Record<string, unknown>;
+      return typeof storedRecipe.id === "string" && Array.isArray(storedRecipe.steps) && storedRecipe.steps.every((step) => Boolean(step && typeof step === "object" && "instruction" in step && typeof step.instruction === "string")) && Number.isInteger(session.step) && Array.isArray(session.done) && (session.timerSeconds === null || Number.isFinite(session.timerSeconds)) && (session.timerDeadline === null || Number.isFinite(session.timerDeadline)) && typeof session.timerRunning === "boolean";
+    }
+    return false;
+  };
   function exportDeviceBackup() {
     try {
       const entries = Object.keys(localStorage).filter(isAppStorageKey).sort().flatMap((key) => {
@@ -2046,14 +2102,32 @@ function App() {
       if (!backup || typeof backup !== "object" || !("app" in backup) || !("schemaVersion" in backup) || !("entries" in backup)) throw new Error("invalid");
       const record = backup as { app: unknown; schemaVersion: unknown; entries: unknown };
       if (record.app !== "Nấu Đại Đi" || record.schemaVersion !== 1 || !Array.isArray(record.entries) || !record.entries.every((entry) => Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string" && isAppStorageKey(entry[0]))) throw new Error("invalid");
+      if (!record.entries.length) throw new Error("empty backup");
+      if (!record.entries.every(([key, value]) => isValidBackupStorageValue(key, value))) throw new Error("invalid");
+      const contentKeys = new Set(["fridge-stock", "fridge-favorites", "fridge-history", "fridge-cooked", "fridge-cooked-recipes", "fridge-saved-videos", "fresh-shopping-list"]);
+      const hasMeaningfulContent = (entries: [string, unknown][]) => entries.some(([key, value]) => contentKeys.has(key) && Array.isArray(value) && value.length > 0)
+        || entries.some(([key, value]) => {
+          if (key !== "fridge-prefs" || !value || typeof value !== "object" || Array.isArray(value)) return false;
+          const preferences = value as Record<string, unknown>;
+          return ((preferences.avoid as unknown[] | undefined)?.length ?? 0) > 0 || ["avoidMeat", "avoidSeafood", "vegetarian", "vegan", "noRice", "noFry", "noOven", "noDefrost", "quick"].some((field) => preferences[field] === true) || preferences.allowSubstitutions === false || Number(preferences.maxTime) !== 60 || Number(preferences.servings) !== 2;
+        })
+        || entries.some(([key, value]) => key === "fresh-active-cook-session" && Boolean(value && typeof value === "object" && (value as Record<string, unknown>).recipe));
+      const currentEntries: [string, unknown][] = Object.keys(localStorage).filter(isAppStorageKey).flatMap((key) => {
+        try { const raw = localStorage.getItem(key); return raw === null ? [] : [[key, JSON.parse(raw)] as [string, unknown]]; } catch { return []; }
+      });
+      if (hasMeaningfulContent(currentEntries) && !hasMeaningfulContent(record.entries as [string, unknown][])) throw new Error("empty backup");
       if (!window.confirm("Nhập bản sao lưu sẽ thay thế dữ liệu Nấu Đại Đi đang lưu trên trình duyệt này. Bạn có muốn tiếp tục không?")) return;
-      const importedKeys = new Set(record.entries.map((entry) => entry[0] as string));
-      Object.keys(localStorage).filter(isAppStorageKey).forEach((key) => { if (!importedKeys.has(key)) localStorage.removeItem(key); });
-      record.entries.forEach(([key, value]) => localStorage.setItem(key as string, JSON.stringify(value)));
+      replaceAppStorageFromBackup(localStorage, record.entries as [string, unknown][], isAppStorageKey);
       setBackupMessage("Đã nhập bản sao lưu. Đang tải lại ứng dụng để áp dụng dữ liệu.");
       window.setTimeout(() => window.location.reload(), 350);
-    } catch {
-      setBackupMessage("Tệp không đúng định dạng bản sao lưu của Nấu Đại Đi.");
+    } catch (error) {
+      setBackupMessage(error instanceof Error && error.message.includes("empty backup")
+        ? "Bản sao lưu không có dữ liệu để thay thế. Dữ liệu hiện tại vẫn được giữ nguyên."
+        : error instanceof Error && error.message.includes("rollback was incomplete")
+          ? "Không thể nhập và không xác minh được việc khôi phục dữ liệu cũ. Hãy đóng tab khác và xuất bản sao lưu ngay."
+          : error instanceof Error && error.message !== "invalid"
+            ? "Không thể ghi bản sao lưu. Dữ liệu hiện tại đã được khôi phục."
+            : "Tệp không đúng định dạng hoặc dữ liệu không hợp lệ. Dữ liệu hiện tại vẫn được giữ nguyên.");
     } finally {
       if (backupFileRef.current) backupFileRef.current.value = "";
     }
@@ -2084,6 +2158,7 @@ function App() {
     if (item?.detail_url) loadCookpadDetail(item, ++sourceDetailRequest.current);
   }
   function openAnchayRecipe(item: AnchayCatalogItem, preserveVariantGroup = false) {
+    pushRecipeModalHistory();
     if (!preserveVariantGroup) setActiveLibraryResultGroup(null);
     const requestId = ++sourceDetailRequest.current;
     setSelectedServingSourceId("");
@@ -2116,6 +2191,7 @@ function App() {
       const item = mnnmCatalog?.find((entry) => entry.id === r.id) ?? mnnmRecent.find((entry) => entry.id === r.id);
       if (item) { openMnnmRecipe(item, preserveVariantGroup); return; }
     }
+    pushRecipeModalHistory();
     if (!preserveVariantGroup) setActiveLibraryResultGroup(null);
     const requestId = ++sourceDetailRequest.current;
     setSourceCatalogDetail(null);
@@ -2136,6 +2212,7 @@ function App() {
     }
   }
   function openMnnmRecipe(item: MnnmCatalogItem, preserveVariantGroup = false) {
+    pushRecipeModalHistory();
     if (!preserveVariantGroup) setActiveLibraryResultGroup(null);
     const requestId = ++sourceDetailRequest.current;
     setSourceCatalogDetail(null);
@@ -2186,11 +2263,19 @@ function App() {
       f.includes(id) ? f.filter((x) => x !== id) : [id, ...f],
     );
   }
+  function updateShoppingItems(update: (items: ShoppingItem[]) => ShoppingItem[]) {
+    try {
+      const next = updateStoredArray(localStorage, "fresh-shopping-list", shoppingItems, update);
+      setShoppingItems(next);
+    } catch {
+      setStorageWarning("Không thể lưu danh sách đi chợ trên thiết bị. Các thay đổi chưa được ghi.");
+    }
+  }
   function addShoppingItem(name: string, quantity = "", unit = "", recipeId?: string) {
     const cleanName = canonicalShoppingIngredientName(name, ingredientIndex);
     if (!cleanName) return;
     const key = shoppingIngredientIdentity(cleanName, ingredientIndex);
-    setShoppingItems((items) => {
+    updateShoppingItems((items) => {
       const existing = items.find((item) => shoppingIngredientIdentity(item.name, ingredientIndex) === key);
       if (existing) return items.map((item) => item.id === existing.id
         ? { ...item, quantity: item.quantity || quantity, unit: item.unit || unit, recipeId: item.recipeId ?? recipeId }
@@ -2224,7 +2309,7 @@ function App() {
       });
     });
     const additions = [...missing.values()];
-    if (additions.length) setShoppingItems((items) => {
+    if (additions.length) updateShoppingItems((items) => {
       let next = [...items];
       additions.forEach((addition) => {
         const existing = next.find((item) => shoppingIngredientIdentity(item.name, ingredientIndex) === shoppingIngredientIdentity(addition.name, ingredientIndex));
@@ -2705,7 +2790,7 @@ function App() {
                 <div className="home-feature-meta"><span><Clock size={14}/>{homeFeaturedRecipe.totalTime != null ? `~${homeFeaturedRecipe.totalTime} phút` : homeFeaturedRecipe.difficulty}</span></div>
                 <h2>{homeFeaturedRecipe.name}</h2>
                 {homeFeatureDescription && <p>{homeFeatureDescription}</p>}
-                <button className="home-feature-cta" onClick={() => openRecipe(homeFeaturedRecipe)}>{homeFeaturedRecipe.source.title === "Cookpad" && !cookpadCatalog?.some((item) => item.id === homeFeaturedRecipe.id && item.has_detail) ? "Xem thông tin & nguồn món" : "Xem công thức & cách nấu"} <ArrowRight size={18}/></button>
+                <button className="home-feature-cta" onClick={() => openRecipe(homeFeaturedRecipe)}>{homeFeaturedRecipe.steps.length ? "Xem công thức & cách nấu" : homeFeaturedRecipe.source.url ? "Xem công thức tại nguồn" : "Xem thông tin món"} <ArrowRight size={18}/></button>
               </div>
             </section> : <section className="home-feature-empty"><b>Chưa có công thức nổi bật</b><p>Mở thư viện để chọn món hoặc thêm nguyên liệu vào tủ.</p><button onClick={() => stock.length ? showBestTab() : setPage("fridge")}>{stock.length ? "Tìm món từ tủ lạnh" : "Thêm nguyên liệu"}<ArrowRight size={16}/></button></section>}
             <section className="home-meal-section" aria-labelledby="home-meal-title">
@@ -2792,7 +2877,7 @@ function App() {
             })() : homeFeaturedRecipe?.tips[0] && <aside className="kitchen-tip" aria-label={`Mẹo nấu ${homeFeaturedRecipe.name}`}><span className="kitchen-tip-icon"><Lightbulb size={20}/></span><div><b>Mẹo nhỏ gian bếp</b><p>{shortSourceTip(homeFeaturedRecipe.tips[0])}</p><small>Mẹo từ hướng dẫn món {homeFeaturedRecipe.name}</small></div></aside>}
             {flexibleSuggestions.length > 0 && <FlexibleSuggestionPanel recipes={flexibleSuggestions} onOpen={openRecipe} compact/>}
             {stock.length > 0 && <section className="suggestion-preview">
-              <div className="suggestion-preview-head"><div><h2>{previewRecommendations.length ? "Món nấu được ngay" : stock.length ? "Chưa thấy món khớp" : "Tìm món theo nguyên liệu"}</h2></div><button onClick={() => stock.length ? showBestTab() : setPage("explore")}>{stock.length ? "Tất cả món" : "Khám phá"} <ChevronRight size={15}/></button></div>
+              <div className="suggestion-preview-head"><div><h2>{previewRecommendationTitle}</h2></div><button onClick={() => stock.length ? showBestTab() : setPage("explore")}>{stock.length ? "Tất cả món" : "Khám phá"} <ChevronRight size={15}/></button></div>
               {previewRecommendations.length ? (
                 <div className="preview-scroll">
                   {previewRecommendations.slice(0, 3).map((item) => {
@@ -3087,13 +3172,21 @@ function App() {
                 const playing = activeTrendingVideoId === video.videoId;
                 const failed = failedTrendingVideoIds.includes(video.videoId);
                 return <article className="trend-card trend-feed-card" data-trend-video-id={video.videoId} key={video.videoId}>
-                  <div className={`trend-player${failed ? " is-failed" : ""}`}>
-                    {playing && !failed
-                      ? <iframe className="trend-youtube-frame" ref={(element) => { youtubePlayerContainerRef.current = element; }} src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`} title={`Video hướng dẫn nấu ăn: ${video.title}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
-                      : <button className="trend-player-poster" onClick={() => { if (videoPullTriggeredRef.current) { videoPullTriggeredRef.current = false; return; } if (failed) window.open(video.videoUrl, "_blank", "noopener,noreferrer"); else { setVideoHistoryMessage(""); setActiveTrendingVideoId(video.videoId); } }} aria-label={failed ? `Mở video gốc trên YouTube: ${video.title}` : `Phát video: ${video.title}`}><img src={`https://i.ytimg.com/vi/${encodeURIComponent(video.videoId)}/hqdefault.jpg`} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" onError={(event) => { const image = event.currentTarget; if (image.dataset.triedStandard !== "1") { image.dataset.triedStandard = "1"; image.src = `https://i.ytimg.com/vi/${encodeURIComponent(video.videoId)}/mqdefault.jpg`; } else image.style.visibility = "hidden"; }}/><span className="trend-play-button">{failed ? <ExternalLink size={25}/> : <Play size={25} fill="currentColor"/>}</span><small>{failed ? "Mở YouTube" : "Chạm để xem"}</small></button>}
-                  </div>
-                  <div className={`trend-card-body${playing && (trendingOverlayVisible || failed) ? " is-overlay-visible" : ""}`}><div className="trend-card-meta"><small>{video.creatorName || "YouTube"}{video.durationSeconds ? ` · ${video.durationSeconds < 60 ? `${video.durationSeconds} giây` : `${Math.floor(video.durationSeconds / 60)} phút`}` : ""}</small></div><div className="trend-card-copy"><h3>{video.title}</h3>{failed ? <div className="trend-player-error" role="status"><span>Clip không phát được trong ứng dụng.</span><a href={video.videoUrl} target="_blank" rel="noreferrer">Mở trên YouTube <ExternalLink size={13}/></a></div> : null}{videoHistoryMessage && playing && !failed && <small role="status">{videoHistoryMessage}</small>}{index === visibleTrendingVideos.length - 1 && visibleTrendingCount >= trendingVideos.length && <small className="video-end-message">Đã xem hết video.</small>}</div></div>
-                  <div className="trend-card-actions"><button className={`trend-save-button${saved ? " is-saved" : ""}`} onClick={() => toggleSavedTrendingVideo(video)} aria-pressed={saved}><Bookmark size={20} fill={saved ? "currentColor" : "none"}/><span>{saved ? "Đã lưu" : "Lưu"}</span></button><a className="trend-original" href={video.videoUrl} target="_blank" rel="noreferrer" aria-label="Mở video trên YouTube"><ExternalLink size={20}/></a></div>
+                  {videoDetailsVideoId === video.videoId ? <section className="trend-video-details" aria-labelledby={`video-details-${video.videoId}`}>
+                    <button className="trend-details-back" onClick={() => { setVideoDetailsVideoId(null); setActiveTrendingVideoId(video.videoId); }}><ArrowLeft size={18}/> Quay lại clip</button>
+                    <div className="trend-details-copy"><small>CHI TIẾT VIDEO</small><h2 id={`video-details-${video.videoId}`}>{video.title}</h2><p>{video.creatorName || "YouTube"}{video.durationSeconds ? ` · ${video.durationSeconds < 60 ? `${video.durationSeconds} giây` : `${Math.floor(video.durationSeconds / 60)} phút`}` : ""}</p><a href={video.videoUrl} target="_blank" rel="noreferrer">Mở trên YouTube <ExternalLink size={15}/></a></div>
+                  </section> : <>
+                    <div className={`trend-player${failed ? " is-failed" : ""}`}>
+                      {playing && !failed
+                        ? <iframe className="trend-youtube-frame" ref={(element) => { youtubePlayerContainerRef.current = element; }} src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`} title={`Video hướng dẫn nấu ăn: ${video.title}`} allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
+                        : <button className="trend-player-poster" onClick={() => { if (videoPullTriggeredRef.current) { videoPullTriggeredRef.current = false; return; } if (failed) window.open(video.videoUrl, "_blank", "noopener,noreferrer"); else setActiveTrendingVideoId(video.videoId); }} aria-label={failed ? `Mở video gốc trên YouTube: ${video.title}` : `Phát video: ${video.title}`}><img src={`https://i.ytimg.com/vi/${encodeURIComponent(video.videoId)}/hqdefault.jpg`} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" onError={(event) => { const image = event.currentTarget; if (image.dataset.triedStandard !== "1") { image.dataset.triedStandard = "1"; image.src = `https://i.ytimg.com/vi/${encodeURIComponent(video.videoId)}/mqdefault.jpg`; } else image.style.visibility = "hidden"; }}/><span className="trend-play-button">{failed ? <ExternalLink size={25}/> : <Play size={25} fill="currentColor"/>}</span><small>{failed ? "Mở YouTube" : "Chạm để xem"}</small></button>}
+                    </div>
+                    <div className="trend-card-actions">
+                      <button className="trend-details-button" onClick={() => { youtubePlayerRef.current?.pauseVideo(); setActiveTrendingVideoId(null); setVideoDetailsVideoId(video.videoId); }} aria-label={`Xem chi tiết clip: ${video.title}`}><BookOpen size={17}/><span>Chi tiết</span></button>
+                      <button className={`trend-save-button${saved ? " is-saved" : ""}`} onClick={() => toggleSavedTrendingVideo(video)} aria-pressed={saved}><Bookmark size={18} fill={saved ? "currentColor" : "none"}/><span>{saved ? "Đã lưu" : "Lưu"}</span></button>
+                      <a className="trend-original" href={video.videoUrl} target="_blank" rel="noreferrer" aria-label="Mở video trên YouTube"><ExternalLink size={17}/><span>Mở YouTube</span></a>
+                    </div>
+                  </>}
                 </article>;
               })}</div>
             </>}
@@ -3105,7 +3198,7 @@ function App() {
             <h1>Sổ đi chợ nhà mình</h1>
             {shoppingItems.length > 0 && <div className="shopping-counts"><div><small>CẦN MUA</small><b>{shoppingItems.filter((item) => !item.checked).length}</b></div><div><small>ĐÃ ĐÁNH DẤU</small><b>{shoppingItems.filter((item) => item.checked).length}</b></div></div>}
             <form className="shopping-add-form" onSubmit={(event) => { event.preventDefault(); addShoppingItem(shoppingQuery); }}>
-              <label className="searchbox"><Search size={18}/><input aria-label="Thêm nguyên liệu vào sổ đi chợ" value={shoppingQuery} onChange={(event) => setShoppingQuery(event.target.value)} placeholder="Thêm nguyên liệu cần mua…"/></label>
+              <label className="searchbox"><Search size={18}/><input aria-label="Thêm nguyên liệu vào sổ đi chợ" value={shoppingQuery} onChange={(event) => setShoppingQuery(event.target.value)} placeholder="Thêm nguyên liệu…"/></label>
               <button type="submit" disabled={!shoppingQuery.trim()}><Plus size={17}/> Thêm</button>
             </form>
           </section>
@@ -3117,15 +3210,15 @@ function App() {
                 const itemIngredientId = resolveIngredientId(item.name, ingredientIndex);
                 const isInFridge = stock.some((entry) => entry.id === itemIngredientId || canonical(entry.name ?? nameFor(entry.id)) === canonical(item.name));
                 return <article className={`shopping-row${item.checked ? " is-checked" : ""}`} key={item.id}>
-                  <button className="shopping-check" onClick={() => setShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, checked: !entry.checked } : entry))} aria-label={item.checked ? `Bỏ đánh dấu ${item.name}` : `Đánh dấu đã mua ${item.name}`} aria-pressed={item.checked}>{item.checked ? <Check size={16}/> : <span/>}</button>
+                  <button className="shopping-check" onClick={() => updateShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, checked: !entry.checked } : entry))} aria-label={item.checked ? `Bỏ đánh dấu ${item.name}` : `Đánh dấu đã mua ${item.name}`} aria-pressed={item.checked}>{item.checked ? <Check size={16}/> : <span/>}</button>
                   <div className="shopping-item-copy"><b>{item.name}</b><small>{item.quantity ? `${item.quantity}${item.unit ? ` ${item.unit}` : ""}` : item.recipeId && recipeById.get(item.recipeId) ? `Từ ${recipeById.get(item.recipeId)!.name} · chưa rõ lượng` : "Chưa rõ lượng"}{isInFridge ? item.recipeId ? item.quantity ? " · Còn thiếu sau khi trừ lượng trong tủ" : " · Có trong tủ, cần kiểm tra lượng" : " · Đã có trong tủ" : ""}</small></div>
-                  <details className="shopping-item-edit"><summary aria-label={`Sửa số lượng ${item.name}`}>Sửa</summary><div className="shopping-edit-fields"><label>Số lượng<input inputMode="decimal" aria-label={`Số lượng cần mua ${item.name}`} value={item.quantity} onChange={(event) => setShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, quantity: event.target.value } : entry))}/></label><label>Đơn vị<input aria-label={`Đơn vị cần mua ${item.name}`} value={item.unit} onChange={(event) => setShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, unit: event.target.value } : entry))}/></label></div></details>
+                  <details className="shopping-item-edit"><summary aria-label={`Sửa số lượng ${item.name}`}>Sửa</summary><div className="shopping-edit-fields"><label>Số lượng<input inputMode="decimal" aria-label={`Số lượng cần mua ${item.name}`} value={item.quantity} onChange={(event) => updateShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, quantity: event.target.value } : entry))}/></label><label>Đơn vị<input aria-label={`Đơn vị cần mua ${item.name}`} value={item.unit} onChange={(event) => updateShoppingItems((items) => items.map((entry) => entry.id === item.id ? { ...entry, unit: event.target.value } : entry))}/></label></div></details>
                   {item.recipeId && <button className="shopping-source-link" onClick={() => { const recipe = recipeById.get(item.recipeId!); if (recipe) openRecipe(recipe); }} aria-label={`Mở món liên quan đến ${item.name}`}><ChevronRight size={17}/></button>}
-                  <button className="shopping-remove" onClick={() => setShoppingItems((items) => items.filter((entry) => entry.id !== item.id))} aria-label={`Xóa ${item.name} khỏi sổ đi chợ`}><X size={16}/></button>
+                  <button className="shopping-remove" onClick={() => updateShoppingItems((items) => items.filter((entry) => entry.id !== item.id))} aria-label={`Xóa ${item.name} khỏi sổ đi chợ`}><X size={16}/></button>
                 </article>;
               })}
             </section>)}
-            <div className="shopping-footer-actions">{shoppingItems.some((item) => item.checked) && <button className="shopping-clear" onClick={() => setShoppingItems((items) => items.filter((item) => !item.checked))}>Xóa món đã đánh dấu</button>}<button className="shopping-fridge-button" onClick={() => setPage("fridge")}><Apple size={17}/> Mở tủ lạnh <ArrowRight size={16}/></button></div>
+            <div className="shopping-footer-actions">{shoppingItems.some((item) => item.checked) && <button className="shopping-clear" onClick={() => updateShoppingItems((items) => items.filter((item) => !item.checked))}>Xóa món đã đánh dấu</button>}<button className="shopping-fridge-button" onClick={() => setPage("fridge")}><Apple size={17}/> Mở tủ lạnh <ArrowRight size={16}/></button></div>
           </div> : <div className="shopping-empty"><span><ShoppingBasket size={24}/></span><h2>Sổ đi chợ đang trống</h2><button onClick={() => setPage("explore")}>Tìm món để nấu <ArrowRight size={16}/></button></div>}
         </>}
         {page === "cook" && cookingRecipe && <section className="cook-mode-screen" aria-label={`Đang nấu ${cookingRecipe.name}`}>
@@ -3161,7 +3254,23 @@ function App() {
             <small className="cook-alert-footnote">Thông báo cần được cấp quyền. Nếu đóng hẳn app, trình duyệt có thể dừng timer web.</small>
             </div>
           </details>
-          {activeCookStep?.durationMinutes && <button type="button" className="cook-timer-quick-action" onClick={() => { setCookTimerSeconds(Math.round(activeCookStep.durationMinutes! * 60)); setCookTimerMinutesDraft(String(Math.floor(activeCookStep.durationMinutes!))); setCookTimerRemainderDraft(String(Math.round(activeCookStep.durationMinutes! * 60) % 60)); setCookTimerExpanded(true); }}>Hẹn {activeCookStep.durationMinutes} phút <Clock size={16}/></button>}
+          {activeCookStep?.durationMinutes && <button type="button" className="cook-timer-quick-action" disabled={cookTimerRunning} onClick={() => {
+            if (cookTimerSeconds !== null && cookTimerSeconds > 0) {
+              startOrPauseCookTimer();
+              setCookTimerExpanded(true);
+              return;
+            }
+            const seconds = Math.round(activeCookStep.durationMinutes! * 60);
+            primeCookAudio();
+            setCookTimerSeconds(seconds);
+            setCookTimerMinutesDraft(String(Math.floor(seconds / 60)));
+            setCookTimerRemainderDraft(String(seconds % 60));
+            setCookTimerDeadline(Date.now() + seconds * 1000);
+            setCookTimerRunning(true);
+            setCookTimerExpanded(true);
+            alarmFiredForRef.current = "";
+            timerExpiredForRef.current = "";
+          }}>{cookTimerRunning ? `Đang hẹn ${activeCookStep.durationMinutes} phút` : cookTimerSeconds === 0 ? `Hẹn lại ${activeCookStep.durationMinutes} phút` : cookTimerSeconds === null || cookTimerSeconds === Math.round(activeCookStep.durationMinutes * 60) ? `Bắt đầu hẹn ${activeCookStep.durationMinutes} phút` : "Tiếp tục hẹn giờ"} <Clock size={16}/></button>}
           <section className="cook-ingredients"><div className="cook-ingredients-heading"><h2><CookingPot size={19}/> Nguyên liệu món này</h2><span>{cookingRecipe.ingredients.length} thành phần</span></div>{cookingRecipe.ingredients.map((item) => {
             const name = item.sourceName ?? nameFor(item.ingredientId);
             const targetId = resolveIngredientId(name, ingredientIndex);
@@ -3188,7 +3297,7 @@ function App() {
             stopCookAlarm();
             setDone((steps) => steps.includes(cookingStep) ? steps : [...steps, cookingStep]);
             if (cookingStep < cookingRecipe.steps.length - 1) setCookingStep((step) => step + 1); else finishCooking();
-          }}>{cookingStep === cookingRecipe.steps.length - 1 ? <><CheckCircle2 size={19}/> Hoàn tất món</> : <><CheckCircle2 size={20}/> Xong bước này <span>→ Bước {cookingStep + 2}</span></>}</button></div>
+          }}>{cookingStep === cookingRecipe.steps.length - 1 ? <><CheckCircle2 size={19}/> Hoàn tất món</> : <><CheckCircle2 size={20}/> Sang bước {cookingStep + 2}</>}</button></div>
         </section>}
         {page === "favorites" && (
           <>
@@ -3205,9 +3314,10 @@ function App() {
               <label className="searchbox saved-search"><Search size={17}/><input aria-label="Tìm trong món đã lưu" value={savedQuery} onChange={(event) => setSavedQuery(event.target.value)} placeholder="Tìm món đã lưu…"/>{savedQuery && <button type="button" onClick={() => setSavedQuery("")} aria-label="Xóa nội dung tìm kiếm"><X size={15}/></button>}</label>
               <div className="saved-filter-tabs" role="group" aria-label="Lọc theo nguyên liệu trong tủ">
                 <button className={savedFilter === "all" ? "chosen" : ""} aria-pressed={savedFilter === "all"} onClick={() => setSavedFilter("all")}>Tất cả <span>{favorites.length}</span></button>
-                <button className={savedFilter === "ready" ? "chosen" : ""} aria-pressed={savedFilter === "ready"} onClick={() => setSavedFilter("ready")}>Đang có đủ tên <span>{savedReadyCount}</span></button>
+                <button className={savedFilter === "ready" ? "chosen" : ""} aria-pressed={savedFilter === "ready"} title="Chỉ đối chiếu tên nguyên liệu, chưa kiểm tra số lượng" onClick={() => setSavedFilter("ready")}>Khớp tên <span>{savedReadyCount}</span></button>
                 <button className={savedFilter === "need" ? "chosen" : ""} aria-pressed={savedFilter === "need"} onClick={() => setSavedFilter("need")}>Cần xem thêm</button>
               </div>
+              <small className="saved-filter-note">Đối chiếu tên nguyên liệu; chưa kiểm tra đủ lượng.</small>
             </section>}
             {filteredSavedRecipes.length === 0 ? (
               <div className="no-results saved-empty">
@@ -3508,13 +3618,13 @@ function App() {
         <div
           className="modal-backdrop"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setModal(null);
+            if (e.target === e.currentTarget) closeRecipeModal();
           }}
         >
           <section className="recipe-modal" role="dialog" aria-modal="true" aria-labelledby="recipe-title">
             <div className="modal-handle" />
             <header className="modal-top">
-              <button onClick={() => setModal(null)} aria-label="Đóng">
+              <button onClick={closeRecipeModal} aria-label="Đóng">
                 <ArrowLeft size={20} />
               </button>
               <span>CHI TIẾT MÓN ĂN</span>
@@ -3741,7 +3851,7 @@ function App() {
                   : <button className="modal-cook-action" onClick={() => startCooking(modal)}><CookingPot size={18}/> Bắt đầu nấu</button>)}
                 <button className="modal-done-action" onClick={() => {
                   recordRecipeAsCooked(modal);
-                  setModal(null);
+                  closeRecipeModal();
                   setPage("favorites");
                 }}><Check size={17}/> Đã nấu món này</button>
               </div>
@@ -3893,6 +4003,14 @@ function RecipeCard({
   compact?: boolean;
 }) {
   const extraReasons = [...new Set((reasons ?? []).filter((reason) => !/công thức nội bộ|đủ loại nguyên liệu|còn thiếu|thiếu định lượng|chưa thể xác nhận đủ số lượng/i.test(reason)))].slice(0, 1);
+  const isPantryStaple = (id: string) => {
+    const recipeIngredient = recipe.ingredients.find((item) => item.ingredientId === id);
+    return id === "water" || recipeIngredient?.optional === true || recipeIngredient?.role === "seasoning" || ingredients.find((item) => item.id === id)?.category === "Gia vị";
+  };
+  const prioritizedShortages = [...quantityShortages].sort((a, b) => Number(isPantryStaple(a.ingredientId)) - Number(isPantryStaple(b.ingredientId)));
+  const meaningfulShortages = prioritizedShortages.some((item) => !isPantryStaple(item.ingredientId)) ? prioritizedShortages.filter((item) => !isPantryStaple(item.ingredientId)) : prioritizedShortages;
+  const quantityShortageText = meaningfulShortages.slice(0, 2).map((entry) => `${ingredientName?.(entry.ingredientId) ?? nameFor(entry.ingredientId)} ${formatRecipeQuantity(Math.max(0, entry.needed - entry.available))} ${entry.unit}`.trim()).join(", ");
+  const missingIngredientText = missing.map((id) => ingredientName?.(id) ?? nameFor(id)).join(", ");
   const image = recipeImageFor(recipe.id);
   const displayImage = image?.cardImagePath ?? image?.imagePath ?? recipe.imageUrl;
   const sourceLabel = recipe.instructionReference?.title ?? recipe.source.title;
@@ -3942,7 +4060,7 @@ function RecipeCard({
         </div>
         {compact ? <div className="home-recipe-summary">
           <span>{owned.length ? `Có ${owned.length} nguyên liệu trong tủ` : "Chưa có nguyên liệu khớp"}</span>
-          <span>{quantityShortages.length ? `Thiếu lượng: ${quantityShortages.map((entry) => `${ingredientName?.(entry.ingredientId) ?? nameFor(entry.ingredientId)} ${formatRecipeQuantity(Math.max(0, entry.needed - entry.available))} ${entry.unit}`).join(", ")}` : missing.length ? `Thiếu: ${missing.map((id) => ingredientName?.(id) ?? nameFor(id)).join(", ")}` : quantityStatus === "unknown" ? "Đủ loại nguyên liệu · chưa rõ lượng" : quantityStatus === "sufficient" ? "Đủ nguyên liệu theo lượng đã nhập" : "Chưa xác định đủ lượng"}</span>
+          <span>{quantityShortageText || missingIngredientText ? [quantityShortageText ? `Thiếu ${quantityShortageText}${meaningfulShortages.length > 2 ? "…" : ""}` : "", missingIngredientText ? `Còn thiếu: ${missingIngredientText}` : ""].filter(Boolean).join(" · ") : quantityStatus === "unknown" ? "Đủ loại nguyên liệu · chưa rõ lượng" : quantityStatus === "sufficient" ? "Đủ nguyên liệu theo lượng đã nhập" : "Chưa xác định đủ lượng"}</span>
           <small>Nguồn: {sourceLabel} · {recipe.verificationStatus === "verified" ? "Đã xác minh" : recipe.verificationStatus === "adapted" ? "Đã điều chỉnh theo nguồn" : recipe.dataStatus === "ingredients_only" ? "Chưa có hướng dẫn nấu" : "Chưa xác minh độc lập"}</small>
         </div> : <>
           <div className="match-line">
@@ -3982,10 +4100,10 @@ function PrefRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <button className="pref-row" onClick={() => onChange(!checked)}>
+    <button type="button" className="pref-row" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}>
       <span className="pref-icon">{icon}</span>
       <span>{title}</span>
-      <span className={`switch ${checked ? "on" : ""}`}>
+      <span className={`switch ${checked ? "on" : ""}`} aria-hidden="true">
         <i />
       </span>
     </button>
