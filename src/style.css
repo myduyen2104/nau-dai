@@ -3522,7 +3522,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 699px) {
   .app .fridge-lead h1,
   .app.app-page-fridge .fridge-lead h1,
-  .app.app-page-fridge .fridge-lead p { transform: translateY(58px); }
+  .app.app-page-fridge .fridge-lead p { transform: translateY(70px); }
   .app .fridge-lead h1 { font-size: 24px; line-height: 1.2; }
   .app.app-page-fridge .fridge-lead p { max-width: 34ch; font-size: 12px; line-height: 1.4; }
 }
