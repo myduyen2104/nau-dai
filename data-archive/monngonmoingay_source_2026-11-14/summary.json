@@ -1,0 +1,16 @@
+{
+  "source": "Món Ngon Mỗi Ngày",
+  "sitemap_index": "https://monngonmoingay.com/sitemap_index.xml",
+  "generated_at": "2026-12-06T16:57:16.606179+00:00",
+  "sitemap_count": 13,
+  "discovered_recipe_urls": 2505,
+  "previously_completed": 2522,
+  "success_this_run": 7,
+  "failures_this_run": 0,
+  "total_success_records": 2529,
+  "recipes_jsonl": "data-archive/monngonmoingay_source_2026-11-14/recipes.jsonl",
+  "links_json": "data-archive/monngonmoingay_source_2026-11-14/links.json",
+  "failures_jsonl": "data-archive/monngonmoingay_source_2026-11-14/failures.jsonl",
+  "quality_report": "data-archive/monngonmoingay_source_2026-11-14/quality-report.json",
+  "resume_hint": "Run the same command again; successful source URLs are skipped automatically."
+}

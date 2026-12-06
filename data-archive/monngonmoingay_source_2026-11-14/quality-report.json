@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-06T16:57:17.065725+00:00",
+  "source": "Món Ngon Mỗi Ngày",
+  "discovered_recipe_urls": 2505,
+  "exported_records": 2529,
+  "failed_requests_logged": 0,
+  "missing_records_vs_discovery": 0,
+  "duplicate_source_url_records": 0,
+  "unique_recipe_names": 2481,
+  "duplicate_name_groups": 45,
+  "unique_ingredient_names": 13625,
+  "unique_linked_product_names": 46,
+  "records_with_ingredients": 2524,
+  "records_with_gram_view": 2523,
+  "records_with_muong_view": 2518,
+  "records_with_instruction_sections": 2523,
+  "records_with_instruction_section_nodes": 2529,
+  "instruction_section_counts": {
+    "preparation": 2520,
+    "cooking": 2523,
+    "serving": 2500,
+    "tips": 2493
+  },
+  "warning_counts": {
+    "missing_recipe_jsonld": 4,
+    "malformed_jsonld_other_blocks": 4,
+    "missing_html_ingredients": 5,
+    "missing_html_instruction_sections": 6
+  },
+  "warning_examples": {
+    "missing_recipe_jsonld": [
+      "https://monngonmoingay.com/canh-hau-cai-be-xanh/",
+      "https://monngonmoingay.com/com-chay-mo-hanh/",
+      "https://monngonmoingay.com/gyoza-mi-pho-mai/",
+      "https://monngonmoingay.com/pancake-vi-tra-sua/"
+    ],
+    "missing_html_ingredients": [
+      "https://monngonmoingay.com/quyt/",
+      "https://monngonmoingay.com/com/",
+      "https://monngonmoingay.com/banh-flan-2/",
+      "https://monngonmoingay.com/banh-quy/",
+      "https://monngonmoingay.com/vai-kho/"
+    ],
+    "missing_html_instruction_sections": [
+      "https://monngonmoingay.com/quyt/",
+      "https://monngonmoingay.com/com/",
+      "https://monngonmoingay.com/banh-flan-2/",
+      "https://monngonmoingay.com/banh-quy/",
+      "https://monngonmoingay.com/vai-kho/",
+      "https://monngonmoingay.com/khoai-tay-lac-lazy-2/"
+    ]
+  },
+  "recipe_jsonl": "data-archive/monngonmoingay_source_2026-11-14/recipes.jsonl",
+  "failures_jsonl": "data-archive/monngonmoingay_source_2026-11-14/failures.jsonl"
+}
