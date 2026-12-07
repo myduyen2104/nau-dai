@@ -75,6 +75,7 @@ export const ingredients: Ingredient[] = [
   { id: 'leek', name: 'Tỏi tây', aliases: ["leek"], category: 'Rau củ', emoji: '🥬' },
   { id: 'pork-belly', name: 'Ba chỉ heo', aliases: ["thịt ba chỉ", "pork belly", "pork belly sliced"], category: 'Thịt', emoji: '🥓', parentId: 'pork' },
   { id: 'ground-pork', name: 'Thịt heo xay', aliases: ["thịt băm", "ground pork", "pork mince"], category: 'Thịt', emoji: '🥩', parentId: 'pork' },
+  { id: 'pork-liver', name: 'Gan heo', aliases: ["gan lợn", "pork liver"], category: 'Thịt', emoji: '🥩', containsMeat: true, vegan: false },
   { id: 'sausage', name: 'Xúc xích', aliases: ["sausage"], category: 'Thịt', emoji: '🌭' },
   { id: 'bacon', name: 'Thịt xông khói', aliases: ["bacon"], category: 'Thịt', emoji: '🥓' },
   { id: 'duck', name: 'Thịt vịt', aliases: ["duck"], category: 'Thịt', emoji: '🦆' },
@@ -113,19 +114,34 @@ export const ingredients: Ingredient[] = [
   { id: 'five-spice', name: 'Ngũ vị hương', aliases: ["five spice"], category: 'Gia vị', emoji: '🫙' },
   { id: 'vinegar', name: 'Giấm', aliases: ["vinegar"], category: 'Gia vị', emoji: '🫙' },
   { id: 'rice-vinegar', name: 'Giấm gạo', aliases: ["rice vinegar"], category: 'Gia vị', emoji: '🫙', parentId: 'vinegar' },
+  { id: 'annatto-oil', name: 'Dầu màu điều', aliases: ["dầu điều", "annatto oil"], category: 'Gia vị', emoji: '🫙' },
+  { id: 'mak-khen', name: 'Mắc khén', aliases: ["mac khen"], category: 'Gia vị', emoji: '🌰' },
+  { id: 'doi-seed', name: 'Hạt dổi', aliases: ["doi seed"], category: 'Gia vị', emoji: '🌰' },
+  { id: 'fermented-shrimp-paste', name: 'Mắm ruốc', aliases: ["mam ruoc", "fermented shrimp paste"], category: 'Gia vị', emoji: '🫙', containsSeafood: true, vegan: false },
+  { id: 'fermented-bean-paste', name: 'Tương đậu', aliases: ["tương Huế", "fermented bean paste"], category: 'Gia vị', emoji: '🫙' },
+  { id: 'rice-paddy-herb', name: 'Rau răm', aliases: ["rau ram", "Vietnamese coriander"], category: 'Rau củ', emoji: '🌿' },
+  { id: 'beef-jerky', name: 'Khô bò', aliases: ["beef jerky"], category: 'Thịt', emoji: '🥩', containsMeat: true, vegan: false },
+  { id: 'shrimp-salt', name: 'Muối tôm Tây Ninh', aliases: ["muối tôm", "shrimp salt"], category: 'Gia vị', emoji: '🧂', containsSeafood: true, vegan: false },
+  { id: 'salted-egg-yolk', name: 'Lòng đỏ trứng vịt muối', aliases: ["lòng đỏ trứng muối", "salted egg yolk"], category: 'Trứng', emoji: '🥚', vegan: false },
+  { id: 'curry-leaf', name: 'Lá cà ri', aliases: ["curry leaves"], category: 'Gia vị', emoji: '🌿' },
   { id: 'honey', name: 'Mật ong', aliases: ["honey"], category: 'Gia vị', emoji: '🍯', vegan: false },
   { id: 'mayonnaise', name: 'Mayonnaise', aliases: ["sốt mayonnaise", "mayo"], category: 'Gia vị', emoji: '🫙', vegan: false },
   { id: 'ketchup', name: 'Tương cà', aliases: ["ketchup"], category: 'Gia vị', emoji: '🫙' },
   { id: 'chili-sauce', name: 'Tương ớt', aliases: ["chili sauce"], category: 'Gia vị', emoji: '🌶️' },
+  { id: 'hoisin-sauce', name: 'Tương đen (hoisin)', aliases: ["hoisin sauce", "tương đen"], category: 'Gia vị', emoji: '🫙' },
   { id: 'stock-cube', name: 'Hạt nêm', aliases: ["viên súp", "bouillon cube", "hạt nêm Knorr", "hạt nêm Aji-ngon", "bột nêm rau củ"], category: 'Gia vị', emoji: '🧊', vegan: false, containsMeat: true },
   { id: 'cooking-wine', name: 'Rượu nấu ăn', aliases: ["cooking wine"], category: 'Gia vị', emoji: '🍶' },
+  { id: 'malt-syrup', name: 'Mạch nha', aliases: ["maltose syrup", "malt syrup"], category: 'Gia vị', emoji: '🍯' },
   { id: 'tamarind', name: 'Me', aliases: ["tamarind"], category: 'Gia vị', emoji: '🫘' },
   { id: 'dried-shrimp', name: 'Tôm khô', aliases: ["dried shrimp"], category: 'Hải sản', emoji: '🦐' },
   { id: 'dried-mushroom', name: 'Nấm khô', aliases: ["nấm hương", "shiitake"], category: 'Rau củ', emoji: '🍄' },
   { id: 'kimchi', name: 'Kim chi', aliases: ["kimchi"], category: 'Khác', emoji: '🥬' },
   { id: 'tofu-skin', name: 'Tàu hũ ky', aliases: ["váng đậu", "tofu skin"], category: 'Đậu & hạt', emoji: '🫘' },
+  { id: 'fermented-tofu', name: 'Chao trắng', aliases: ["chao", "fermented tofu"], category: 'Gia vị', emoji: '🫙' },
+  { id: 'peanut-butter', name: 'Bơ đậu phộng', aliases: ["peanut butter", "bơ lạc"], category: 'Đậu & hạt', emoji: '🥜' },
   { id: 'frozen-vegetables', name: 'Rau củ đông lạnh', aliases: ["frozen vegetables"], category: 'Rau củ', emoji: '🥦' },
   { id: 'water', name: 'Nước lọc', aliases: ["water"], category: 'Khác', emoji: '💧' },
+  { id: 'coconut-water', name: 'Nước dừa tươi', aliases: ["coconut water"], category: 'Khác', emoji: '🥥' },
 
   {
     id: "carrot",
@@ -382,6 +398,12 @@ export const ingredients: Ingredient[] = [
     vegan: false,
     containsSeafood: true,
   },
+  { id: "fermented-fish-sauce", name: "Mắm nêm", aliases: ["mam nem", "fermented fish sauce"], category: "Gia vị", emoji: "🫙", containsSeafood: true },
+  { id: "shrimp-paste", name: "Mắm tôm", aliases: ["mam tom", "shrimp paste"], category: "Gia vị", emoji: "🫙", containsSeafood: true },
+  { id: "kumquat", name: "Tắc", aliases: ["quất", "kumquat", "calamansi"], category: "Trái cây", emoji: "🍊" },
+  { id: "seasoned-salt", name: "Bột canh", aliases: ["bot canh", "seasoned salt"], category: "Gia vị", emoji: "🧂" },
+  { id: "msg", name: "Mì chính", aliases: ["bột ngọt", "msg", "monosodium glutamate"], category: "Gia vị", emoji: "🧂" },
+  { id: "mustard-powder", name: "Bột mù tạt", aliases: ["mù tạt bột", "mustard powder"], category: "Gia vị", emoji: "🫙" },
   {
     id: "soy-sauce",
     name: "Nước tương",
@@ -503,6 +525,31 @@ export const ingredients: Ingredient[] = [
   { id: "sesame-oil", name: "Dầu mè", aliases: ["sesame oil"], category: "Gia vị", emoji: "🫒" },
   { id: "vegan-fish-sauce", name: "Nước mắm chay", aliases: ["vegetarian fish sauce"], category: "Gia vị", emoji: "🫙", vegan: true },
   { id: "chicken-immature-eggs", name: "Trứng gà non", aliases: ["trứng non", "chicken immature eggs"], category: "Trứng", emoji: "🥚" },
+  { id: "scallop", name: "Sò điệp", aliases: ["cồi sò điệp", "scallop"], category: "Hải sản", emoji: "🐚", containsSeafood: true, vegan: false },
+  { id: "water-chestnut", name: "Củ năng", aliases: ["củ sắn", "củ đậu", "water chestnut"], category: "Rau củ", emoji: "🥔" },
+  { id: "tapioca-starch", name: "Bột năng", aliases: ["tapioca starch"], category: "Tinh bột", emoji: "🌾" },
+  { id: "wheat-starch", name: "Bột tàn mì", aliases: ["wheat starch", "bột mì tinh"], category: "Tinh bột", emoji: "🌾" },
+  { id: "mung-bean-starch", name: "Bột đậu xanh", aliases: ["mung bean starch"], category: "Tinh bột", emoji: "🌾" },
+  { id: "glutinous-rice-flour", name: "Bột nếp", aliases: ["bột gạo nếp", "glutinous rice flour"], category: "Tinh bột", emoji: "🌾" },
+  { id: "lard", name: "Mỡ heo", aliases: ["mỡ lợn", "lard"], category: "Thịt", emoji: "🥓", containsMeat: true, vegan: false },
+  { id: "wonton-wrapper", name: "Vỏ hoành thánh", aliases: ["lá hoành thánh", "wonton wrappers"], category: "Tinh bột", emoji: "🥟" },
+  { id: "dumpling-wrapper", name: "Vỏ sủi cảo", aliases: ["vỏ há cảo", "dumpling wrappers", "gyoza wrappers"], category: "Tinh bột", emoji: "🥟" },
+  { id: "salted-turnip", name: "Củ cải muối", aliases: ["turnip preserved", "salted turnip"], category: "Rau củ", emoji: "🥕" },
+  { id: "baking-powder", name: "Bột nở", aliases: ["baking powder"], category: "Gia vị", emoji: "🫙" },
+  { id: "baking-soda", name: "Baking soda", aliases: ["muối nở", "baking soda"], category: "Gia vị", emoji: "🫙" },
+  { id: "shaoxing-wine", name: "Rượu Thiệu Hưng", aliases: ["shaoxing wine"], category: "Gia vị", emoji: "🍶" },
+  { id: "dark-soy-sauce", name: "Hắc xì dầu", aliases: ["dark soy sauce", "xì dầu đen"], category: "Gia vị", emoji: "🫙" },
+  { id: "sweet-soy-sauce", name: "Xì dầu ngọt", aliases: ["sweet soy sauce"], category: "Gia vị", emoji: "🫙" },
+  { id: "fried-shallot", name: "Hành phi", aliases: ["hành tím phi", "fried shallots"], category: "Gia vị", emoji: "🧅" },
+  { id: "shrimp-roe", name: "Trứng tôm", aliases: ["shrimp roe"], category: "Hải sản", emoji: "🦐", containsSeafood: true, vegan: false },
+  { id: "blue-pea-flower", name: "Hoa đậu biếc khô", aliases: ["butterfly pea flower"], category: "Rau củ", emoji: "🪻" },
+  { id: "chili-powder", name: "Bột ớt", aliases: ["bột ớt Hàn Quốc", "chili powder"], category: "Gia vị", emoji: "🌶️" },
+  { id: "pork-bones", name: "Xương heo", aliases: ["pork bones"], category: "Thịt", emoji: "🦴", containsMeat: true, vegan: false },
+  { id: "chicken-bones", name: "Xương gà", aliases: ["chicken bones"], category: "Thịt", emoji: "🦴", containsMeat: true, vegan: false },
+  { id: "sandworm", name: "Sá sùng khô", aliases: ["sà sùng", "dried sandworm"], category: "Hải sản", emoji: "🪱", containsSeafood: true, vegan: false },
+  { id: "mustard-greens", name: "Cải ngọt", aliases: ["choy sum", "mustard greens"], category: "Rau củ", emoji: "🥬" },
+  { id: "pork-crackling", name: "Tóp mỡ", aliases: ["pork crackling"], category: "Thịt", emoji: "🥓", containsMeat: true, vegan: false },
+  { id: "pork-paste", name: "Giò sống", aliases: ["mọc sống", "pork paste"], category: "Thịt", emoji: "🥩", containsMeat: true, vegan: false },
 ];
 export type RecipeIngredient = {
   ingredientId: string;
@@ -514,7 +561,7 @@ export type RecipeIngredient = {
   note?: string;
   instructionAdded?: boolean;
 };
-export type RecipeStep = { order: number; instruction: string; durationMinutes?: number; imageUrl?: string };
+export type RecipeStep = { order: number; instruction: string; durationMinutes?: number; imageUrl?: string; title?: string };
 export type Recipe = {
   id: string;
   slug: string;
@@ -557,6 +604,19 @@ const roleForIngredient = (ingredientId: string, optional: boolean): RecipeIngre
 };
 type RecipeSource = NonNullable<Recipe["instructionReference"]>;
 const recipeSource = (url: string, title: string, matchType: RecipeSource["matchType"]): RecipeSource => ({ url, title, matchType });
+const recipeStepTitle = (instruction: string): string => {
+  const prefix = instruction.match(/^([^:]{2,28}):\s/);
+  if (prefix) return prefix[1];
+  if (/^(rửa|ngâm|bóc|gọt|nhặt|thái|cắt|làm sạch|trụng|sơ chế)/iu.test(instruction)) return "Sơ chế nguyên liệu";
+  if (/^(trộn|cho|rây).{0,40}(bột|vỏ bánh).{0,50}(nhào|ủ|nước sôi|dẻo|mịn)/iu.test(instruction)) return "Chuẩn bị vỏ bánh";
+  if (/^(trộn|quết|ướp|xay|nêm)/iu.test(instruction)) return "Chuẩn bị nhân";
+  if (/^(nhào|cán|lăn|chia|vo|ấn|rây)/iu.test(instruction)) return "Chuẩn bị vỏ bánh";
+  if (/^(đặt|gấp|gói|miết|cuộn|túm)/iu.test(instruction)) return "Gói và tạo hình";
+  if (/^(hấp|chiên|luộc|nấu|hầm|rang|xào|đun)/iu.test(instruction)) return "Nấu chín";
+  if (/^(pha|khuấy)/iu.test(instruction)) return "Pha nước chấm";
+  if (/^(gắp|dọn|thưởng thức|dùng|vớt)/iu.test(instruction)) return "Hoàn tất món";
+  return "Thực hiện";
+};
 const measured = (...items: Array<[string, number, string, boolean?]>): RecipeIngredient[] => items.map(([ingredientId, quantity, unit, optional = false]) => ({
   ingredientId, quantity, unit, optional, role: optional ? "optional" : roleForIngredient(ingredientId, false),
 }));
@@ -568,6 +628,241 @@ const r = (id: string, name: string, emoji: string, category: string, method: st
   steps: steps.map((instruction, index) => ({ order: index + 1, instruction })), equipment: [], tips: tips ? [tips] : [], tags: [category, method],
   source: { type: "internal", title: "Công thức nội bộ — chưa xác minh độc lập" }, verificationStatus: "unverified", dataStatus: "full_recipe",
 });
+
+const sourcedDish = (args: {
+  id: string; name: string; category: string; method: string; imageUrl: string; sourceUrl: string; sourceTitle: string;
+  servings: number; preparationTime: number; cookingTime: number; difficulty: string;
+  amounts: Array<[string, number, string, boolean?]>; steps: string[]; tips?: string[];
+  cuisine?: Recipe["cuisine"];
+}): Recipe => {
+  const amounts = measured(...args.amounts);
+  const recipe = r(args.id, args.name, "🥟", args.category, args.method, args.preparationTime + args.cookingTime,
+    amounts.filter((item) => !item.optional).map((item) => item.ingredientId),
+    amounts.filter((item) => item.optional).map((item) => item.ingredientId), args.steps);
+  return {
+    ...recipe, cuisine: args.cuisine ?? "international", imageUrl: args.imageUrl, servings: args.servings,
+    preparationTime: args.preparationTime, cookingTime: args.cookingTime,
+    totalTime: args.preparationTime + args.cookingTime, minutes: args.preparationTime + args.cookingTime,
+    difficulty: args.difficulty, ingredients: amounts,
+    steps: args.steps.map((instruction, index) => ({ order: index + 1, instruction, title: recipeStepTitle(instruction) })),
+    description: `${args.name} — công thức đã biên tập từ nguồn gốc; xem nguồn để đối chiếu.`,
+    equipment: ["Tô trộn", "Dao và thớt", args.method.includes("hấp") ? "Xửng hấp" : "Chảo hoặc nồi"],
+    tips: args.tips ?? [], tags: [args.category, args.method],
+    source: { type: "website", url: args.sourceUrl, title: args.sourceTitle },
+    instructionReference: recipeSource(args.sourceUrl, args.sourceTitle, "exact"),
+    verificationStatus: "adapted", dataStatus: "full_recipe",
+  };
+};
+
+const dimSumRecipes: Recipe[] = [
+  sourcedDish({ id: "dim-sum-wonton-shrimp-pork-soup", name: "Hoành thánh nhân tôm thịt", category: "Món nước", method: "ninh và luộc", imageUrl: "https://cdn.tgdd.vn/2020/11/CookRecipe/Avatar/xi%CC%81u-ma%CC%A3i-nhan-tom-thi%CC%A3t-thumbnail.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/cach-lam-hoanh-thanh-nhan-tom-thit-thom-ngon-don-gian-an-hoai-14272", sourceTitle: "Hoành thánh nhân tôm thịt — Điện máy XANH", servings: 4, preparationTime: 30, cookingTime: 270, difficulty: "Trung bình",
+    amounts:[["wonton-wrapper",40,"lá"],["ground-pork",150,"g"],["shrimp",150,"g tôm bóc vỏ băm"],["fish-cake",50,"g chả cá thác lác"],["dried-shrimp",40,"g"],["mustard-greens",500,"g"],["pork-bones",1000,"g"],["chicken-bones",1000,"g"],["sandworm",20,"g"],["sesame-oil",0.25,"muỗng cà phê"],["egg",1,"lòng trắng"],["cilantro",2,"nhánh"],["scallion",2,"nhánh"],["pepper",0.5,"muỗng cà phê"],["rock-sugar",5,"muỗng canh"],["pork-crackling",100,"g",true],["tapioca-starch",1,"muỗng canh"],["oil",1,"muỗng canh"],["salt",2,"muỗng cà phê"],["msg",4,"muỗng cà phê"]],
+    steps:["Rửa xương heo và xương gà, chần trong nước sôi 5–7 phút rồi rửa sạch bọt bẩn. Nhặt rửa cải ngọt, hành lá và ngò rí; để ráo. Ngâm tôm khô cho mềm.","Rang tiêu sọ trên chảo khô 3–4 phút đến thơm, để riêng. Rang sá sùng 5 phút, gỡ bỏ cát nếu có. Thêm 1 muỗng canh dầu vào chảo, xào tôm khô khoảng 3 phút.","Đun sôi 3 lít nước, cho xương, tiêu, sá sùng và tôm khô vào. Hạ lửa nhỏ, hầm liu riu 4 giờ; hớt bọt và châm thêm nước nóng nếu mực nước xuống quá thấp. Nêm muối, hạt nêm, bột ngọt và đường phèn.","Trộn thịt heo, tôm băm và chả cá với lòng trắng trứng, dầu mè, tiêu và 1 muỗng canh bột năng. Quết đến khi nhân dính. Đặt một muỗng cà phê nhân lên giữa lá hoành thánh, làm ẩm hai mép rồi gấp tam giác hoặc túm góc, miết kín để nhân không lọt ra.","Đun một nồi nước riêng sôi nhẹ. Thả hoành thánh từng mẻ, khuấy nhẹ đáy nồi; nấu khoảng 5–6 phút đến khi nổi và nhân chín. Vớt ra, không luộc trực tiếp trong nồi nước dùng để nước không đục.","Trụng cải ngọt trong nước sôi khoảng 1 phút, vớt để ráo. Chia hoành thánh và cải vào tô, chan nước dùng nóng, thêm hành lá, ngò rí và tóp mỡ nếu thích.","Nêm lại nước dùng trước khi chan. Nồi nước hầm xương cần giữ sôi liu riu, không sôi mạnh để nước trong." ]}),
+  sourcedDish({ id: "dim-sum-ha-cao-xiu-mai-tom", name: "Há cảo xíu mại tôm hấp", category: "Món hấp", method: "hấp", imageUrl: "https://cdn.tgdd.vn/2022/01/CookRecipe/GalleryStep/thanh-pham-47.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/cach-lam-ha-cao-xiu-mai-tom-hap-thom-ngon-chuan-vi-don-gian-16308", sourceTitle: "Há cảo xíu mại tôm hấp — Điện máy XANH", servings: 4, preparationTime: 30, cookingTime: 25, difficulty: "Dễ",
+    amounts: [["ground-pork",300,"g"],["pork-paste",300,"g"],["shrimp",250,"g tôm bóc vỏ"],["wonton-wrapper",24,"lá hấp"],["tapioca-starch",1,"muỗng canh"],["sesame-oil",1,"muỗng cà phê"],["shallot",2,"củ băm"],["carrot",0.5,"củ băm nhỏ"],["scallion",50,"g"],["fried-shallot",50,"g"],["sweet-soy-sauce",2,"muỗng canh"],["soy-sauce",1,"muỗng canh"],["oyster-sauce",1,"muỗng canh"],["stock-cube",2,"muỗng cà phê"],["sugar",1,"muỗng cà phê"],["pepper",0.5,"muỗng cà phê"],["msg",0.5,"muỗng cà phê",true]],
+    steps:["Băm nhỏ hành tím, cà rốt và hành lá. Để riêng 24 con tôm nhỏ đã bóc vỏ, rút chỉ; nếu tôm lớn, cắt đôi theo chiều dọc.","Cho thịt heo xay, giò sống, hành phi, hành tím, cà rốt, hành lá, bột năng, hạt nêm, đường, tiêu và dầu mè vào tô. Quết một chiều 2–3 phút đến khi nhân dẻo dính; đậy kín, để lạnh 20 phút.","Trải lá hoành thánh lên thớt. Đặt khoảng 1 muỗng canh nhân vào giữa, ấn nhẹ một con tôm lên mặt nhân rồi túm mép lá quanh nhân, để mặt tôm lộ ra. Lặp lại đến hết.","Lót giấy nến đục lỗ hoặc lá chuối đã phết dầu vào xửng. Đun nước sôi trước, xếp bánh cách nhau để không dính.","Hấp lửa vừa khoảng 8–10 phút đến khi vỏ mềm và nhân chín hẳn. Tắt bếp, chờ 2 phút rồi lấy bánh ra; quét chút dầu tỏi để bánh không khô.","Pha xì dầu ngọt, xì dầu thường, dầu hào với 2 muỗng canh nước ấm. Nếu muốn sốt sánh, đun nhỏ lửa và khuấy cùng 1/2 muỗng cà phê bột năng hòa nước; ăn kèm bánh nóng."], tips:["Trang nguồn ghi lượng nguyên liệu rất lớn cho 4 người; các định lượng trong app đã giảm về mẻ gia đình, giữ đúng tỷ lệ cơ bản."]}),
+  sourcedDish({ id: "dim-sum-ha-cao-so-diep", name: "Há cảo sò điệp", category: "Món hấp", method: "hấp", imageUrl: "https://cdn.tgdd.vn/2021/02/CookProduct/thumbcmscn-1200x676-20.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/cach-lam-ha-cao-so-diep-thom-ngon-dep-mat-de-lam-07722", sourceTitle: "Há cảo sò điệp — Điện máy XANH", servings: 4, preparationTime: 60, cookingTime: 40, difficulty: "Trung bình",
+    amounts:[["scallop",200,"g"],["shrimp",100,"g"],["carrot",0.5,"củ"],["cilantro",2,"nhánh"],["flour",100,"g"],["water",50,"ml"],["salt",0.25,"muỗng cà phê"],["oil",1,"muỗng cà phê"],["shrimp-roe",1,"ít trứng tôm trang trí",true]],
+    steps:["Rửa sò điệp và tôm; nếu dùng sò đông lạnh thì rã đông trong ngăn mát. Trụng sò 1–2 phút trong nước sôi rồi để ráo. Bóc vỏ, rút chỉ tôm.","Xay nhuyễn một nửa sò cùng tôm. Cắt cà rốt hạt lựu nhỏ, băm ngò rí. Trộn tất cả vào nhân, nêm nhúm muối; giữ nguyên phần sò còn lại để đặt lên mặt bánh.","Trộn bột mì với 50 ml nước và một nhúm muối, nhào đến khi thành khối mịn. Bọc kín, để nghỉ 30–60 phút.","Lăn bột thành sợi dài, chia thành 16 phần bằng nhau. Vo tròn từng phần, ấn dẹp rồi cán mỏng thành miếng tròn; phủ khăn ẩm lên phần bột chưa dùng để tránh khô.","Đặt một muỗng nhân vào giữa vỏ, đặt một miếng sò nguyên lên trên. Gấp và bóp mép xung quanh, để lộ mặt sò; miết kín đáy để nhân không rơi.","Đun sôi nước trong nồi hấp, phết một lớp dầu mỏng lên khay. Xếp bánh cách nhau, rắc trứng tôm nếu có và hấp 20–25 phút cho vỏ chín mềm, nhân nóng hoàn toàn.","Gắp bánh ra đĩa, dùng nóng với nước tương, mù tạt hoặc tương ớt." ]}),
+  sourcedDish({ id: "dim-sum-xiu-mai-tom-thit", name: "Xíu mại người Hoa nhân tôm thịt", category: "Món hấp", method: "hấp", imageUrl: "https://cdn.tgdd.vn/2020/11/CookRecipe/Avatar/xi%CC%81u-ma%CC%A3i-nhan-tom-thi%CC%A3t-thumbnail.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/2-cach-lam-xiu-mai-nguoi-hoa-hap-dan-thom-ngon-don-gian-tai-05324", sourceTitle: "Xíu mại người Hoa nhân tôm thịt — Điện máy XANH", servings: 3, preparationTime: 30, cookingTime: 10, difficulty: "Trung bình",
+    amounts:[["ground-pork",150,"g"],["shrimp",200,"g"],["wonton-wrapper",24,"miếng"],["egg",1,"quả"],["water-chestnut",25,"g"],["carrot",20,"g bào"],["chili",1,"muỗng cà phê ớt khoanh",true],["dark-soy-sauce",1,"muỗng cà phê"],["garlic",3,"tép"],["soy-sauce",3,"muỗng canh"],["fish-sauce",2,"muỗng cà phê"],["sesame-oil",1,"muỗng cà phê"],["sugar",3,"muỗng cà phê"],["cornstarch",1,"muỗng canh"],["scallion",2,"cây"],["vinegar",2,"muỗng canh"]],
+    steps:["Bóc vỏ, rút chỉ tôm và rửa sạch. Băm nhuyễn khoảng 150 g tôm; giữ 50 g còn lại cắt hạt lựu để nhân có miếng tôm.","Trộn thịt heo, tôm băm, tỏi băm, trứng, 1 muỗng canh nước tương, nước mắm, dầu mè, 2 muỗng cà phê đường và bột bắp. Quết đến khi hỗn hợp dẻo; trộn thêm tôm hạt lựu, củ năng và hành lá.","Cắt bỏ bốn góc vuông của vỏ hoành thánh nếu muốn tạo dáng tròn. Đặt một muỗng nhân ở giữa, túm vỏ quanh nhân và để hở mặt trên; miết nhẹ đáy cho đứng, đặt cà rốt bào lên trên.","Đun nước sôi, lót lá chuối hoặc giấy nến có phết dầu vào xửng. Xếp xíu mại cách nhau và hấp lửa vừa 10 phút, đến khi nhân chín hoàn toàn.","Pha nước chấm từ 2 muỗng canh nước tương, 1 muỗng cà phê hắc xì dầu, 2 muỗng canh giấm, 1 muỗng cà phê đường và ớt khoanh; khuấy tan rồi nếm lại.","Dùng xíu mại khi còn nóng, chấm cùng nước sốt vừa pha." ]}),
+  sourcedDish({ id: "dim-sum-xiu-mai-tom-ga", name: "Xíu mại người Hoa nhân tôm gà", category: "Món hấp", method: "hấp", imageUrl: "https://cdn.tgdd.vn/2020/11/CookRecipe/Avatar/xiu-mai-nhan-tom-ga-thumbnail.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/2-cach-lam-xiu-mai-nguoi-hoa-hap-dan-thom-ngon-don-gian-tai-05324", sourceTitle: "Xíu mại người Hoa nhân tôm gà — Điện máy XANH", servings: 2, preparationTime: 30, cookingTime: 15, difficulty: "Trung bình",
+    amounts:[["chicken",300,"g thịt gà xay"],["shrimp",150,"g"],["wonton-wrapper",20,"miếng"],["dried-mushroom",8,"g nấm hương khô"],["scallion",34,"g"],["cornstarch",4,"muỗng cà phê"],["oyster-sauce",1,"muỗng canh"],["pepper",0.25,"muỗng cà phê"],["soy-sauce",2,"muỗng canh"],["rice-vinegar",3,"muỗng canh"],["sesame-oil",2,"muỗng canh"],["sugar",1.5,"muỗng cà phê"],["ginger",1,"muỗng cà phê gừng băm"],["garlic",20,"g"],["carrot",20,"g bào",true]],
+    steps:["Bóc vỏ và rút chỉ tôm, băm nhuyễn. Ngâm nấm hương khô nước ấm 10–15 phút cho nở, rửa sạch, vắt ráo rồi băm nhỏ.","Pha nước chấm riêng: khuấy 2 muỗng canh nước tương, 3 muỗng canh giấm gạo, 1 muỗng canh dầu mè, 15 g tỏi băm và 1/2 muỗng cà phê đường.","Cho gà xay, tôm, nấm, hành lá, gừng, 5 g tỏi, bột bắp, tiêu, đường, 1 muỗng canh dầu mè và dầu hào vào tô. Trộn/quết đến khi nhân quyện và hơi dính.","Cắt bốn góc vỏ hoành thánh. Làm ẩm mép vỏ bằng nước, cho nhân vào giữa rồi túm mép lên quanh nhân, ấn nhẹ để giữ dáng; trang trí cà rốt bào.","Phết chút dầu mè lên xửng, đun nước sôi rồi xếp xíu mại cách nhau. Đậy nắp, hấp lửa vừa 15 phút; cắt thử một viên lớn để chắc chắn nhân gà đã chín.","Dọn nóng với nước chấm đã pha." ]}),
+  sourcedDish({ id: "dim-sum-sui-cao-tom-thit", name: "Sủi cảo tôm thịt hấp", category: "Món hấp", method: "hấp", imageUrl: "https://cdn.tgdd.vn/2020/11/CookRecipe/GalleryStep/so-che-tom-9.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/dimsum-la-gi-goi-y-mot-vai-cach-lam-dimsum-don-gian-tai-nha-01171", sourceTitle: "Sủi cảo tôm thịt — Điện máy XANH", servings: 4, preparationTime: 40, cookingTime: 10, difficulty: "Trung bình",
+    amounts:[["shrimp",250,"g"],["ground-pork",200,"g"],["pork-belly",50,"g mỡ heo băm"],["dried-mushroom",15,"g nấm hương ngâm mềm"],["dumpling-wrapper",24,"lá"],["cornstarch",1,"muỗng canh"],["sesame-oil",1,"muỗng cà phê"],["salt",0.5,"muỗng cà phê"],["pepper",0.25,"muỗng cà phê"],["water",2,"muỗng canh nước hòa bột bắp"]],
+    steps:["Bóc vỏ, rút chỉ tôm; băm thô để còn miếng. Ngâm nấm khô cho mềm, vắt ráo và băm nhỏ. Thái mỡ heo thành hạt lựu thật nhỏ.","Hòa bột bắp với nước. Trộn thịt heo, tôm, muối và hỗn hợp bột; quết mạnh một chiều 2–3 phút đến khi nhân dính và có độ dai.","Cho mỡ heo, nấm và dầu mè vào trộn đều. Đậy kín nhân, để lạnh 15 phút cho dễ gói.","Đặt một muỗng nhân giữa vỏ sủi cảo. Làm ẩm mép vỏ bằng nước, gấp đôi thành bán nguyệt rồi tạo nếp gấp nhỏ ở một bên; ép kín các mép, tránh để hở khí.","Lót giấy nến đục lỗ trong xửng, xếp sủi cảo không chạm nhau. Đun sôi nước rồi hấp lửa lớn 6–10 phút, tùy kích thước, đến khi vỏ trong và nhân chín.","Dùng nóng với nước tương giấm hoặc dầu ớt. Có thể luộc thay cho hấp: thả vào nước sôi nhẹ, nấu 5–6 phút đến khi nổi và nhân chín." ]}),
+  sourcedDish({ id: "dim-sum-ham-sui-gok", name: "Bánh nếp chiên nhân mặn Ham Sui Gok", category: "Món ăn vặt", method: "chiên ngập dầu", imageUrl: "https://thewoksoflife.com/wp-content/uploads/2026/03/ham-sui-gok-25-200x200.jpg", sourceUrl: "https://thewoksoflife.com/ham-sui-gok/", sourceTitle: "Ham Sui Gok — The Woks of Life", servings: 14, preparationTime: 210, cookingTime: 75, difficulty: "Khó",
+    amounts:[["wheat-starch",0.5,"cup"],["water",0.5,"cup nước sôi cho bột tàn mì"],["glutinous-rice-flour",1.75,"cup"],["sugar",0.25,"cup"],["salt",0.25,"muỗng cà phê"],["water",0.75,"cup nước nhiệt độ phòng"],["lard",0.25,"cup"],["dried-mushroom",0.25,"cup nấm hương đã ngâm, băm"],["oil",2,"muỗng canh xào nhân, thêm dầu chiên"],["garlic",1,"muỗng canh băm"],["ginger",1,"muỗng cà phê băm"],["shallot",2,"muỗng canh băm"],["pork",115,"g heo nạc băm"],["dried-shrimp",2,"muỗng canh"],["salted-turnip",2,"muỗng canh băm"],["water",0.5,"cup nước ngâm nấm"],["shaoxing-wine",1,"muỗng cà phê"],["dark-soy-sauce",0.25,"muỗng cà phê"],["oyster-sauce",0.5,"muỗng canh"],["five-spice",0.125,"muỗng cà phê"],["cornstarch",1,"muỗng canh"],["water",2,"muỗng canh hòa bột bắp"],["cilantro",0.25,"cup băm"]],
+    steps:["Khuấy bột tàn mì với 1/2 cup nước sôi trong tô chịu nhiệt đến khi ẩm đều. Tô khác trộn bột nếp, đường, muối và 3/4 cup nước thường.","Trộn phần bột tàn mì đã chần cùng hỗn hợp bột nếp và mỡ heo mềm. Nhào khoảng 10 phút đến khi bột dẻo, không nứt; bọc kín và làm lạnh ít nhất 3 giờ hoặc qua đêm.","Ngâm nấm hương cho mềm (nước sôi khoảng 2 giờ hoặc nước lạnh qua đêm), vắt khô, băm nhỏ và giữ lại nước ngâm. Ngâm tôm khô 20 phút rồi băm; băm củ cải muối, tỏi, gừng và hành tím.","Đun chảo nóng vừa cao, thêm dầu, tỏi, gừng và hành tím; đảo 1 phút. Cho heo băm vào xào đến hết màu hồng, tiếp theo thêm nấm, tôm khô và củ cải muối, đảo vài phút.","Thêm 1/2 cup nước ngâm nấm, rượu Thiệu Hưng, hắc xì dầu, dầu hào và ngũ vị hương. Nấu vài phút; khuấy bột bắp với nước rồi rót vào, đảo đến khi nhân sệt. Nêm muối, để nhân nguội hoàn toàn.","Chia bột thành 14 phần, mỗi phần khoảng 50 g. Vo tròn, ấn thành hõm đều, cho 1 muỗng canh nhân vào giữa rồi khép kín thành hình bán nguyệt; miết kín đường nối để dầu không lọt vào.","Đun dầu ngập trong nồi sâu đến 145–155°C. Chiên 4–5 chiếc mỗi mẻ: thả vào dầu, chiên 1 phút rồi tắt bếp và để dầu nóng dư nấu thêm 7–8 phút đến khi bánh nổi. Bật lại lửa nhỏ vừa, chiên thêm khoảng 7 phút cho vỏ giòn vàng; giữ nhiệt không quá 163°C.","Vớt bánh ra giá hoặc giấy thấm dầu, để nguội 2–3 phút rồi ăn khi vỏ còn giòn, ruột dẻo." ]}),
+  sourcedDish({ id: "dim-sum-cheung-fun-tom", name: "Bánh cuốn tôm Hong Kong (Cheung Fun)", category: "Món hấp", method: "hấp", imageUrl: "https://thewoksoflife.com/wp-content/uploads/2019/03/shrimp-rice-rolls-200x200.jpg", sourceUrl: "https://thewoksoflife.com/shrimp-rice-noodle-rolls-cheung-fun/", sourceTitle: "Shrimp Cheung Fun — The Woks of Life", servings: 4, preparationTime: 165, cookingTime: 15, difficulty: "Khó",
+    amounts:[["shrimp",225,"g"],["water",2,"muỗng canh ướp tôm"],["sugar",0.5,"muỗng cà phê"],["baking-soda",0.125,"muỗng cà phê"],["sesame-oil",0.25,"muỗng cà phê"],["salt",0.25,"muỗng cà phê"],["cornstarch",0.5,"muỗng cà phê"],["pepper",0.25,"muỗng cà phê"],["scallion",1,"cây lấy phần trắng"],["ginger",6,"lát"],["soy-sauce",2.5,"muỗng canh"],["dark-soy-sauce",2,"muỗng cà phê"],["sugar",5,"muỗng cà phê"],["water",80,"ml pha sốt"],["oyster-sauce",1,"muỗng cà phê"],["oil",1,"muỗng cà phê"],["rice-flour",40,"g"],["mung-bean-starch",9,"g"],["wheat-starch",18,"g"],["cornstarch",18,"g"],["salt",0.25,"muỗng cà phê"],["water",235,"ml pha bột"]],
+    steps:["Bóc vỏ, rút chỉ tôm. Trộn tôm với 2 muỗng canh nước, đường và baking soda; đậy kín, để lạnh 2 giờ. Rửa dưới vòi nước nhẹ 5 phút, thấm thật khô rồi ướp dầu mè, muối, bột bắp và tiêu; giữ lạnh.","Cho hành trắng, gừng, nước tương, hắc xì dầu, đường, 80 ml nước, dầu hào và dầu vào nồi nhỏ. Đun lửa vừa nhỏ đến khi vừa sôi lăn tăn, tắt bếp; để nguội rồi vớt hành và gừng ra.","Trộn bột gạo, bột đậu xanh, bột tàn mì, bột bắp, muối và 235 ml nước; khuấy ít nhất 3 phút cho tan hoàn toàn, để bọt khí lắng. Làm nóng xửng hấp có nắp và chuẩn bị khay phẳng chống dính, quét dầu.","Xếp tôm thành một lớp trên đĩa và hấp 2 phút cho vừa chín, lấy ra ngay. Khuấy lại bột vì tinh bột lắng xuống đáy.","Đổ một lớp bột thật mỏng vào khay đã quét dầu. Hấp trong xửng nước sôi, đậy nắp khoảng 2 phút đến khi lớp bánh trong và đông; đặt vài con tôm ở mép, cuộn lớp bánh lại bằng spatula đã quét dầu.","Chuyển cuốn bánh ra đĩa đã phết dầu. Lặp lại với phần bột còn lại, không đổ bánh quá dày. Cắt cuốn thành khúc, rưới sốt xì dầu ngọt và dùng ngay khi còn nóng." ]}),
+  sourcedDish({ id: "dim-sum-gyoza-wrappers", name: "Vỏ sủi cảo / Gyoza tự làm", category: "Món căn bản", method: "nhào bột", imageUrl: "https://cdn.justonecookbook.com/spai/q_glossy%2Bret_img%2Bto_auto/www.justonecookbook.com/wp-content/uploads/2025/09/How-to-Make-Gyoza-Wrappers-5121-I-250x250.jpg", sourceUrl: "https://www.justonecookbook.com/gyoza-wrappers/", sourceTitle: "Homemade Gyoza Wrappers — Just One Cookbook", servings: 40, preparationTime: 75, cookingTime: 0, difficulty: "Trung bình",
+    amounts:[["flour",240,"g bột mì đa dụng"],["salt",0.5,"muỗng cà phê"],["water",120,"ml nước vừa đun sôi, thêm nếu cần"],["cornstarch",40,"g để cán và chống dính"]],
+    steps:["Rây bột vào tô lớn. Hòa muối trong nước vừa đun sôi, rồi rót từ từ vào bột, dùng spatula khuấy cho bột vón lại. Nếu còn khô vụn, thêm nước nóng từng 1/2 muỗng canh.","Chuyển bột ra mặt bàn, nhào khoảng 10 phút đến khi khối bột mịn. Chia đôi, vê mỗi nửa thành thanh dài khoảng 4 cm, bọc kín và để nghỉ 30 phút.","Rắc bột bắp lên mặt bàn. Cắt mỗi thanh thành miếng dày khoảng 2 cm, giữ phần chưa làm dưới khăn ẩm để bột không khô.","Vo từng miếng thành viên, ấn dẹt. Cán từ tâm ra ngoài thành miếng tròn đường kính khoảng 7–8 cm, phần rìa mỏng hơn tâm một chút; xoay bột sau mỗi lượt cán để tròn đều.","Rắc bột bắp giữa từng lá để chống dính. Dùng ngay hoặc xếp kín trong hộp và giữ lạnh; nếu cấp đông thì rắc bột bắp kỹ giữa các lá." ]}),
+  sourcedDish({ id: "dim-sum-wonton-wrappers", name: "Vỏ hoành thánh tự làm", category: "Món căn bản", method: "nhào bột", imageUrl: "https://thewoksoflife.com/wp-content/uploads/2022/08/how-to-make-wonton-wrappers-15-200x200.jpg", sourceUrl: "https://thewoksoflife.com/how-to-make-wonton-wrappers/", sourceTitle: "How to Make Wonton Wrappers — The Woks of Life", servings: 24, preparationTime: 120, cookingTime: 0, difficulty: "Trung bình",
+    amounts:[["flour",420,"g bột mì dai/bread flour"],["water",235,"ml nước hơi ấm"],["cornstarch",50,"g để áo bột"]],
+    steps:["Cho bột mì vào tô, thêm nước hơi ấm và trộn mạnh bằng spatula đến khi bột rời thành mảng lổn nhổn. Nhào tay khoảng 5 phút cho khối bột tương đối kết dính.","Đậy tô lên khối bột hoặc bọc kín, để nghỉ tối thiểu 30 phút và tối đa 4 giờ. Sau khi nghỉ, bột sẽ mềm dẻo và mịn hơn.","Chia bột thành 4 phần, giữ các phần chưa dùng dưới tô để không khô. Cán sơ một phần thành hình chữ nhật đủ mỏng để đưa qua máy cán mì.","Phủ bột bắp kỹ hai mặt. Cán qua máy từ nấc dày nhất, giảm từng nấc đến khi lá bột mỏng gần như giấy; nếu cán tay, cán mỏng đều và phủ bột bắp để tránh dính.","Cắt bỏ viền để tạo hình chữ nhật rồi cắt thành miếng vuông khoảng 8–9 cm. Xếp các lá với bột bắp giữa từng lớp. Dùng trong vòng một giờ hoặc cấp đông ngay để nhân sau này không làm ướt vỏ." ]}),
+  sourcedDish({ id: "dim-sum-ha-cao-tom-thit", name: "Há cảo hấp nhân tôm thịt", category: "Món hấp", method: "hấp", imageUrl: "https://img.youtube.com/vi/G6CH6QKVV4U/maxresdefault.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/cach-lam-ha-cao-dung-chuan-don-gian-de-lam-tai-nha-01412", sourceTitle: "Há cảo hấp nhân tôm thịt — Điện máy XANH", servings: 4, preparationTime: 30, cookingTime: 15, difficulty: "Dễ",
+    amounts:[["ground-pork",200,"g"],["shrimp",300,"g tôm xay"],["wheat-starch",110,"g"],["tapioca-starch",20,"g"],["water-chestnut",50,"g"],["scallion",3,"nhánh"],["sesame-oil",1,"muỗng canh"],["stock-cube",1,"muỗng canh hạt nêm"],["sugar",1,"muỗng canh"],["pepper",1,"muỗng cà phê"],["water",175,"ml nước sôi cho bột"]],
+    steps:["Gọt củ năng, rửa sạch và cắt hạt lựu nhỏ. Rửa hành lá, bỏ rễ và phần hư, thái nhỏ.","Trộn tôm xay, thịt heo, củ năng, hành lá, hạt nêm, đường, dầu mè và tiêu. Quết đến khi nhân quyện và dính nhẹ.","Trộn bột tàn mì với bột năng. Rót từ từ 175 ml nước sôi vào, vừa rót vừa khuấy đến khi bột quánh. Đậy kín 5 phút cho bột hấp hơi.","Khi bột còn ấm, nhào cẩn thận đến khi mịn dẻo. Chia thành viên nhỏ cỡ hai ngón tay; phủ khăn ẩm lên phần chưa dùng.","Ấn/cán từng viên thành miếng tròn mỏng, để giữa 1 muỗng cà phê nhân rồi gấp nếp và miết kín mép. Không cho quá nhiều nhân để bánh không bục.","Đặt bánh lên xửng có lót giấy nến hoặc phết dầu, chừa khoảng cách. Hấp lửa lớn khoảng 10 phút, đến khi vỏ chuyển trong và nhân chín. Dùng với nước tương pha giấm." ]}),
+  sourcedDish({ id: "dim-sum-ha-cao-bot-mi-bot-nang", name: "Há cảo vỏ bột mì và bột năng", category: "Món hấp", method: "hấp hoặc áp chảo", imageUrl: "https://cdn.tgdd.vn/2021/02/CookProduct/thumbcmscn-1200x676-20.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/cach-lam-ha-cao-bang-bot-mi-va-bot-nang-dai-ngon-cuc-de-cho-23684", sourceTitle: "Há cảo bột mì và bột năng — Điện máy XANH", servings: 3, preparationTime: 30, cookingTime: 45, difficulty: "Trung bình",
+    amounts:[["flour",220,"g"],["tapioca-starch",60,"g"],["salt",0.5,"muỗng cà phê"],["blue-pea-flower",5,"g hoa đậu biếc khô"],["ground-pork",200,"g"],["dark-soy-sauce",1,"muỗng cà phê"],["stock-cube",1,"muỗng cà phê"],["pepper",0.25,"muỗng cà phê"],["scallion",2,"nhánh"],["garlic",2,"tép"],["soy-sauce",1,"muỗng canh"],["water",120,"ml nước nóng, thêm từ từ"]],
+    steps:["Ngâm hoa đậu biếc trong nước nóng 5–10 phút đến khi nước xanh đậm, lọc bỏ hoa và đun nước lại cho sôi. Chia bột thành hai phần để làm vỏ xanh và vỏ trắng.","Vỏ xanh: trộn 110 g bột mì, 30 g bột năng và nhúm muối; rót nước hoa đậu biếc đang sôi từ từ, khuấy bằng đũa. Khi bớt nóng, nhào đến khi bột mịn dẻo. Vỏ trắng làm tương tự với 110 g bột mì (bài nguồn cũng gợi ý bột tàn mì), 30 g bột năng và nước sôi.","Bọc kín hai khối bột, để nghỉ 15 phút. Nếu bột khô, thêm nước nóng từng thìa cà phê; nếu nhão, rắc ít bột năng. Chia mỗi khối thành viên nhỏ và phủ khăn ẩm.","Trộn thịt xay với hành lá, tỏi băm, hắc xì dầu, hạt nêm và tiêu. Đặt một muỗng nhân giữa từng miếng vỏ cán mỏng, gấp và miết kín mép.","Để hấp, đặt bánh lên xửng có lót giấy nến, hấp trên nồi nước sôi 8–10 phút đến khi vỏ mềm và nhân chín. Để áp chảo, cho bánh vào chảo chống dính có chút dầu và nước, đậy nắp hấp đến khi chín; mở nắp cho cạn nước rồi áp đáy vàng giòn.","Dùng nóng với nước tương. Không đổ nước sôi quá nhanh vào bột; điều chỉnh lượng nước từ từ để bột không nhão." ]}),
+  sourcedDish({ id: "dim-sum-cha-tom-thit-ga", name: "Chả tôm thịt gà chiên dai giòn", category: "Món chiên", method: "hấp rồi chiên", imageUrl: "https://cdn.tgdd.vn/2021/07/CookRecipe/GalleryStep/thanh-pham-1394.jpg", sourceUrl: "https://www.dienmayxanh.com/vao-bep/cach-lam-cha-tom-thit-ga-chien-dai-gion-bang-may-xay-sinh-to-12064", sourceTitle: "Chả tôm thịt gà chiên — Điện máy XANH", servings: 4, preparationTime: 140, cookingTime: 15, difficulty: "Dễ",
+    amounts:[["chicken",400,"g thịt đùi gà bỏ xương"],["shrimp",160,"g"],["cornstarch",25,"g hoặc bột năng"],["baking-powder",7,"g"],["stock-cube",0.5,"muỗng canh bột nêm gà"],["chili-powder",0.5,"muỗng canh bột ớt Hàn, tùy chọn",true],["lemongrass",0.5,"muỗng canh bột sả"],["garlic",0.5,"muỗng canh bột tỏi"],["onion",0.5,"muỗng canh bột hành"],["pepper",0.5,"muỗng canh"],["msg",1,"muỗng cà phê"],["salt",0.5,"muỗng cà phê"],["sugar",0.5,"muỗng cà phê"],["oil",350,"ml chiên, chia phần 50 ml ướp"]],
+    steps:["Xát thịt gà với chút muối, rửa sạch, thấm khô rồi thái miếng nhỏ. Bóc vỏ, rút chỉ tôm, rửa và để thật ráo; băm nhỏ tôm.","Trộn gà và tôm với bột ngọt, bột nêm gà, muối, đường, bột ớt (nếu dùng), bột sả, bột hành, bột tỏi, tiêu, bột bắp, bột nở và 50 ml dầu ăn.","Bọc kín tô và để ngăn đá khoảng 2 giờ cho hỗn hợp thật lạnh nhưng chưa đông cứng. Chia thành 4–5 mẻ nhỏ, xay từng mẻ đến khi nhuyễn mịn, dẻo quánh; dừng giữa các lượt nếu cối nóng.","Làm nóng xửng với nước sôi. Thoa chút dầu lên tay, lấy thìa cà phê hỗn hợp vo thành viên nhỏ rồi xếp lên xửng; hấp khoảng 5 phút cho viên định hình và chín sơ.","Đun dầu trong chảo sâu lòng ở lửa vừa. Chiên từng mẻ viên chả, lật thường xuyên đến khi vàng đều và chín nóng bên trong; vớt ra giấy thấm dầu.","Ăn nóng với tương ớt, hoặc để nguội hoàn toàn rồi cấp đông kín. Khi dùng lại, chiên nóng đến khi phần giữa nóng đều." ],tips:["Giữ thịt lạnh trước và trong khi xay để chả không bị bở; dùng nhiệt kế thực phẩm nếu có để đảm bảo tâm viên gà chín an toàn."]}),
+];
+
+type SauceAmount = [ingredientId: string, quantity: number, unit: string, optional?: boolean];
+const dippingSauce = (id: string, name: string, amounts: SauceAmount[], steps: string[], imageUrl: string, tips = "Nêm nếm lại theo độ mặn, chua và cay của nguyên liệu thực tế."): Recipe => {
+  const required = amounts.filter((item) => !item[3]).map(([ingredientId]) => ingredientId);
+  const optional = amounts.filter((item) => item[3]).map(([ingredientId]) => ingredientId);
+  return {
+    ...r(id, name, "🥣", "Nước chấm", "pha nước chấm", 10, required, optional, steps, tips),
+    servings: 4,
+    imageUrl,
+    description: "Công thức do người dùng cung cấp; ảnh là minh họa AI.",
+    ingredients: amounts.map(([ingredientId, quantity, unit, isOptional = false]) => ({
+      ingredientId, quantity, unit, optional: isOptional,
+      role: isOptional ? "optional" : roleForIngredient(ingredientId, false),
+    })),
+    source: { type: "facebook", title: "Công thức do người dùng cung cấp" },
+    verificationStatus: "unverified",
+    dataStatus: "full_recipe",
+  };
+};
+const dippingSauceRecipes: Recipe[] = [
+  dippingSauce("dipping-green-chili-lime", "Muối ớt xanh", [
+    ["lime", 100, "g chanh quả"], ["kaffir-lime-leaf", 4.5, "4–5 lá"], ["chili", 7.5, "5–10 g ớt xanh, gia giảm độ cay"], ["sugar", 30, "g"], ["salt", 10, "g"], ["msg", 2.5, "2–3 g"], ["condensed-milk", 1, "thìa canh ăn phở"], ["mustard-powder", 2, "thìa cà phê"],
+  ], ["Chanh vắt lấy nước, bỏ hạt; ớt xanh rửa sạch, thái nhỏ. Lá chanh rửa sạch, thái nhỏ.", "Cho nước chanh, ớt xanh, lá chanh, đường, muối, mì chính, sữa đặc và bột mù tạt vào máy xay.", "Xay nhuyễn hỗn hợp là xong."], "/images/recipes/dipping-sauces/muoi-ot-xanh.webp"),
+  dippingSauce("dipping-ginger-fish-sauce", "Nước chấm mắm gừng", [
+    ["fish-sauce", 50, "ml"], ["lime", 1, "quả"], ["ginger", 20, "g"], ["pepper", 1, "thìa cà phê"], ["chili", 1.5, "quả", true], ["sugar", 20, "g"], ["water", 100, "ml"], ["msg", 1, "thìa cà phê", true],
+  ], ["Gừng cạo vỏ, giã hoặc xay nhỏ cùng ớt tươi; chanh vắt lấy nước cốt.", "Hòa tan đường và mì chính (nếu dùng) trong 100 ml nước đun sôi để nguội.", "Thêm nước mắm, nước cốt chanh, gừng và ớt vào bát nước đường; khuấy đều, nếm lại."], "/images/recipes/dipping-sauces/mam-gung.webp"),
+  dippingSauce("dipping-thai-style", "Nước chấm Thái Lan", [
+    ["shallot", 5, "g"], ["chili", 1, "quả"], ["garlic", 5, "g"], ["cilantro", 1, "thìa cà phê rau mùi ta"], ["water", 10, "g"], ["fish-sauce", 5, "g"], ["sugar", 5, "g"], ["lime", 5, "g nước cốt chanh"], ["peanut", 0.25, "thìa"],
+  ], ["Hành tím lột vỏ, thái mỏng; tỏi băm nhỏ; rau mùi ta rửa sạch, thái nhỏ; ớt băm nhỏ.", "Cho nước mắm, nước cốt chanh, đường và nước đun sôi để nguội vào bát, khuấy tan.", "Thêm tỏi, ớt, hành tím, rau mùi ta và lạc, trộn đều."], "/images/recipes/dipping-sauces/nuoc-cham-thai-lan.webp"),
+  dippingSauce("dipping-crab-citrus", "Nước chấm cua ghẹ", [
+    ["sugar", 50, "g"], ["chili-sauce", 50, "g"], ["fish-sauce", 25, "ml"], ["garlic", 10, "g"], ["vinegar", 50, "ml"], ["kumquat", 15, "g"], ["kaffir-lime-leaf", 3, "lá"], ["lime", 1, "quả", true],
+  ], ["Tỏi bóc vỏ, băm nhỏ; quất thái lát mỏng, lá chanh thái sợi.", "Khuấy đường, tương ớt, nước mắm và giấm cho tan.", "Thêm tỏi, quất và lá chanh, trộn đều rồi dùng với cua hoặc ghẹ."], "/images/recipes/dipping-sauces/nuoc-cham-cua-ghe.webp"),
+  dippingSauce("dipping-chicken-salt", "Muối chấm gà", [
+    ["kumquat", 6, "trái tắc gần chín"], ["seasoned-salt", 2, "thìa cà phê"], ["chili", 3.5, "3–4 quả ớt xanh hoặc đỏ"], ["pepper", 0.33, "thìa cà phê"], ["msg", 0.33, "thìa cà phê"], ["sugar", 2, "thìa cà phê"], ["condensed-milk", 1.5, "1–2 thìa cà phê", true], ["garlic", 3, "2–3 nhánh", true], ["ginger", 1, "1 nhánh nhỏ", true], ["shallot", 1, "1 củ hành khô", true], ["kaffir-lime-leaf", 3, "3 lá", true],
+  ], ["Vắt tắc lấy nước, giữ lại 2–3 vỏ tắc. Nếu có, nướng sơ hành khô và gừng cho thơm.", "Băm hoặc giã nhuyễn hành, tỏi, ớt, lá chanh, gừng và vỏ tắc; có thể dùng máy xay.", "Cho bột canh, tiêu, mì chính, đường, sữa đặc và nước tắc vào, giã hoặc xay hòa quyện. Nếm lại; công thức gốc ghi món này hợp chấm gà và nhiều món khác."], "/images/recipes/dipping-sauces/muoi-cham-ga.webp"),
+  dippingSauce("dipping-sweet-sour-fish-sauce", "Nước mắm chua ngọt", [
+    ["fish-sauce", 4, "thìa canh nước mắm"], ["sugar", 4, "thìa canh đường"], ["water", 2, "thìa canh nước đun sôi để nguội"], ["lime", 1, "quả chanh"], ["garlic", 1, "thìa canh tỏi băm"], ["chili", 0.5, "thìa canh ớt băm", true], ["msg", 0.5, "thìa cà phê mì chính", true],
+  ], ["Băm tỏi và ớt. Vắt một nửa quả chanh vào ớt băm, giữ lại nửa quả còn lại.", "Hòa tan đường trong nước đun sôi để nguội rồi cho nước mắm vào.", "Cho tỏi và ớt đã ngâm chanh vào bát nước mắm. Vắt nốt nửa quả chanh, nêm lại cho vừa chua ngọt; mì chính có thể thêm nếu dùng."], "/images/recipes/dipping-sauces/nuoc-mam-chua-ngot.webp"),
+  dippingSauce("dipping-tamarind-fish-sauce", "Nước chấm mắm me", [
+    ["tamarind", 50, "g me chua (me vắt hoặc me quả)"] , ["fish-sauce", 25, "g"], ["water", 200, "ml"], ["sugar", 50, "g"], ["garlic", 20, "g"], ["chili", 0.5, "thìa cà phê ớt bột hoặc 1 quả ớt tươi", true],
+  ], ["Ngâm me với nước nóng cho mềm, dằm và lọc lấy phần thịt me, bỏ hạt.", "Cho đường, me, nước mắm và nước vào nồi, đun lửa nhỏ đến khi sốt sánh nhẹ.", "Tắt bếp, trộn tỏi và ớt băm vào. Để nguội trước khi dùng."], "/images/recipes/dipping-sauces/mam-me.webp"),
+  dippingSauce("dipping-creamy-seafood", "Sốt chấm hải sản kem", [
+    ["chili", 2, "quả ớt sừng", true], ["salt", 1, "thìa canh ăn phở muối"], ["sugar", 1.5, "thìa canh ăn phở đường"], ["msg", 0.5, "thìa cà phê bột ngọt", true], ["condensed-milk", 2, "thìa canh sữa đặc"], ["lime", 3, "thìa canh nước cốt quất hoặc chanh"], ["kaffir-lime-leaf", 5, "lá chanh"],
+  ], ["Ớt sừng không cay hoặc cay ít đem luộc chín, băm thật nhuyễn.", "Cho muối, đường, bột ngọt (nếu dùng), sữa đặc và nước cốt quất hoặc chanh vào bát.", "Thái nhỏ lá chanh, cho vào bát rồi xay/khuấy cùng hỗn hợp khoảng 2 giây cho hòa quyện."], "/images/recipes/dipping-sauces/nuoc-cham-hai-san.webp"),
+  dippingSauce("dipping-soy-sauce-herbs", "Nước chấm xì dầu", [
+    ["soy-sauce", 100, "ml xì dầu"], ["garlic", 20, "g tỏi"], ["chili", 0.25, "thìa cà phê ớt bột hoặc 1 quả ớt tươi", true], ["sugar", 10, "g đường"], ["vinegar", 10, "g dấm ăn"], ["msg", 5, "g mì chính"], ["cilantro", 1, "thìa canh rau mùi tàu hoặc hành lá"], ["sesame", 10, "g vừng rang chín"], ["sesame-oil", 20, "g dầu mè"],
+  ], ["Tỏi băm nhỏ; nếu dùng ớt bột thì không cần thêm ớt tươi. Rau mùi tàu hoặc hành lá rửa sạch, thái nhỏ.", "Cho xì dầu, đường, tỏi, ớt bột hoặc ớt tươi, mì chính, dấm và rau thơm vào bát.", "Rang vừng chín. Đun nóng dầu mè, rưới lên bát gia vị rồi trộn đều."], "/images/recipes/dipping-sauces/nuoc-cham-xi-dau.webp"),
+  dippingSauce("dipping-shrimp-paste", "Mắm tôm đánh bông ăn bún đậu", [
+    ["shrimp-paste", 100, "ml (6 muỗng canh vun)"], ["sugar", 60, "g (3 muỗng canh vun)"], ["lime", 1, "quả chanh"], ["shallot", 1, "ít hành tím"], ["oil", 2, "muỗng canh dầu ăn"], ["msg", 0.5, "thìa cà phê bột ngọt", true], ["garlic", 1, "tép", true], ["chili", 1, "quả", true],
+  ], ["Đong mắm tôm ra tô/chén, cho đường và bột ngọt (nếu dùng) vào đánh đến khi đường tan. Nếm thử, nếu vị ngọt đã vừa miệng thì dừng.", "Với 3–4 người ăn, đong 100 ml mắm tôm và đánh tan với 60 g đường (3 muỗng canh vun) là vừa.", "Phi thơm hành tím với 2 muỗng canh dầu ăn rồi tắt bếp. Đổ dầu còn nóng vào mắm tôm, khuấy đều cho chín; thêm nước cốt chanh, dùng đũa đánh đến khi nổi bọt và chuyển tím nhạt. Nêm lại mặn–ngọt–chua; thêm ớt, tỏi tùy thích. Ăn với bún đậu hoặc thịt luộc."], "/images/recipes/dipping-sauces/mam-tom-dau-soi-bong.webp"),
+  dippingSauce("dipping-whipped-shrimp-paste", "Mắm tôm pha", [
+    ["shrimp-paste", 4, "thìa canh"], ["sugar", 2, "thìa canh"], ["kumquat", 3, "thìa canh"], ["cooking-wine", 2, "thìa canh"], ["garlic", 1, "thìa cà phê"], ["chili", 1, "thìa cà phê"], ["oil", 4, "thìa canh"],
+  ], ["Cho mắm tôm và đường vào bát, khuấy đến khi đường tan.", "Thêm nước cốt quất, rượu trắng, tỏi băm và ớt băm; trộn đều.", "Đun nóng dầu ăn rồi rót vào bát mắm tôm, vừa rót vừa khuấy đến khi hỗn hợp nổi bông."], "/images/recipes/dipping-sauces/mam-tom-danh-bong.webp"),
+  dippingSauce("dipping-kumquat-fish-sauce", "Nước chấm tắc", [
+    ["fish-sauce", 2, "thìa canh ăn phở nước mắm"], ["kumquat", 4, "thìa canh ăn phở nước cốt quất"], ["chili", 1, "thìa cà phê ớt bột"], ["seasoned-salt", 1, "thìa canh bột canh gia vị Hoa Hảo"], ["sugar", 2.5, "thìa canh đường"], ["chili-sauce", 2, "thìa canh tương ớt"], ["garlic", 1, "thìa cà phê tỏi băm"],
+  ], ["Vắt quất lấy nước cốt, thái lát mỏng 2 quả quất.", "Cho nước mắm, nước cốt quất, ớt bột, bột canh, đường, tương ớt và tỏi băm vào bát.", "Trộn đều các nguyên liệu với nhau rồi thêm lát quất."], "/images/recipes/dipping-sauces/nuoc-cham-cot-quat.webp"),
+  dippingSauce("dipping-salt-pepper-lime", "Muối tiêu chanh", [
+    ["salt", 1, "thìa canh ăn phở"], ["sugar", 2, "thìa canh ăn phở"], ["pepper", 1, "thìa canh ăn phở"], ["chili", 1, "thìa cà phê bột"], ["lime", 4, "thìa canh ăn phở nước cốt"],
+  ], ["Cho muối, đường, hạt tiêu xay và ớt bột vào bát.", "Vắt nước cốt chanh vào bát.", "Trộn thật đều các nguyên liệu."], "/images/recipes/dipping-sauces/muoi-tieu-chanh.webp"),
+  dippingSauce("dipping-fried-food-mayo", "Sốt chấm đồ chiên", [
+    ["mayonnaise", 100, "g"], ["ketchup", 10, "g"], ["chili-sauce", 10, "g"], ["condensed-milk", 10, "g"], ["cream", 10, "g"],
+  ], ["Cho mayonnaise, tương cà, tương ớt, sữa đặc và kem tươi vào bát.", "Trộn đều đến khi sốt sánh mịn, không còn vệt riêng của từng loại.", "Dùng ngay để chấm món chiên; phần còn lại đậy kín và bảo quản lạnh."], "/images/recipes/dipping-sauces/sot-cham-do-chien.webp"),
+  dippingSauce("dipping-fermented-pineapple-quick", "Mắm nêm pha nhanh", [
+    ["fermented-fish-sauce", 100, "ml mắm nêm"], ["pineapple", 0.5, "quả dứa chín"], ["lemongrass", 2, "cây sả"], ["garlic", 5, "tép tỏi"], ["chili", 1, "quả ớt"], ["sugar", 1, "thìa canh đường"],
+  ], ["Băm nhỏ sả, tỏi, ớt và dứa; cho vào máy xay nhỏ.", "Đổ các nguyên liệu đã xay vào nồi, thêm mắm nêm và đường; đun sôi.", "Để nguội rồi cất tủ lạnh, dùng dần để chấm gỏi cuốn hoặc thịt luộc."], "/images/recipes/dipping-sauces/mam-nem-pha-dua.webp"),
+  {
+    ...dippingSauce("dipping-hoisin-peanut-spring-roll", "Sốt tương đen đậu phộng ăn gỏi cuốn", [
+      ["hoisin-sauce", 2, "thìa canh"], ["peanut-butter", 1, "thìa canh"], ["tamarind", 50, "g me chua"], ["peanut", 0.5, "bát con lạc rang giã dập", true], ["msg", 1, "ít bột ngọt", true], ["sugar", 1, "ít đường", true], ["oil", 2, "thìa canh dầu ăn"], ["garlic", 1, "ít tỏi băm"], ["chili", 1, "ít ớt băm", true],
+    ], ["Đun me trong nước sôi khoảng 20 phút, lọc bỏ bã lấy nước me.", "Phi thơm tỏi với dầu ăn; thêm tương đen, bơ đậu phộng và nước me, khuấy đều.", "Đun đến khi sốt sôi và sệt lại, nêm đường và bột ngọt tùy khẩu vị. Trộn một nửa lạc rang vào sốt, phần còn lại rắc lên trên; thêm ớt nếu thích."], "/images/recipes/dipping-sauces/hoisin-peanut-spring-roll.webp"),
+    source: { type: "website", url: "https://truongnauan.com/hoc-pha-nuoc-cham/", title: "Học pha nước chấm gỏi cuốn — Trường dạy học nấu ăn" },
+    instructionReference: recipeSource("https://truongnauan.com/hoc-pha-nuoc-cham/", "Học pha nước chấm gỏi cuốn — Trường dạy học nấu ăn", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-cucumber-peanut", "Nước chấm dưa leo đậu phộng", [
+      ["fish-sauce", 2, "thìa canh"], ["sugar", 1.5, "thìa canh"], ["vinegar", 1, "thìa canh"], ["shallot", 1, "củ hành khô"], ["chili", 1, "quả", true], ["cucumber", 1, "quả dưa leo"], ["peanut", 2, "thìa canh lạc rang giã nhỏ"],
+    ], ["Khuấy đường với nước mắm và giấm cho tan.", "Thái lát mỏng hành khô, ớt và dưa leo; trộn vào hỗn hợp nước mắm.", "Thêm lạc rang, nếm lại vị chua ngọt rồi dùng chấm bánh gối hoặc các loại bánh chiên."], "/images/recipes/dipping-sauces/cucumber-peanut-dip.webp"),
+    source: { type: "website", url: "https://truongnauan.com/hoc-pha-nuoc-cham/", title: "Nước chấm dưa leo đậu phộng — Trường dạy học nấu ăn" },
+    instructionReference: recipeSource("https://truongnauan.com/hoc-pha-nuoc-cham/", "Nước chấm dưa leo đậu phộng — Trường dạy học nấu ăn", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-peanut-coconut-satay", "Sốt đậu phộng nước cốt dừa", [
+      ["coconut-milk", 300, "ml"], ["peanut-butter", 8, "thìa cà phê"], ["onion", 0.5, "củ hành tây"], ["sugar", 1, "viên đường thốt nốt"], ["chili", 0.5, "thìa cà phê ớt bột", true], ["soy-sauce", 1, "thìa cà phê nước tương"], ["salt", 1, "ít muối", true],
+    ], ["Băm nhỏ hành tây.", "Cho nước cốt dừa, bơ đậu phộng, hành tây, đường thốt nốt, ớt bột, nước tương và muối vào nồi.", "Đun lửa vừa đến khi hỗn hợp sôi và hòa quyện; để nguội rồi dùng làm sốt chấm."], "/images/recipes/dipping-sauces/peanut-coconut-satay.webp"),
+    source: { type: "website", url: "https://truongnauan.com/hoc-pha-nuoc-cham/", title: "Nước chấm đậu phộng cho bò satay — Trường dạy học nấu ăn" },
+    instructionReference: recipeSource("https://truongnauan.com/hoc-pha-nuoc-cham/", "Nước chấm đậu phộng cho bò satay — Trường dạy học nấu ăn", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-fermented-tofu", "Nước chấm chao ăn rau luộc", [
+      ["fermented-tofu", 5, "viên chao trắng"], ["chili-sauce", 2, "thìa canh tương ớt"], ["sugar", 2, "thìa canh"], ["oil", 2, "thìa canh"], ["lime", 1, "thìa canh nước cốt chanh"], ["water", 1, "thìa canh"], ["garlic", 1, "ít tỏi băm"], ["chili", 1, "ít ớt băm", true],
+    ], ["Tán nhuyễn chao bằng thìa.", "Phi thơm tỏi với dầu ăn; thêm chao, tương ớt, đường và nước, khuấy đến khi sốt sệt lại rồi tắt bếp.", "Để sốt nguội bớt, thêm nước cốt chanh và ớt băm, trộn đều."], "/images/recipes/dipping-sauces/fermented-tofu-dip.webp"),
+    source: { type: "website", url: "https://truongnauan.com/hoc-pha-nuoc-cham/", title: "Nước chấm chao ăn rau luộc — Trường dạy học nấu ăn" },
+    instructionReference: recipeSource("https://truongnauan.com/hoc-pha-nuoc-cham/", "Nước chấm chao ăn rau luộc — Trường dạy học nấu ăn", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-shrimp-broth-banh-beo", "Nước mắm chấm bánh bèo", [
+      ["shrimp", 2, "chén nước luộc tôm"], ["fish-sauce", 1, "thìa canh"], ["salt", 1, "ít muối"], ["sugar", 0.5, "thìa canh"], ["lime", 1, "nước cốt chanh", true], ["garlic", 1, "ít tỏi băm", true], ["chili", 1, "ít ớt", true],
+    ], ["Để nguội nước luộc tôm.", "Pha nước luộc tôm với nước mắm, muối và đường, khuấy cho tan.", "Thêm nước cốt chanh, tỏi và ớt theo khẩu vị; nếm lại trước khi dùng."], "/images/recipes/dipping-sauces/banh-beo-fish-sauce.webp"),
+    source: { type: "website", url: "https://truongnauan.com/hoc-pha-nuoc-cham/", title: "Nước mắm chấm bánh bèo — Trường dạy học nấu ăn" },
+    instructionReference: recipeSource("https://truongnauan.com/hoc-pha-nuoc-cham/", "Nước mắm chấm bánh bèo — Trường dạy học nấu ăn", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-soy-sauce-fried-dough", "Nước tương chấm bột chiên", [
+      ["soy-sauce", 4, "muỗng canh"], ["water", 2, "muỗng canh"], ["rice-vinegar", 1, "muỗng canh giấm đỏ hoặc giấm gạo"], ["sugar", 1.5, "muỗng cà phê"], ["coconut-water", 1, "muỗng canh", true], ["chili", 1, "ớt băm", true], ["chili-sauce", 1, "tương ớt hoặc sa tế", true],
+    ], ["Cho nước tương, nước lọc, giấm và đường vào chén.", "Khuấy đều đến khi đường tan. Nếm thử; nếu vị chua gắt, thêm chút đường hoặc nước tương.", "Thêm nước dừa tươi nếu muốn vị dịu ngọt hơn. Khi ăn, cho ớt băm, tương ớt hoặc sa tế tùy khẩu vị."], "/images/recipes/dipping-sauces/soy-sauce-fried-dough.webp", "Dùng giấm đỏ (dấm Tiều) để có vị chua dịu kiểu quán Hoa; có thể thay bằng giấm gạo. Ăn kèm đồ chua để cân bằng vị béo của món chiên."),
+    source: { type: "website", url: "https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-lam-nuoc-tuong-an-bot-chien-dam-da-1266844", title: "Cách làm nước tương ăn bột chiên đậm đà — Bách hóa XANH" },
+    instructionReference: recipeSource("https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-lam-nuoc-tuong-an-bot-chien-dam-da-1266844", "Cách làm nước tương ăn bột chiên đậm đà — Bách hóa XANH", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-nem-nuong-nha-trang", "Sốt nem nướng Nha Trang", [
+      ["sticky-rice", 150, "g gạo nếp"], ["ground-pork", 50, "g thịt heo xay"], ["pork-liver", 50, "g gan heo"], ["shrimp", 50, "g tôm bóc vỏ"], ["shallot", 1, "củ hành tím"], ["garlic", 2, "tép tỏi"], ["annatto-oil", 3, "muỗng canh"], ["fish-sauce", 3, "muỗng canh"], ["sugar", 80, "g đường phèn, gia giảm theo khẩu vị"], ["peanut-butter", 3, "muỗng canh"], ["peanut", 30, "g đậu phộng rang giã dập", true], ["salt", 0.5, "muỗng cà phê", true], ["stock-cube", 0.5, "muỗng cà phê hạt nêm", true], ["msg", 0.25, "muỗng cà phê", true], ["water", 1200, "ml, chia lượng để nấu nếp và chỉnh độ sánh"],
+    ], ["Vo nếp, ngâm ít nhất 4 giờ rồi để ráo. Nấu nếp với khoảng 700 ml nước ở lửa nhỏ đến khi hạt nở mềm; khuấy định kỳ để không bén đáy.", "Rửa sạch gan, cắt nhỏ. Băm hoặc xay gan, tôm và thịt heo. Băm hành tím và tỏi.", "Đun nóng dầu màu điều, phi thơm hành tím và tỏi. Cho hỗn hợp thịt, gan và tôm vào xào, đảo đến khi chín hoàn toàn.", "Cho nếp mềm vào máy xay cùng một ít nước nấu, xay vừa mịn. Đổ vào nồi thịt, thêm phần nước còn lại từ từ và khuấy đều.", "Nêm nước mắm, đường phèn, muối, hạt nêm và mì chính nếu dùng. Nấu lửa nhỏ 15–20 phút, khuấy thường xuyên đến khi sốt sánh; khuấy bơ đậu phộng vào cuối cùng.", "Nếm lại, chỉnh độ sánh bằng nước nóng nếu cần. Múc ra chén, rắc đậu phộng rang và dùng nóng với nem nướng."], "/images/recipes/dipping-sauces/nem-nuong-nha-trang.webp", "Sốt nếp, thịt, gan và tôm là một kiểu phổ biến; công thức mỗi quán có thể khác nhau. Dầu màu điều tạo sắc cam đỏ, còn lượng đường có thể giảm theo khẩu vị."),
+    source: { type: "website", url: "https://nhahanghonghanh.vn/cach-lam-nuoc-cham-nem-nuong/", title: "Nước chấm nem nướng từ nếp và thịt bằm — Nhà hàng Hồng Hạnh" },
+    instructionReference: recipeSource("https://nhahanghonghanh.vn/cach-lam-nuoc-cham-nem-nuong/", "Nước chấm nem nướng từ nếp và thịt bằm — Nhà hàng Hồng Hạnh", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-kho-quet", "Kho quẹt tóp mỡ tôm khô", [
+      ["pork", 200, "g ba chỉ nhiều mỡ"], ["dried-shrimp", 50, "g tôm khô"], ["shallot", 3, "củ hành tím"], ["garlic", 3, "tép tỏi"], ["fish-sauce", 6, "muỗng canh"], ["sugar", 5, "muỗng canh"], ["water", 5, "muỗng canh"], ["chili", 1, "quả ớt", true], ["pepper", 1, "muỗng cà phê tiêu", true], ["scallion", 2, "nhánh hành lá", true],
+    ], ["Ngâm tôm khô trong nước ấm 15–20 phút cho mềm, để ráo. Thái ba chỉ thành hạt lựu; băm hành tím và tỏi.", "Cho ba chỉ vào chảo, thắng lửa vừa đến khi mỡ chảy ra và tóp mỡ vàng. Vớt tóp mỡ ra, chừa lại khoảng 1 muỗng canh mỡ.", "Phi thơm hành tím và tỏi trong phần mỡ còn lại; cho tôm khô vào đảo thơm.", "Hòa nước mắm, đường và nước rồi đổ vào nồi. Thêm ớt và tiêu, đun nhỏ lửa, khuấy thỉnh thoảng đến khi sốt sánh lại.", "Cho tóp mỡ vào đảo đều, rắc hành lá rồi tắt bếp. Dùng chấm rau củ luộc hoặc ăn với cơm nóng."], "/images/recipes/dipping-sauces/kho-quet.webp", "Kho quẹt mặn ngọt đậm vị; nếm trước khi thêm gia vị vì độ mặn của nước mắm khác nhau."),
+    source: { type: "website", url: "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-kho-quet-top-mo-164207", title: "Kho quẹt tóp mỡ tôm khô — FPT Shop" },
+    instructionReference: recipeSource("https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-kho-quet-top-mo-164207", "Kho quẹt tóp mỡ tôm khô — FPT Shop", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-banh-can-nha-trang", "Nước chấm bánh căn Nha Trang", [
+      ["fish-sauce", 5, "muỗng canh"], ["sugar", 5, "muỗng canh"], ["water", 10, "muỗng canh nước đun sôi để nguội"], ["lime", 2, "muỗng canh nước cốt chanh"], ["garlic", 3, "tép tỏi"], ["chili", 2, "quả ớt", true], ["scallion", 2, "nhánh hành lá"], ["oil", 2, "muỗng canh dầu ăn"], ["mango", 100, "g xoài xanh bào sợi", true],
+    ], ["Khuấy tan đường trong nước đun sôi để nguội, sau đó thêm nước mắm và nước cốt chanh.", "Băm nhuyễn tỏi và ớt, cho vào chén nước mắm sau cùng.", "Thái nhỏ hành lá. Làm nóng dầu ăn rồi rưới lên hành để thành mỡ hành.", "Múc nước chấm ra chén, thêm một thìa mỡ hành và xoài xanh bào sợi khi ăn. Nêm lại theo khẩu vị."], "/images/recipes/dipping-sauces/banh-can-nha-trang.webp", "Bánh căn Nha Trang có nhiều kiểu nước chấm theo quán; phiên bản này là nước mắm chua ngọt ăn cùng mỡ hành và xoài xanh."),
+    source: { type: "website", url: "https://nuocmamlangchaixua.com/cach-lam-nuoc-mam-banh-can-nha-trang/", title: "Nước mắm bánh căn Nha Trang — Làng Chài Xưa" },
+    instructionReference: recipeSource("https://nuocmamlangchaixua.com/cach-lam-nuoc-mam-banh-can-nha-trang/", "Nước mắm bánh căn Nha Trang — Làng Chài Xưa", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-cham-cheo", "Chẩm chéo ướt Tây Bắc", [
+      ["mak-khen", 1, "muỗng cà phê"], ["doi-seed", 3, "hạt"], ["chili", 3, "quả ớt tươi"], ["garlic", 2, "tép tỏi"], ["salt", 0.5, "muỗng cà phê"], ["cilantro", 5, "g rau mùi"], ["mint", 5, "g húng lủi", true], ["water", 2, "muỗng canh nước ấm", true], ["lime", 0.5, "quả chanh", true],
+    ], ["Rang mắc khén và hạt dổi trên chảo khô ở lửa nhỏ đến khi dậy mùi, để nguội rồi giã hoặc xay mịn.", "Nướng ớt và tỏi trên chảo khô đến khi hơi xém và thơm.", "Giã muối cùng gia vị đã rang, thêm tỏi và ớt nướng, giã thành hỗn hợp sệt.", "Thêm rau mùi và húng lủi thái nhỏ, giã nhẹ cho quyện. Nếu muốn chẩm chéo loãng hơn, thêm nước ấm và vài giọt chanh."], "/images/recipes/dipping-sauces/cham-cheo.webp", "Mắc khén và hạt dổi rang vừa thơm là đủ; rang quá lâu dễ làm gia vị đắng. Dùng ngay khi còn tươi."),
+    source: { type: "website", url: "https://www.traveloka.com/vi-vn/explore/culinary/cham-cheo/441632", title: "Chẩm chéo ướt Tây Bắc — Traveloka" },
+    instructionReference: recipeSource("https://www.traveloka.com/vi-vn/explore/culinary/cham-cheo/441632", "Chẩm chéo ướt Tây Bắc — Traveloka", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-nem-lui-hue", "Nước lèo chấm nem lụi Huế", [
+      ["pork-liver", 100, "g gan heo"], ["ground-pork", 100, "g thịt heo xay"], ["peanut", 50, "g đậu phộng rang"], ["fermented-bean-paste", 2, "muỗng canh tương đậu"], ["garlic", 2, "tép tỏi"], ["shallot", 1, "củ hành tím"], ["oil", 1, "muỗng canh dầu ăn"], ["sugar", 1, "muỗng canh đường"], ["water", 200, "ml nước lọc"], ["chili", 1, "quả ớt", true],
+    ], ["Rửa sạch gan, thái nhỏ; giã hoặc xay nhuyễn đậu phộng rang. Băm tỏi và hành tím.", "Phi thơm hành tím, tỏi với dầu. Cho thịt heo xay vào đảo săn, tiếp đến cho gan vào xào chín.", "Thêm tương đậu, đường và nước, khuấy đều rồi nấu lửa nhỏ khoảng 10 phút.", "Cho đậu phộng vào, khuấy đến khi nước lèo sánh. Nếm lại, thêm nước nóng nếu đặc quá hoặc ớt nếu thích cay."], "/images/recipes/dipping-sauces/nem-lui-hue.webp", "Nước lèo Huế sánh béo từ gan, đậu phộng và tương; độ mặn, ngọt có thể điều chỉnh theo loại tương."),
+    source: { type: "website", url: "https://govietnam.travel/food/nem-2/nem-lui-hue/", title: "Nước lèo ăn nem lụi Huế — GoVietnam" },
+    instructionReference: recipeSource("https://govietnam.travel/food/nem-2/nem-lui-hue/", "Nước lèo ăn nem lụi Huế — GoVietnam", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-mam-ruoc-mango", "Mắm ruốc chấm xoài xanh", [
+      ["fermented-shrimp-paste", 2, "muỗng canh mắm ruốc"], ["tamarind", 30, "g me chín"], ["sugar", 3, "muỗng canh đường"], ["water", 100, "ml nước nóng"], ["garlic", 2, "tép tỏi"], ["lemongrass", 1, "cây sả"], ["chili", 1, "quả ớt", true], ["oil", 1, "muỗng canh dầu ăn"], ["mango", 1, "quả xoài xanh để ăn kèm"],
+    ], ["Ngâm me với nước nóng, dằm nhuyễn rồi lọc lấy nước cốt, bỏ hạt và xơ.", "Băm nhỏ tỏi, sả và ớt. Phi thơm tỏi, sả với dầu ăn.", "Thêm mắm ruốc, nước cốt me, đường và nước vào chảo, khuấy đều. Nấu lửa nhỏ đến khi sốt sánh nhẹ.", "Nếm lại vị mặn ngọt chua cay, để nguội bớt rồi dùng chấm xoài xanh thái miếng."], "/images/recipes/dipping-sauces/mam-ruoc-xoai.webp", "Mắm ruốc có độ mặn khác nhau giữa các loại; nêm thêm từ từ và dùng muỗng sạch khi lấy."),
+    source: { type: "website", url: "https://memart.vn/tin-tuc/blog3/cach-lam-mam-ruoc-an-xoai-vi-cb.html", title: "Mắm ruốc chấm xoài — MeMart" },
+    instructionReference: recipeSource("https://memart.vn/tin-tuc/blog3/cach-lam-mam-ruoc-an-xoai-vi-cb.html", "Mắm ruốc chấm xoài — MeMart", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-salted-egg-seafood", "Sốt trứng muối chấm hải sản", [
+      ["salted-egg-yolk", 6, "lòng đỏ trứng vịt muối đã nấu chín"], ["butter", 45, "g bơ lạt"], ["milk", 50, "ml sữa tươi không đường"], ["condensed-milk", 1.5, "muỗng canh sữa đặc"], ["sugar", 1, "muỗng cà phê"], ["fish-sauce", 0.5, "muỗng cà phê hoặc nêm muối"], ["cornstarch", 1, "muỗng cà phê"], ["oil", 1, "muỗng canh"], ["curry-leaf", 5, "lá cà ri", true], ["chili", 1, "ít ớt băm", true],
+    ], ["Hấp lòng đỏ trứng muối 8–10 phút đến khi chín, rồi nghiền thật mịn bằng nĩa.", "Hòa bột bắp với một ít sữa lạnh. Đun chảy bơ cùng dầu ăn trên lửa nhỏ; nếu dùng, cho lá cà ri và ớt vào phi thơm nhẹ.", "Cho lòng đỏ vào chảo, khuấy đều. Rót phần sữa còn lại và sữa đặc từ từ vào, tiếp tục khuấy để sốt mịn.", "Nêm đường và nước mắm hoặc muối. Nếu muốn sốt sánh hơn, rót từ từ hỗn hợp bột bắp vào, vừa rót vừa khuấy đến độ đặc mong muốn rồi tắt bếp."], "/images/recipes/dipping-sauces/salted-egg-seafood.webp", "Giữ lửa nhỏ để sốt không tách béo; nếu đặc quá, thêm từng ít sữa. Dùng chấm tôm, mực hoặc đồ chiên."),
+    source: { type: "website", url: "https://www.bluestone.com.vn/blogs/vao-bep/cach-lam-sot-trung-muoi", title: "Cách làm sốt trứng muối — BlueStone" },
+    instructionReference: recipeSource("https://www.bluestone.com.vn/blogs/vao-bep/cach-lam-sot-trung-muoi", "Cách làm sốt trứng muối — BlueStone", "exact"),
+  },
+  {
+    ...dippingSauce("dipping-dry-noodle-hu-tieu-sauce", "Sốt trộn mì khô, hủ tiếu khô", [
+      ["garlic", 70, "g tỏi băm (chia 50 g phi giòn và 20 g nấu sốt)"], ["shallot", 20, "g hành tím băm"], ["oil", 120, "ml dầu ăn để phi tỏi"], ["soy-sauce", 4, "muỗng canh"], ["oyster-sauce", 2, "muỗng canh"], ["fish-sauce", 1, "muỗng canh"], ["pepper", 1, "muỗng cà phê"], ["sugar", 2.5, "muỗng canh"], ["msg", 0.5, "muỗng cà phê", true], ["stock-cube", 1, "muỗng cà phê hạt nêm", true], ["water", 4, "muỗng canh"], ["ketchup", 1.5, "muỗng canh"], ["chili-sauce", 1, "muỗng canh"], ["malt-syrup", 1, "muỗng canh mạch nha"],
+    ], ["Băm nhuyễn 50 g tỏi. Đun nóng dầu ở lửa vừa, cho tỏi vào phi đến vàng nhạt rồi vớt ngay ra rây; giữ lại dầu tỏi.", "Băm phần tỏi còn lại và hành tím. Khuấy nước tương, dầu hào, nước mắm, tiêu, đường, bột ngọt và hạt nêm (nếu dùng), nước, tương cà và tương ớt trong một bát.", "Cho 2 muỗng canh dầu tỏi vào nồi, phi thơm hành tím và phần tỏi còn lại. Đổ hỗn hợp gia vị vào, đun sôi rồi hạ nhỏ lửa nấu liu riu 5 phút.", "Thêm mạch nha, khuấy tan để sốt sánh lại rồi tắt bếp. Để nguội nếu cất dùng sau.", "Khi ăn, trộn khoảng 1–1½ muỗng canh sốt với một phần mì hoặc hủ tiếu đã trụng; thêm dầu mè, thịt xá xíu, tôm, mực, rau và tỏi phi tùy thích."], "/images/recipes/dipping-sauces/dry-noodle-hu-tieu.webp", "Sốt đậm vị và sánh ngọt nhẹ; bắt đầu với lượng nhỏ khi trộn rồi nêm thêm theo khẩu vị."),
+    minutes: 20,
+    totalTime: 20,
+    servings: 4,
+    description: "Sốt tỏi mặn ngọt sánh nhẹ để trộn mì khô hoặc hủ tiếu khô; ảnh là minh họa AI.",
+    source: { type: "website", url: "https://www.dienmayxanh.com/vao-bep/cach-lam-sot-tron-mi-kho-hu-tieu-kho-sanh-min-chuan-vi-de-lam-23838", title: "Sốt trộn mì khô, hủ tiếu khô — Điện máy XANH" },
+    instructionReference: recipeSource("https://www.dienmayxanh.com/vao-bep/cach-lam-sot-tron-mi-kho-hu-tieu-kho-sanh-min-chuan-vi-de-lam-23838", "Sốt trộn mì khô, hủ tiếu khô — Điện máy XANH", "exact"),
+  },
+];
 
 export const recipes: Recipe[] = [
   r(
@@ -1146,6 +1441,48 @@ export const recipes: Recipe[] = [
     ["water"],
     ["Rửa sạch gà và để ráo. Bóc vỏ hành tím, thái lát gừng; vo gạo.", "Cho gà vào nồi cơm điện cùng hành tím, gừng, nghệ, muối, đường phèn và nước vừa đủ. Chọn chế độ nấu nhanh khoảng 40 phút; kiểm tra phần thịt dày nhất đã chín hoàn toàn.", "Vớt gà ra để nguội rồi chặt miếng vừa ăn. Giữ lại nước luộc gà trong nồi.", "Cho gạo đã vo và lá dứa vào nồi nước dùng, nấu theo chế độ cơm mềm hoặc chế độ nấu cơm phù hợp với nồi.", "Xới cơm ra đĩa, xếp gà lên trên. Dùng kèm rau và nước chấm tùy thích."],
   ),
+  {
+    ...r("snack-banh-trang-tron-tay-ninh", "Bánh tráng trộn Tây Ninh", "🥭", "Món ăn vặt", "trộn", 50,
+      ["rice-paper", "mango", "quail-egg", "beef-jerky", "squid", "rice-paddy-herb", "shrimp-salt", "kumquat", "shrimp-satay", "garlic", "shallot", "oil", "salt", "dried-shrimp", "peanut"], [],
+      ["Sơ chế: cắt bánh tráng thành miếng vừa ăn; gọt xoài xanh rồi bào sợi. Nhặt, rửa và để ráo rau răm rồi cắt khúc. Bóc vỏ hành tím, thái lát mỏng; bóc tỏi và băm nhuyễn. Xé khô bò, khô mực thành sợi vừa ăn; rửa trứng cút và chuẩn bị các gia vị.", "Phi hành tím: dùng chảo sạch, cho khoảng 5 muỗng canh (75 ml) dầu ăn, đun lửa vừa. Khi dầu nóng, cho hành tím đã thái vào, dàn đều và đảo thường xuyên khoảng 7–10 phút đến khi thơm, vừa ngả vàng thì vớt ra chén. Hành còn tiếp tục sậm màu sau khi vớt nên đừng đợi vàng đậm mới tắt bếp. Để hành ráo dầu cho giòn.", "Phi tỏi: cho thêm khoảng 5 muỗng canh (75 ml) dầu vào chảo, đun lửa vừa đến khi dầu nóng lăn tăn. Cho tỏi băm vào, đảo đều khoảng 2–4 phút đến khi tỏi vàng thơm thì vớt ngay ra chén; canh sát vì tỏi nhỏ dễ cháy.", "Luộc trứng cút: đun nồi nước sôi, nhẹ nhàng thả trứng vào và luộc khoảng 4–5 phút tính từ lúc nước sôi lại. Vớt trứng ngâm nước lạnh cho nguội rồi bóc vỏ.", "Rang đậu phộng: rang đậu trên chảo khô với lửa nhỏ khoảng 8–12 phút, đảo liên tục đến khi thơm và vỏ bong; để nguội rồi chà bỏ vỏ, giã dập. Có thể dùng đậu phộng rang sẵn để rút ngắn thời gian.", "Trộn lần đầu: cho bánh tráng vào thau, thêm nước cốt 2 trái tắc và 2 muỗng cà phê muối tôm. Trộn nhanh để bánh thấm đều nhưng không bị ướt nhũn.", "Hoàn tất: thêm xoài, rau răm, khô bò, khô mực, tỏi phi, hành phi, đậu phộng, ruốc sấy và 4 muỗng cà phê dầu sa tế; trộn đều. Nếm rồi điều chỉnh muối tôm hoặc tắc, sau cùng cho trứng cút vào đảo nhẹ và dùng ngay."],
+      ),
+    imageUrl: "/images/recipes/snacks/banh-trang-tron-tay-ninh.webp", servings: 2,
+    ingredients: measured(["rice-paper", 100, "g"], ["mango", 0.5, "quả xoài xanh"], ["quail-egg", 10, "quả"], ["dried-shrimp", 2, "muỗng cà phê ruốc sấy"], ["beef-jerky", 50, "g khô bò"], ["squid", 50, "g khô mực"], ["rice-paddy-herb", 50, "g rau răm"], ["shrimp-salt", 2, "muỗng cà phê"], ["kumquat", 2, "quả"], ["shrimp-satay", 4, "muỗng cà phê dầu sa tế"], ["garlic", 5, "tép"], ["shallot", 5, "củ"], ["oil", 150, "ml, chia để phi hành và tỏi"], ["salt", 1, "ít"], ["peanut", 100, "g đậu phộng rang"]),
+    source: { type: "website", url: "https://kinhdofood.com/cach-lam-banh-trang-tron-tay-ninh/", title: "Cách làm bánh tráng trộn Tây Ninh — Kinh Đô Food" },
+    instructionReference: recipeSource("https://kinhdofood.com/cach-lam-banh-trang-tron-tay-ninh/", "Cách làm bánh tráng trộn Tây Ninh — Kinh Đô Food", "exact"),
+  },
+  {
+    ...r("snack-banh-trang-mo-hanh", "Bánh tráng trộn mỡ hành", "🫓", "Món ăn vặt", "trộn", 20,
+      ["rice-paper", "scallion", "shallot", "oil", "shrimp-salt"], ["dried-shrimp", "peanut"],
+      ["Cắt bánh tráng thành miếng vuông vừa ăn. Thái nhỏ hành lá, thái mỏng hành tím.", "Phi hành tím với một ít dầu ở lửa nhỏ đến khi vàng nhạt, vớt ra để ráo.", "Đun nóng phần dầu còn lại đến khi sôi lăn tăn rồi tắt bếp. Rưới dầu nóng lên hành lá, khuấy đều để làm mỡ hành.", "Cho bánh tráng vào tô, thêm muối tôm, mỡ hành và hành phi. Trộn đều; rắc tôm khô hoặc đậu phộng nếu thích và dùng ngay."],
+      ),
+    imageUrl: "/images/recipes/snacks/banh-trang-mo-hanh.webp", servings: 2,
+    ingredients: measured(["rice-paper", 100, "g"], ["scallion", 2, "nhánh"], ["shallot", 2, "củ"], ["oil", 4, "muỗng canh"], ["shrimp-salt", 1, "muỗng cà phê"], ["dried-shrimp", 10, "g", true], ["peanut", 10, "g", true]),
+    source: { type: "website", url: "https://hayan.vn/vao-bep/3-cach-lam-banh-trang-tron-mo-hanh-an-vat-sieu-ngon-de-lam-tai-nha-p8996.html", title: "Bánh tráng trộn mỡ hành — HAY ĂN" },
+    instructionReference: recipeSource("https://hayan.vn/vao-bep/3-cach-lam-banh-trang-tron-mo-hanh-an-vat-sieu-ngon-de-lam-tai-nha-p8996.html", "Bánh tráng trộn mỡ hành — HAY ĂN", "exact"),
+  },
+  {
+    ...r("snack-banh-trang-cuon-scallion-oil", "Bánh tráng cuốn mỡ hành sốt muối tôm", "🌯", "Món ăn vặt", "cuốn", 25,
+      ["rice-paper", "shrimp-salt", "sugar", "lime", "chili-sauce", "water", "scallion", "oil"], ["dried-shrimp", "peanut", "shallot", "stock-cube"],
+      ["Pha sốt muối tôm: cho muối tôm, 3–5 muỗng đường, nước cốt 1 quả chanh, tương ớt và một ít nước lọc vào nồi nhỏ. Đun lửa vừa, khuấy liên tục đến khi đường tan và sốt hơi sánh; nếm lại, gia giảm đường hoặc nước tùy khẩu vị rồi tắt bếp.", "Làm mỡ hành: cắt nhỏ hành lá cho vào chén. Đun nóng 2–3 muỗng canh dầu ăn rồi rưới lên hành, thêm một nhúm hạt nêm và chút đường nếu thích, trộn đều. Có thể quay chén hành với dầu trong lò vi sóng 30–45 giây.", "Trải một miếng bánh tráng hơi dày lên thớt sạch. Quét hoặc vẩy một ít nước lên mặt sau để bánh mềm vừa đủ cuộn; đừng làm ướt quá để bánh không rách.", "Lật mặt bánh lại. Phết sốt muối tôm lên khoảng 1/3 mặt bánh; dàn mỡ hành lên 2/3 còn lại. Nếu thích, rắc thêm tóp mỡ, ruốc hoặc hành phi. Cuộn từ phía có mỡ hành về phía có sốt để phần nhân được cuộn gọn bên trong.", "Dùng dao sắc cắt cuộn thành khoanh vừa ăn và thưởng thức ngay khi bánh còn mềm dẻo."],
+      ),
+    imageUrl: "/images/recipes/snacks/banh-trang-cuon-mo-hanh-v2.webp", servings: 2,
+    ingredients: measured(["rice-paper", 3, "miếng bánh tráng loại hơi dày"], ["shrimp-salt", 1, "muỗng"], ["sugar", 4, "muỗng, gia giảm 3–5 muỗng"], ["lime", 1, "quả, lấy nước cốt"], ["chili-sauce", 1, "thìa tương ớt"], ["water", 1, "ít nước lọc"], ["scallion", 3, "nhánh"], ["oil", 2.5, "muỗng canh"], ["stock-cube", 1, "nhúm hạt nêm", true], ["sugar", 0.5, "chút đường cho mỡ hành", true], ["dried-shrimp", 10, "g ruốc", true], ["shallot", 1, "ít hành phi", true]),
+    source: { type: "website", url: "https://cookpad.com/vn/cong-thuc/25061927", title: "Bánh Tráng Cuốn Mỡ Hành — Cookpad" },
+    instructionReference: recipeSource("https://cookpad.com/vn/cong-thuc/25061927", "Bánh Tráng Cuốn Mỡ Hành — Cookpad", "exact"),
+  },
+  {
+    ...r("snack-banh-trang-cha-bong-tep-kho", "Bánh tráng chà bông sa tế tép sấy", "🦐", "Món ăn vặt", "trộn", 15,
+      ["rice-paper", "oil", "shrimp-salt", "shrimp-satay", "pork"], ["shallot", "dried-shrimp"],
+      ["Chuẩn bị bánh: lấy 4–5 miếng bánh tráng dai, xếp chồng lên nhau rồi bẻ thành vài đoạn nhỏ để dễ cắt. Dùng kéo cắt thành miếng vuông khoảng 3–4 cm, cho vào một tô lớn, khô. Không làm ướt bánh ở bước này.", "Pha gia vị áo bánh: trong chén nhỏ, khuấy 1–2 muỗng cà phê dầu ăn (hoặc mỡ hành) với 1 muỗng cà phê muối tôm và 1 muỗng cà phê sa tế đến khi thành hỗn hợp đỏ cam đồng nhất. Nếm một giọt, nếu muốn cay hơn thì thêm một ít sa tế; nếu sa tế đã mặn, đừng thêm muối.", "Áo gia vị: rưới khoảng một nửa hỗn hợp lên bánh tráng, dùng tay sạch có mang găng hoặc đũa đảo từ dưới lên. Rưới nốt phần còn lại và đảo/xóc thêm 1–2 phút, tách các miếng đang dính vào nhau. Bánh đạt khi từng miếng có lớp dầu mỏng, màu đều và không đọng sốt ở đáy tô. Có thể cho bánh và sốt vào túi thực phẩm sạch, chừa khoảng trống rồi xóc nhẹ thay cho trộn bằng tay.", "Chọn độ mềm: ăn kiểu khô giòn thì bỏ qua bước thêm nước. Nếu thích bánh mềm dẻo, dùng nước đã đun sôi để nguội; xịt hoặc rưới từng 1 muỗng cà phê quanh tô rồi xóc 20–30 giây. Chờ khoảng nửa phút cho bánh hút nước rồi thử một miếng. Chỉ thêm tiếp từng ít một đến khi bánh vừa mềm; tối đa khoảng 2 muỗng canh cho mẻ này, không đổ hết cùng lúc vì bánh dễ nhão và dính cục.", "Thêm topping sau cùng: cho 1 muỗng canh chà bông heo và 1 muỗng cà phê hành phi vào, đảo nhẹ để chà bông không bị vụn. Nếu dùng tép sấy, thêm khoảng 1 muỗng cà phê (hoặc tùy thích) rồi trộn thêm một lần; không cần ngâm tép vì sẽ mất độ giòn.", "Nếm thử một miếng. Thiếu cay thì thêm chút sa tế; thiếu vị mặn thì rắc từng nhúm nhỏ muối tôm rồi trộn lại. Dọn ăn ngay để hành phi, tép sấy còn thơm giòn. Nếu đã thêm nước, không để dành vì bánh nhanh mềm và topping mất độ giòn."],
+      ),
+    imageUrl: "/images/recipes/snacks/banh-trang-cha-bong-tep-kho.webp", servings: 2,
+    ingredients: measured(["rice-paper", 5, "miếng"], ["oil", 1.5, "muỗng cà phê"], ["shrimp-salt", 1, "muỗng cà phê"], ["shrimp-satay", 1, "muỗng cà phê"], ["shallot", 1, "muỗng cà phê hành phi"], ["pork", 1, "muỗng canh chà bông heo"], ["dried-shrimp", 1, "muỗng cà phê tép sấy khô", true], ["water", 2, "muỗng canh nước đun sôi để nguội, chỉ dùng nếu muốn bánh mềm", true]),
+    source: { type: "website", url: "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-banh-trang-cha-bong-171343", title: "Cách làm bánh tráng chà bông sa tế — FPT Shop" },
+    instructionReference: recipeSource("https://hayan.vn/vao-bep/cach-lam-banh-trang-sa-te-long-an-dac-san-mien-tay-an-la-ghien-p6337.html", "Bánh tráng sa tế Long An, có tép sấy — HAY ĂN", "similar"),
+  },
+  ...dimSumRecipes,
+  ...dippingSauceRecipes,
 ];
 
 // Source-backed recipes: quantities and steps are adapted for the app's pantry

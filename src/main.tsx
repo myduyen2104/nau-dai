@@ -56,7 +56,6 @@ import { migrateLocalStorage } from "./utils/storageMigration";
 import { isDeviceBackupStorageKey, recoverAppStorageTransaction, replaceAppStorageFromBackup, updateStoredArray } from "./utils/deviceBackup";
 import { restoreCookTimerState } from "./utils/cookTimer";
 import { groupCanonicalRecipeCandidates, recipeSearchRelevance, sourceRecipeCompleteness, sourceRecipeEligibleForFridge, sourceRecipeMissingIngredients, sourceRecipeWarnings, type CanonicalRecipeCandidate, type SourceRecipeCatalogItem, type SourceRecipeDetail } from "./services/sourceRecipeCatalog";
-import { getSourceInstructionSupplement } from "./services/sourceInstructionSupplements";
 import { filterRecommendationList, RECOMMENDATION_PAGE_SIZE, uniqueRecommendationsByRecipeTitle } from "./services/recommendationList";
 import { canonicalShoppingIngredientName, shoppingIngredientCategory, shoppingIngredientIdentity } from "./services/shoppingList";
 import { durationMinutes, loadMnnmRecipeDetail, normalizeMnnmInstructionSteps, type MnnmCatalogItem, type MnnmRecipeDetail } from "./services/mnnmCatalog";
@@ -108,7 +107,7 @@ type CookpadCatalogItem = {
   instructions?: Array<{ text: string; image_url?: string | null }>;
   contentReuseStatus?: string;
 };
-type ExploreDishGroup = "all" | "rice" | "noodles" | "vegetarian" | "soup" | "braised" | "stir-fried" | "fried" | "salad";
+type ExploreDishGroup = "all" | "rice" | "noodles" | "vegetarian" | "soup" | "braised" | "stir-fried" | "fried" | "salad" | "sauce" | "snacks";
 type FridgePlanStep = "ingredients" | "results";
 type CookedRecipeRecord = { id: string; recipe: Recipe; cookedAt: string };
 const fridgeMealTypeOptions = [
@@ -732,6 +731,7 @@ function App() {
   const [visibleTrendingCount, setVisibleTrendingCount] = useState(12);
   const [failedTrendingVideoIds, setFailedTrendingVideoIds] = useState<string[]>([]);
   const [libraryQuery, setLibraryQuery] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
+  const deferredLibraryQuery = useDeferredValue(libraryQuery);
   const [focusLibrarySearchOnEnter, setFocusLibrarySearchOnEnter] = useState(false);
   const librarySearchRef = useRef<HTMLInputElement | null>(null);
   const [libraryCategory, setLibraryCategory] = useState("Tất cả");
@@ -861,14 +861,15 @@ function App() {
     [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>(() => load("fresh-shopping-list", [])),
     [cookingRecipe, setCookingRecipe] = useState<Recipe | null>(initialCookingSession.recipe),
     [cookingStep, setCookingStep] = useState(initialCookingSession.step),
+    [pendingCookingStep, setPendingCookingStep] = useState<number | null>(null),
     [cookTimerSeconds, setCookTimerSeconds] = useState<number | null>(initialCookingSession.timerSeconds),
     [cookTimerRunning, setCookTimerRunning] = useState(initialCookingSession.timerRunning),
     [cookTimerDeadline, setCookTimerDeadline] = useState<number | null>(initialCookingSession.timerDeadline),
     [cookTimerMinutesDraft, setCookTimerMinutesDraft] = useState("0"),
     [cookTimerRemainderDraft, setCookTimerRemainderDraft] = useState("0"),
     [cookTimerExpanded, setCookTimerExpanded] = useState(() => initialCookingSession.timerRunning || initialCookingSession.timerSeconds !== null || Boolean(initialCookingSession.recipe?.steps[initialCookingSession.step]?.durationMinutes)),
-    [cookSoundOn, setCookSoundOn] = useState(() => load("fresh-cook-sound", true)),
-    [cookVibrationOn, setCookVibrationOn] = useState(() => load("fresh-cook-vibration", true)),
+    [cookSoundOn] = useState(() => load("fresh-cook-sound", true)),
+    [cookVibrationOn] = useState(() => load("fresh-cook-vibration", true)),
     [cookAlarmVisible, setCookAlarmVisible] = useState(false),
     [cookNotificationPermission, setCookNotificationPermission] = useState<NotificationPermission | "unsupported">(() => typeof Notification === "undefined" ? "unsupported" : Notification.permission),
     [cookKeepAwake, setCookKeepAwake] = useState(false),
@@ -944,6 +945,7 @@ function App() {
   }, [stock.length, recommendationRuntime, flexibleSuggestionRuntime]);
   const recipeDetailScrollRef = useRef<HTMLDivElement | null>(null);
   const mainScrollRef = useRef<HTMLElement | null>(null);
+  const activeCookingStepRef = useRef<HTMLElement | null>(null);
   const trendingReturnPageRef = useRef<Page>(page === "trending" ? "home" : page);
   const trendingFeedRef = useRef<HTMLDivElement | null>(null);
   const videoPullStartYRef = useRef<number | null>(null);
@@ -959,6 +961,9 @@ function App() {
   const restoredCookSessionRef = useRef(Boolean(initialCookingSession.recipe));
   const voiceRecognitionRef = useRef<VoiceRecognition | null>(null);
   const cookingStepRef = useRef(cookingStep);
+  const pendingCookingStepRef = useRef<number | null>(null);
+  const pendingCookingStepDoneActionRef = useRef<"complete" | "rewind" | null>(null);
+  const cookingStepTransitionTimerRef = useRef<number | null>(null);
   const alarmAudioRef = useRef<HTMLAudioElement | null>(null);
   const cookWakeLockRef = useRef<WakeLockSentinel | null>(null);
   const alarmDismissButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -1138,6 +1143,11 @@ function App() {
     alarmFiredForRef.current = "";
     timerExpiredForRef.current = "";
   }, [cookingRecipe?.id, cookingStep]);
+  useEffect(() => {
+    if (page !== "cook") return;
+    const frame = window.requestAnimationFrame(() => activeCookingStepRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [page, cookingStep, cookingRecipe?.id]);
   useEffect(() => {
     if (!cookTimerRunning || cookTimerDeadline === null) return;
     const tick = () => {
@@ -2346,6 +2356,10 @@ function App() {
     showToast(`Đã lưu ${recipe.name} vào Món đã nấu.`);
   }
   function startCooking(recipe: Recipe) {
+    if (cookingStepTransitionTimerRef.current !== null) window.clearTimeout(cookingStepTransitionTimerRef.current);
+    pendingCookingStepRef.current = null;
+    pendingCookingStepDoneActionRef.current = null;
+    setPendingCookingStep(null);
     if (!recipe.steps.length) return;
     const resumeSession = cookingRecipe?.id === recipe.id;
     setCookReturnPage(page);
@@ -2366,6 +2380,42 @@ function App() {
     voiceRecognitionRef.current?.stop();
     setModal(null);
     setPage("cook");
+  }
+
+  function changeCookingStepAfterClose(nextStep: number, doneAction: "complete" | "rewind" | null = null) {
+    if (!cookingRecipe || pendingCookingStepRef.current !== null || nextStep === cookingStep) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyCookingStepDoneAction(nextStep, doneAction);
+      setCookingStep(nextStep);
+      return;
+    }
+    pendingCookingStepRef.current = nextStep;
+    pendingCookingStepDoneActionRef.current = doneAction;
+    setPendingCookingStep(nextStep);
+    cookingStepTransitionTimerRef.current = window.setTimeout(() => {
+      finishCookingStepClose();
+    }, 450);
+  }
+
+  function applyCookingStepDoneAction(nextStep: number, action: "complete" | "rewind" | null) {
+    if (action === "complete") {
+      setDone((steps) => steps.includes(cookingStep) ? steps : [...steps, cookingStep]);
+    } else if (action === "rewind") {
+      setDone((steps) => steps.filter((completedIndex) => completedIndex < nextStep));
+    }
+  }
+
+  function finishCookingStepClose() {
+    const nextStep = pendingCookingStepRef.current;
+    if (nextStep === null) return;
+    const doneAction = pendingCookingStepDoneActionRef.current;
+    if (cookingStepTransitionTimerRef.current !== null) window.clearTimeout(cookingStepTransitionTimerRef.current);
+    cookingStepTransitionTimerRef.current = null;
+    pendingCookingStepRef.current = null;
+    pendingCookingStepDoneActionRef.current = null;
+    applyCookingStepDoneAction(nextStep, doneAction);
+    setPendingCookingStep(null);
+    setCookingStep(nextStep);
   }
   function returnToRecipeFromCooking() {
     stopCookAlarm();
@@ -2444,16 +2494,23 @@ function App() {
     }
     if (cookTimerSeconds <= 0) return;
     primeCookAudio();
+    if (cookNotificationPermission === "default") void enableCookNotifications();
     setCookTimerDeadline(Date.now() + cookTimerSeconds * 1000);
     setCookTimerRunning(true);
   }
-  function setCookTimerFromDraft() {
+  function startCookTimerFromDraft() {
     const minutes = Math.max(0, Math.min(999, Number.parseInt(cookTimerMinutesDraft, 10) || 0));
     const seconds = Math.max(0, Math.min(59, Number.parseInt(cookTimerRemainderDraft, 10) || 0));
-    setCookTimerSeconds(minutes * 60 + seconds);
-    setCookTimerDeadline(null);
-    setCookTimerRunning(false);
+    const totalSeconds = minutes * 60 + seconds;
+    if (totalSeconds <= 0) return;
+    primeCookAudio();
+    if (cookNotificationPermission === "default") void enableCookNotifications();
+    setCookTimerSeconds(totalSeconds);
+    setCookTimerDeadline(Date.now() + totalSeconds * 1000);
+    setCookTimerRunning(true);
     setCookTimerExpanded(true);
+    alarmFiredForRef.current = "";
+    timerExpiredForRef.current = "";
   }
   function resetCookTimer() {
     stopCookAlarm();
@@ -2472,9 +2529,9 @@ function App() {
     try {
       const permission = await Notification.requestPermission();
       setCookNotificationPermission(permission);
-      setCookVoiceMessage(permission === "granted" ? "Đã bật thông báo khi app còn chạy nền" : "Chưa được cấp quyền thông báo · app đóng sẽ không báo");
+      if (permission === "denied") setCookVoiceMessage("Thông báo bị chặn trong trình duyệt · app vẫn báo khi đang mở");
     } catch {
-      setCookVoiceMessage("Không bật được thông báo · kiểm tra cài đặt trình duyệt");
+      setCookVoiceMessage("Không bật được thông báo · app vẫn báo khi đang mở");
     }
   }
   function toggleCookVoice() {
@@ -2498,8 +2555,7 @@ function App() {
       const command = normalizeVietnamese(result);
       if (/tiep theo|qua buoc|xong buoc/.test(command)) {
         stopCookAlarm();
-        setDone((steps) => steps.includes(cookingStepRef.current) ? steps : [...steps, cookingStepRef.current]);
-        setCookingStep((step) => cookingRecipe ? Math.min(cookingRecipe.steps.length - 1, step + 1) : step);
+        changeCookingStepAfterClose(Math.min(cookingRecipe ? cookingRecipe.steps.length - 1 : cookingStepRef.current, cookingStepRef.current + 1), "complete");
         setCookVoiceMessage(`Đã nghe “${result}” · chuyển bước`);
       } else if (/hoan tat|xong mon/.test(command)) {
         if (cookingRecipe && cookingStepRef.current >= cookingRecipe.steps.length - 1) {
@@ -2561,7 +2617,7 @@ function App() {
             ? "Đang nấu"
           : "Sở thích nấu";
   const shoppingCategoryFor = (name: string) => shoppingIngredientCategory(name, ingredientIndex);
-  const exploreDishGroups: { id: Exclude<ExploreDishGroup, "all">; title: string; subtitle: string; icon: "rice" | "noodle" | "vegan" | "soup" | "braise" | "stir" | "fried" | "roll" }[] = [
+  const exploreDishGroups: { id: Exclude<ExploreDishGroup, "all">; title: string; subtitle: string; icon: "rice" | "noodle" | "vegan" | "soup" | "braise" | "stir" | "fried" | "roll" | "sauce" | "snacks" }[] = [
     { id: "rice", title: "Cơm & cháo", subtitle: "Cơm rang, cháo, xôi", icon: "rice" },
     { id: "noodles", title: "Mì, bún & phở", subtitle: "Mì, miến, hủ tiếu", icon: "noodle" },
     { id: "vegetarian", title: "Món chay", subtitle: "Chay và thuần chay", icon: "vegan" },
@@ -2570,6 +2626,8 @@ function App() {
     { id: "stir-fried", title: "Món xào", subtitle: "Rau, mì, nguyên liệu xào", icon: "stir" },
     { id: "fried", title: "Món chiên", subtitle: "Chiên, rán giòn", icon: "fried" },
     { id: "salad", title: "Gỏi & cuốn", subtitle: "Gỏi, salad, cuốn", icon: "roll" },
+    { id: "sauce", title: "Nước chấm", subtitle: "Nước mắm pha, sốt chấm", icon: "sauce" },
+    { id: "snacks", title: "Ăn vặt", subtitle: "Bánh tráng và món ăn nhẹ", icon: "snacks" },
   ];
   const entrySearchText = (entry: LibraryResultEntry) => entry.kind === "recipe"
     ? `${entry.recipe.name} ${entry.recipe.category} ${entry.recipe.tags.join(" ")}`
@@ -2603,6 +2661,8 @@ function App() {
     if (group === "braised") return /\b(kho|rim|om)\b/.test(dishName) || entry.kind === "recipe" && entry.recipe.category === "Món kho";
     if (group === "stir-fried") return /\b(xao)\b/.test(dishName) || entry.kind === "recipe" && entry.recipe.category === "Món xào";
     if (group === "fried") return /\b(chien|ran)\b/.test(dishName);
+    if (group === "sauce") return entry.kind === "recipe" && entry.recipe.category === "Nước chấm" || /\b(nuoc cham|muoi cham|mam nem|mam tom|sot cham)\b/.test(dishName);
+    if (group === "snacks") return entry.kind === "recipe" && entry.recipe.category === "Món ăn vặt" || /\b(an vat|banh trang)\b/.test(dishName);
     return /\b(goi|salad|cuon)\b/.test(dishName) || entry.kind === "recipe" && entry.recipe.category === "Món ăn nhẹ";
   };
   const libraryResults = useMemo(() => {
@@ -2616,7 +2676,8 @@ function App() {
       if (librarySourceFilter === "copper" && !recipe.id.startsWith("copper:")) return false;
       if (librarySourceFilter === "other" && ["Knorr Việt Nam", "Cookpad"].includes(recipe.source.title)) return false;
       const recipeIngredients = recipe.ingredients.map((item) => `${item.sourceName ?? item.ingredientId} ${nameFor(item.ingredientId)}`).join(" ");
-      const matchesQuery = canonical(`${recipe.name} ${recipeIngredients}`).includes(canonical(libraryQuery));
+      const query = canonical(deferredLibraryQuery).replace(/\s+/g, " ");
+      const matchesQuery = canonical(`${recipe.name} ${recipeIngredients}`).replace(/\s+/g, " ").includes(query);
       const matchesCategory = libraryCategory === "Tất cả" || recipe.category === libraryCategory;
       const matchesStatus = libraryStatus === "Tất cả" || recipe.dataStatus === libraryStatus;
       const matchesQuick = !libraryQuickOnly || (recipe.totalTime != null && recipe.totalTime <= 30);
@@ -2626,7 +2687,7 @@ function App() {
     });
     const mnnmCatalogResults = (librarySourceFilter === "all" || librarySourceFilter === "mnnm" ? mnnmCatalog ?? [] : []).filter((item) => {
       const searchText = `${item.name} ${item.description} ${item.ingredient_names.join(" ")} ${item.tags.join(" ")}`;
-      if (!canonical(searchText).includes(canonical(libraryQuery))) return false;
+      if (!canonical(searchText).replace(/\s+/g, " ").includes(canonical(deferredLibraryQuery).replace(/\s+/g, " "))) return false;
       if (libraryCategory !== "Tất cả" && item.category !== libraryCategory) return false;
       const status = item.has_instructions ? "full_recipe" : item.has_ingredients ? "ingredients_only" : "catalog_only";
       if (libraryStatus !== "Tất cả" && status !== libraryStatus) return false;
@@ -2638,7 +2699,7 @@ function App() {
     });
     const anchayCatalogResults = (librarySourceFilter === "all" || librarySourceFilter === "anchay" ? anchayCatalog ?? [] : []).filter((item) => {
       const searchText = `${item.name} ${item.description} ${item.ingredient_names.join(" ")} ${item.category} ${item.tags.join(" ")}`;
-      if (!canonical(searchText).includes(canonical(libraryQuery))) return false;
+      if (!canonical(searchText).replace(/\s+/g, " ").includes(canonical(deferredLibraryQuery).replace(/\s+/g, " "))) return false;
       if (libraryCategory !== "Tất cả" && item.category !== libraryCategory) return false;
       const status = item.has_instructions && item.has_ingredients && item.has_quantities ? "full_recipe" : item.has_ingredients ? "ingredients_only" : "catalog_only";
       if (libraryStatus !== "Tất cả" && status !== libraryStatus) return false;
@@ -2663,7 +2724,7 @@ function App() {
       || dailyRecipeRank(exploreDateKey, a.key) - dailyRecipeRank(exploreDateKey, b.key);
     const relevanceGroups = new Map<number, LibraryResultEntry[]>();
     candidates.forEach((entry) => {
-      const relevance = recipeSearchRelevance(entry.name, libraryQuery);
+      const relevance = recipeSearchRelevance(entry.name, deferredLibraryQuery);
       relevanceGroups.set(relevance, [...(relevanceGroups.get(relevance) ?? []), entry]);
     });
     const mixedCandidates: LibraryResultEntry[] = [];
@@ -2682,7 +2743,7 @@ function App() {
       (entry) => entry.kind === "recipe" ? entry.recipe.ingredients.map((item) => item.sourceName ?? item.ingredientId) : entry.kind === "source" ? entry.item.ingredients ?? [] : entry.item.ingredient_names,
       (entry) => entry.kind === "recipe" ? entry.recipe.source.title : entry.kind,
     );
-  }, [allLibraryRecipes, librarySourceFilter, libraryQuery, libraryCategory, libraryStatus, libraryQuickOnly, libraryDiet, ingredientCatalogVersion, mnnmCatalog, anchayCatalog, exploreDateKey, exploreVegetarianOnly, previousDayExploreIds]);
+  }, [allLibraryRecipes, librarySourceFilter, deferredLibraryQuery, libraryCategory, libraryStatus, libraryQuickOnly, libraryDiet, ingredientCatalogVersion, mnnmCatalog, anchayCatalog, exploreDateKey, exploreVegetarianOnly, previousDayExploreIds]);
   const exploreGroupedResults = useMemo(() => libraryResults.filter((group) => matchesExploreDishGroup(group.primary, exploreDishGroup)), [libraryResults, exploreDishGroup]);
   const visibleLibraryResults = exploreGroupedResults.slice(0, libraryLimit);
   const exploreSourcesReady = (mnnmCatalog !== null || mnnmLoad === "error")
@@ -2702,7 +2763,9 @@ function App() {
   }, [page, exploreSourcesReady, visibleLibraryResults, exploreDateKey]);
   const activeCookStep = cookingRecipe?.steps[cookingStep];
   const nextCookStep = cookingRecipe?.steps[cookingStep + 1];
-  const activeStepTitle = activeCookStep?.instruction.split(/[.!?\n]/, 1)[0]?.trim() ?? "";
+  const activeInstructionPhase = activeCookStep?.instruction.match(/^([^:]{2,28}):\s/)?.[1]?.trim();
+  const activeStepTitle = activeCookStep?.title || activeInstructionPhase || `Thao tác ${cookingStep + 1}`;
+  const visibleCookingSteps = cookingRecipe?.steps.slice(0, cookingStep + 1) ?? [];
   const cookTimerLabel = cookTimerSeconds === null ? "--:--" : `${String(Math.floor(cookTimerSeconds / 60)).padStart(2, "0")}:${String(cookTimerSeconds % 60).padStart(2, "0")}`;
   const editingStock = editingStockId ? editingStockDraft?.id === editingStockId ? editingStockDraft : stock.find((item) => item.id === editingStockId) ?? null : null;
   const editingStockIngredient = editingStock ? ingredients.find((item) => item.id === editingStock.id) : undefined;
@@ -2740,9 +2803,11 @@ function App() {
       <header className={`topbar${page === "cook" ? " cook-topbar" : page === "trending" ? " video-topbar" : ""}`} onTouchStart={page === "trending" ? beginVideoFeedPull : undefined} onTouchMove={page === "trending" ? moveVideoFeedPull : undefined} onTouchEnd={page === "trending" ? finishVideoFeedPull : undefined} onTouchCancel={cancelVideoFeedPull}>
         {page === "cook" ? <>
           <button className="cook-close" onClick={returnToRecipeFromCooking} aria-label="Quay lại chi tiết món ăn"><ArrowLeft size={20}/></button>
-          <div className="cook-header-title"><small>{cookingRecipe?.name ?? "Đang nấu"}</small><strong>Đang nấu · Bước {cookingRecipe ? cookingStep + 1 : 0}/{cookingRecipe?.steps.length ?? 0}</strong></div>
-          <button className={`cook-awake-toggle${cookKeepAwake ? " is-awake" : ""}`} onClick={() => setCookKeepAwake((awake) => !awake)} disabled={!("wakeLock" in navigator)} aria-pressed={cookKeepAwake} aria-label={cookKeepAwake ? "Tắt giữ màn hình sáng" : "Giữ màn hình sáng"} title={"wakeLock" in navigator ? "Giữ màn hình sáng trong lúc nấu" : "Trình duyệt này chưa hỗ trợ giữ màn hình sáng"}><Sun size={16}/><span>{cookKeepAwake ? "Đang sáng" : "Giữ sáng"}</span></button>
-          <button className={`cook-handsfree${cookVoiceListening ? " is-listening" : ""}`} onClick={toggleCookVoice} aria-pressed={cookVoiceListening} aria-label={cookVoiceListening ? "Đang nghe" : "Rảnh tay"}><Mic size={16}/>{cookVoiceListening ? "Đang nghe" : "Rảnh tay"}</button>
+          <div className="cook-header-title"><strong>{cookingRecipe?.name ?? "Đang nấu"}</strong><small>ĐANG NẤU · BƯỚC {cookingRecipe ? cookingStep + 1 : 0}/{cookingRecipe?.steps.length ?? 0}</small></div>
+          <details className="cook-more-menu"><summary aria-label="Tùy chọn nấu" title="Tùy chọn nấu"><SlidersHorizontal size={19}/></summary><div className="cook-more-menu-panel">
+            <button className={`cook-awake-toggle${cookKeepAwake ? " is-awake" : ""}`} onClick={(event) => { setCookKeepAwake((awake) => !awake); event.currentTarget.closest("details")?.removeAttribute("open"); }} disabled={!("wakeLock" in navigator)} aria-pressed={cookKeepAwake} aria-label={cookKeepAwake ? "Tắt giữ màn hình sáng" : "Giữ màn hình sáng"} title={"wakeLock" in navigator ? "Giữ màn hình sáng trong lúc nấu" : "Trình duyệt này chưa hỗ trợ giữ màn hình sáng"}><Sun size={16}/><span>{cookKeepAwake ? "Đang sáng" : "Giữ sáng"}</span></button>
+            <button className={`cook-handsfree${cookVoiceListening ? " is-listening" : ""}`} onClick={(event) => { toggleCookVoice(); event.currentTarget.closest("details")?.removeAttribute("open"); }} aria-pressed={cookVoiceListening} aria-label={cookVoiceListening ? "Đang nghe" : "Rảnh tay"}><Mic size={16}/>{cookVoiceListening ? "Đang nghe" : "Rảnh tay"}</button>
+          </div></details>
         </> : page === "trending" ? <>
           <button className="video-back" onClick={() => setPage(trendingReturnPageRef.current)} aria-label="Quay lại"><ArrowLeft size={20}/></button>
           <span className="video-topbar-title">Video hướng dẫn nấu ăn</span>
@@ -3115,7 +3180,7 @@ function App() {
             <div className="explore-dish-group-bar" role="group" aria-label="Lọc theo nhóm món">
               <button className={exploreDishGroup === "all" ? "active" : ""} onClick={() => { setExploreDishGroup("all"); setLibraryCategory("Tất cả"); }} aria-pressed={exploreDishGroup === "all"}>Tất cả</button>
               {exploreDishGroups.map((group) => {
-              const Icon = group.icon === "rice" ? CookingPot : group.icon === "noodle" ? UtensilsCrossed : group.icon === "vegan" ? Leaf : group.icon === "soup" ? UtensilsCrossed : group.icon === "stir" ? CookingPot : group.icon === "fried" ? Flame : group.icon === "roll" ? Grid2X2 : ChefHat;
+              const Icon = group.icon === "rice" ? CookingPot : group.icon === "noodle" ? UtensilsCrossed : group.icon === "vegan" ? Leaf : group.icon === "soup" ? UtensilsCrossed : group.icon === "stir" ? CookingPot : group.icon === "fried" ? Flame : group.icon === "roll" ? Grid2X2 : group.icon === "sauce" ? CookingPot : group.icon === "snacks" ? Grid2X2 : ChefHat;
               return <button key={group.id} className={exploreDishGroup === group.id ? "active" : ""} onClick={() => { setExploreDishGroup((current) => current === group.id ? "all" : group.id); setLibraryCategory("Tất cả"); }} aria-pressed={exploreDishGroup === group.id}><Icon size={14}/>{group.title}</button>;
               })}
             </div>
@@ -3127,37 +3192,31 @@ function App() {
                 const recipe = entry.recipe;
                 const image = recipeImageFor(recipe.id);
                 const aiIllustration = image?.imageType === "ai_illustration";
-                const recipeStatus = recipe.source.title === "Cookpad" ? cookpadCatalog?.some((item) => item.id === recipe.id && item.has_detail) ? "Có hướng dẫn từ Cookpad · chưa rà soát" : "Chỉ có tham chiếu" : recipe.dataStatus === "full_recipe" ? recipe.verificationStatus === "verified" ? "Đã xác minh" : recipe.verificationStatus === "adapted" ? "Có nguồn · đã điều chỉnh" : "Chưa xác minh" : recipe.dataStatus === "ingredients_only" ? "Thiếu hướng dẫn" : "Thiếu dữ liệu";
                 const cookpadItem = recipe.source.title === "Cookpad" ? cookpadCatalog?.find((item) => item.id === recipe.id) : undefined;
                 const ingredientCount = cookpadItem?.ingredient_count ?? recipe.ingredients.length;
-                const meta = [recipe.totalTime ? `${recipe.totalTime} phút` : "", `${ingredientCount} nguyên liệu`, recipeStatus].filter(Boolean).join(" · ");
+                const meta = [recipe.totalTime ? `${recipe.totalTime} phút` : "", `${ingredientCount} nguyên liệu`].filter(Boolean).join(" · ");
                 const hasCookpadDetail = recipe.source.title === "Cookpad" && cookpadCatalog?.some((item) => item.id === recipe.id && item.has_detail);
-                return <button className="library-card" key={entry.key} onClick={() => openLibraryCandidate(group)}><span className={`library-emoji${image || recipe.imageUrl ? " has-recipe-image" : ""}`} data-emoji={recipe.emoji}>{image ? <img src={image.cardImagePath ?? image.imagePath} alt={aiIllustration ? `Ảnh minh họa AI cho món ${recipe.name}` : `Ảnh món ${recipe.name}`} loading="lazy" decoding="async" onError={(event) => event.currentTarget.parentElement?.classList.add("image-unavailable")}/> : recipe.imageUrl ? <img src={recipe.source.title === "Cookpad" ? cookpadImageVariant(recipe.imageUrl, "card") : recipe.imageUrl} alt={`Ảnh món ${recipe.name}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => recipe.source.title === "Cookpad" ? fallbackCookpadImage(event, recipe) : fallbackRecipeSourceImage(event, recipe)}/> : recipe.emoji}</span><span className="library-card-content"><span className="library-card-title">{recipe.name}</span><span className="library-card-meta">{aiIllustration ? "Ảnh AI · " : ""}{meta}</span><span className="library-card-cta">{recipe.source.title === "Cookpad" ? hasCookpadDetail ? "Xem công thức & cách nấu" : "Xem thông tin nguồn" : "Xem chi tiết"} <ChevronRight size={16}/></span></span></button>;
+                return <button className="library-card" key={entry.key} onClick={() => openLibraryCandidate(group)}><span className={`library-emoji${image || recipe.imageUrl ? " has-recipe-image" : ""}`} data-emoji={recipe.emoji}>{image ? <img src={image.cardImagePath ?? image.imagePath} alt={aiIllustration ? `Ảnh minh họa AI cho món ${recipe.name}` : `Ảnh món ${recipe.name}`} loading="lazy" decoding="async" onError={(event) => event.currentTarget.parentElement?.classList.add("image-unavailable")}/> : recipe.imageUrl ? <img src={recipe.source.title === "Cookpad" ? cookpadImageVariant(recipe.imageUrl, "card") : recipe.imageUrl} alt={`Ảnh món ${recipe.name}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => recipe.source.title === "Cookpad" ? fallbackCookpadImage(event, recipe) : fallbackRecipeSourceImage(event, recipe)}/> : recipe.emoji}</span><span className="library-card-content"><span className="library-card-title">{recipe.name}</span><span className="library-card-meta">{aiIllustration ? "Ảnh AI · " : ""}{meta}</span><span className="library-card-cta">{recipe.source.title === "Cookpad" ? hasCookpadDetail ? "Xem công thức & cách nấu" : "Xem chi tiết" : "Xem chi tiết"} <ChevronRight size={16}/></span></span></button>;
               }
               if (entry.kind === "mnnm") {
                 const item = entry.item;
                 const image = recipeImageFor(item.id);
                 const minutes = durationMinutes(item.total_time);
-                const status = item.has_instructions ? "Chưa xác minh" : item.has_ingredients ? "Thiếu hướng dẫn" : "Thiếu dữ liệu";
-                const meta = [minutes ? `${minutes} phút` : "", `${item.ingredient_count} nguyên liệu`, status].filter(Boolean).join(" · ");
+                const meta = [minutes ? `${minutes} phút` : "", `${item.ingredient_count} nguyên liệu`].filter(Boolean).join(" · ");
                 return <button className="library-card mnnm-recipe-card" key={entry.key} onClick={() => openLibraryCandidate(group)}><span className={`library-emoji${image || item.image_url ? " has-recipe-image" : ""}`} data-emoji="🍲">{image ? <img src={image.cardImagePath ?? image.imagePath} alt={`Ảnh món ${item.name}`} loading="lazy" decoding="async" onError={(event) => event.currentTarget.parentElement?.classList.add("image-unavailable")}/> : item.image_url ? <img src={item.image_url} alt={`Ảnh món ${item.name}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => fallbackMnnmImage(event, item)}/> : <span className="recipe-image-placeholder"><b>🍲</b><small>Chưa có ảnh</small></span>}</span><span className="library-card-content"><span className="library-card-title">{item.name}</span><span className="library-card-meta">{meta}</span><span className="library-card-cta">{item.has_instructions && item.has_ingredients ? "Xem công thức & cách nấu" : item.has_ingredients ? "Xem nguyên liệu" : "Xem thông tin món"} <ChevronRight size={16}/></span></span></button>;
               }
               if (entry.kind === "anchay") {
                 const item = entry.item;
-                const status = item.has_instructions && item.has_ingredients && item.has_quantities ? "Đủ nguyên liệu & định lượng · chưa nấu thử" : item.has_instructions && item.has_ingredients ? "Thiếu định lượng" : item.has_ingredients ? "Thiếu hướng dẫn từ nguồn" : "Nguồn đang cập nhật công thức";
-                const meta = [item.total_time_minutes ? `${item.total_time_minutes} phút` : "", item.ingredient_count ? `${item.ingredient_count} nguyên liệu` : "", status].filter(Boolean).join(" · ");
+                const meta = [item.total_time_minutes ? `${item.total_time_minutes} phút` : "", item.ingredient_count ? `${item.ingredient_count} nguyên liệu` : ""].filter(Boolean).join(" · ");
                 return <button className="library-card mnnm-recipe-card" key={entry.key} onClick={() => openLibraryCandidate(group)}><span className={`library-emoji${item.image_url ? " has-recipe-image" : ""}`} data-emoji="🍲">{item.image_url ? <img src={item.image_url} alt={`Ảnh món ${item.name} từ AnChay`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.parentElement?.classList.add("image-unavailable")}/> : <span className="recipe-image-placeholder"><b>🍲</b><small>Chưa có ảnh</small></span>}</span><span className="library-card-content"><span className="library-card-title">{item.name}</span><span className="library-card-meta">{meta}</span><span className="library-card-cta">{item.has_instructions && item.has_ingredients ? "Xem công thức & cách nấu" : item.has_ingredients ? "Xem nguyên liệu" : "Xem thông tin món"} <ChevronRight size={16}/></span></span></button>;
               }
               const item = entry.item;
               const image = recipeImageFor(entry.key);
               const aiIllustration = image?.imageType === "ai_illustration";
-              const authoredSupplement = getSourceInstructionSupplement(item.id);
-              const status = authoredSupplement ? "Cần rà soát" : item.has_instructions ? "Chưa xác minh" : item.has_ingredients ? "Thiếu hướng dẫn" : "Thiếu dữ liệu";
-              const meta = [item.ingredients ? `${item.ingredients.length} nguyên liệu` : "", status].filter(Boolean).join(" · ");
+              const meta = [item.ingredients ? `${item.ingredients.length} nguyên liệu` : ""].filter(Boolean).join(" · ");
               return <button className="library-card source-recipe-card" key={entry.key} onClick={() => openLibraryCandidate(group)}><span className={`library-emoji${image ? " has-recipe-image" : ""}`} data-emoji="🍲">{image ? <img src={image.cardImagePath ?? image.imagePath} alt={aiIllustration ? `Ảnh minh họa AI cho món ${item.name}` : `Ảnh món ${item.name}`} loading="lazy" decoding="async" onError={(event) => event.currentTarget.parentElement?.classList.add("image-unavailable")}/> : <span className="recipe-image-placeholder"><b>🍲</b><small>Chưa có ảnh</small></span>}</span><span className="library-card-content"><span className="library-card-title">{item.name}</span><span className="library-card-meta">{aiIllustration ? "Ảnh AI · " : ""}{meta}</span><span className="library-card-cta">{item.has_instructions && item.has_ingredients ? "Xem công thức" : item.has_ingredients ? "Xem nguyên liệu" : "Xem thông tin món"} <ChevronRight size={16}/></span></span></button>;
             })}</div> : mnnmLoad === "loading" || knorrLoad === "loading" ? <p role="status" className="source-catalog-state">Đang tải danh sách món…</p> : <div className="no-results"><span>🔎</span><h3>Không tìm thấy món phù hợp</h3><p>Thử tên món hoặc nguyên liệu khác, hoặc bỏ bớt bộ lọc.</p></div>}
             {exploreGroupedResults.length > libraryLimit && <button className="recommendation-load-more" onClick={() => setLibraryLimit((current) => current + 30)}>Xem thêm {Math.min(30, exploreGroupedResults.length - libraryLimit)} món</button>}
-            <p className="dataset-attribution">Nguồn và tình trạng công thức có trong chi tiết món. Ảnh Copper theo <a href="https://copperapp.app/study/what-the-world-cooks.html" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
             {mnnmLoad === "error" && <p role="alert" className="source-catalog-state">Chưa tải được danh sách món MNMN. <button className="text-button" onClick={() => { setMnnmCatalog(null); setMnnmRetry((current) => current + 1); }}>Thử tải lại</button></p>}
             {knorrLoad === "error" && <p role="alert" className="source-catalog-state">Chưa tải được danh sách món Knorr. <button className="text-button" onClick={() => { setKnorrRecipes(null); setKnorrRetry((current) => current + 1); }}>Thử tải lại</button></p>}
           </>
@@ -3240,7 +3299,19 @@ function App() {
             <div className={`cook-voice-status${cookVoiceListening ? " is-listening" : ""}`} role="status" aria-live="polite"><span className="cook-voice-dot"/><span>{cookVoiceMessage}</span></div>
           </section>
           {recipeImageFor(cookingRecipe.id) && <div className="cook-recipe-image"><img src={recipeImageFor(cookingRecipe.id)!.imagePath} alt={recipeImageFor(cookingRecipe.id)!.imageType === "ai_illustration" ? `Ảnh minh họa AI cho món ${cookingRecipe.name}` : `Ảnh ${cookingRecipe.name}`} decoding="async"/><div className="cook-image-shade"/><span className="cook-image-badge"><Flame size={16}/>{activeCookStep?.durationMinutes ? `Bước này · ${activeCookStep.durationMinutes} phút` : "Đang nấu món này"}</span></div>}
-          <div className="cook-step-content"><span className="cook-step-tag">HƯỚNG DẪN NẤU · BƯỚC {cookingStep + 1}</span><h1>{activeStepTitle || `Bước ${cookingStep + 1}`}</h1><div className="cook-instruction-copy"><p>{activeCookStep?.instruction}</p></div>{cookingRecipe.verificationStatus !== "verified" && <p className="cook-source-note">Công thức chưa được xác minh độc lập · Nguồn dữ liệu: {cookingRecipe.source.title}{cookingRecipe.source.url && <> · <a href={cookingRecipe.source.url} target="_blank" rel="noreferrer">Mở nguồn <ExternalLink size={12}/></a></>}{cookingRecipe.instructionReference && <> · {cookingRecipe.instructionReference.matchType === "similar" ? "Tham khảo món gần giống (không phải công thức của món này)" : "Tham khảo cách nấu cùng món"}: <a href={cookingRecipe.instructionReference.url} target="_blank" rel="noreferrer">{cookingRecipe.instructionReference.title} <ExternalLink size={12}/></a></>}</p>}</div>
+          <div className="cook-steps-stack" aria-label="Các bước chế biến">{visibleCookingSteps.map((step, index) => {
+            const stepPhase = step.instruction.match(/^([^:]{2,28}):\s/)?.[1]?.trim();
+            const stepTitle = step.title || stepPhase || `Thao tác ${index + 1}`;
+            const isActive = index === cookingStep;
+            const isDone = done.includes(index);
+            const parts = step.instruction.split(/(?<=[.!?])\s+(?=\p{Lu})/u).map((part) => part.trim()).filter(Boolean);
+            return <article className={`cook-step-item${isActive ? " is-active" : " is-collapsed"}${isActive && pendingCookingStep !== null ? " is-closing" : ""}${isDone ? " is-done" : ""}`} key={`${cookingRecipe.id}-step-${index}`} ref={isActive ? activeCookingStepRef : undefined}>
+              <button className="cook-step-collapsed-heading" type="button" onClick={() => { if (!isActive && pendingCookingStepRef.current === null) { stopCookAlarm(); changeCookingStepAfterClose(index, "rewind"); } }} aria-expanded={isActive} aria-current={isActive ? "step" : undefined}>
+                <span className="cook-step-collapsed-number">{isDone ? <CheckCircle2 size={17}/> : index + 1}</span><span className="cook-step-collapsed-copy"><small>{isDone ? "ĐÃ HOÀN THÀNH" : `BƯỚC ${index + 1}`}</small><strong>{stepTitle}</strong></span><ChevronRight className="cook-step-collapsed-chevron" size={17}/>
+              </button>
+              <div className={`cook-step-body${isActive && pendingCookingStep === null ? " is-open" : ""}${isActive && pendingCookingStep !== null ? " is-closing" : ""}`} aria-hidden={!isActive || pendingCookingStep !== null} onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === "grid-template-rows") finishCookingStepClose(); }}><div className="cook-step-body-inner"><div className="cook-step-content"><span className="cook-step-tag">BƯỚC {index + 1} / {cookingRecipe.steps.length}</span><h1>{stepTitle}</h1><div className="cook-instruction-copy"><ul className="cook-instruction-list">{parts.map((part, partIndex) => <li key={`${partIndex}-${part}`}>{part}</li>)}</ul></div></div></div></div>
+            </article>;
+          })}</div>
           <details className={`cook-timer-card${cookTimerRunning ? " is-running" : ""}`} aria-label="Hẹn giờ cho bước nấu" open={cookTimerExpanded} onToggle={(event) => setCookTimerExpanded(event.currentTarget.open)}>
             <summary className="cook-timer-summary">
               <span className="cook-timer-summary-label"><Clock size={18}/>{activeCookStep?.durationMinutes ? "Hẹn giờ bước này" : cookTimerSeconds === null ? "Đặt hẹn giờ" : "Hẹn giờ cho bước này"}</span>
@@ -3250,65 +3321,20 @@ function App() {
             </summary>
             <div className="cook-timer-content">
             <audio ref={alarmAudioRef} src="/audio/timer-end.mp3" preload="auto" aria-hidden="true" onEnded={stopCookVibration}/>
-            <div className="cook-timer-heading"><span><Clock size={18}/> {cookTimerSeconds === 0 ? "HẾT GIỜ HẸN" : "HẸN GIỜ BƯỚC NÀY"}</span><small>{activeCookStep?.durationMinutes ? "Theo thời lượng trong hướng dẫn" : "Chưa có thời lượng trong dữ liệu"}</small></div>
-            <div className={`cook-timer-display${cookTimerSeconds === 0 ? " is-finished" : ""}`} aria-live="polite"><strong>{cookTimerLabel}</strong><span>{cookTimerSeconds === null ? "Chưa đặt" : "phút : giây"}</span></div>
-            {!activeCookStep?.durationMinutes && <div className="cook-timer-inputs"><label>Phút<input type="number" min="0" max="999" inputMode="numeric" value={cookTimerMinutesDraft} onChange={(event) => setCookTimerMinutesDraft(event.target.value)}/></label><label>Giây<input type="number" min="0" max="59" inputMode="numeric" value={cookTimerRemainderDraft} onChange={(event) => setCookTimerRemainderDraft(event.target.value)}/></label><button type="button" className="cook-timer-confirmed" onClick={setCookTimerFromDraft}>Đặt giờ</button></div>}
-            <div className="cook-timer-controls">
+            {cookTimerSeconds === null && <p className="cook-timer-hint">Bước này chưa có thời lượng gợi ý. Tự đặt nếu cần.</p>}
+            {cookTimerSeconds === null && <div className="cook-timer-inputs"><label>Phút<input type="number" min="0" max="999" inputMode="numeric" value={cookTimerMinutesDraft} onChange={(event) => setCookTimerMinutesDraft(event.target.value)}/></label><label>Giây<input type="number" min="0" max="59" inputMode="numeric" value={cookTimerRemainderDraft} onChange={(event) => setCookTimerRemainderDraft(event.target.value)}/></label></div>}
+            {cookTimerSeconds === null ? <button className="cook-timer-start-custom" onClick={startCookTimerFromDraft} disabled={(Number.parseInt(cookTimerMinutesDraft, 10) || 0) * 60 + (Number.parseInt(cookTimerRemainderDraft, 10) || 0) <= 0}><Play size={17} fill="currentColor"/> Bắt đầu hẹn giờ</button> : <div className="cook-timer-running-panel"><div className={`cook-timer-display${cookTimerSeconds === 0 ? " is-finished" : ""}`} aria-live="polite"><strong>{cookTimerLabel}</strong><span>{cookTimerSeconds === 0 ? "Hết giờ" : "phút : giây"}</span></div><div className="cook-timer-controls">
               <button className="cook-timer-toggle" onClick={startOrPauseCookTimer} disabled={cookTimerSeconds === null || cookTimerSeconds === 0}>{cookTimerRunning ? <><Pause size={19}/> Tạm dừng</> : <><Play size={19}/> {cookTimerSeconds === 0 ? "Hết giờ" : "Bắt đầu"}</>}</button>
               <button className="cook-timer-adjust" onClick={resetCookTimer}><RotateCcw size={16}/> Đặt lại</button>
-            </div>
-            <div className="cook-alert-settings" aria-label="Tùy chọn báo hết giờ">
-              <label><input id="cook-timer-sound" name="cook-timer-sound" type="checkbox" checked={cookSoundOn} onChange={(event) => { const enabled = event.target.checked; setCookSoundOn(enabled); if (!enabled && alarmAudioRef.current) { alarmAudioRef.current.pause(); alarmAudioRef.current.currentTime = 0; } }}/> Âm thanh</label>
-              <label><input id="cook-timer-vibration" name="cook-timer-vibration" type="checkbox" checked={cookVibrationOn} onChange={(event) => { const enabled = event.target.checked; setCookVibrationOn(enabled); if (!enabled) stopCookVibration(); }}/> Rung</label>
-              <button className="cook-test-sound" onClick={playCookAlarm} disabled={!cookSoundOn}>Thử âm thanh</button>
-              {cookNotificationPermission === "granted" ? <span className="cook-notification-enabled">Đã cho phép thông báo</span> : cookNotificationPermission === "unsupported" ? <span className="cook-notification-unavailable">Trình duyệt không hỗ trợ thông báo</span> : <button className="cook-notification-enable" onClick={enableCookNotifications}>{cookNotificationPermission === "denied" ? "Thông báo đang bị chặn" : "Bật báo khi app ẩn"}</button>}
-            </div>
-            <small className="cook-alert-footnote">Thông báo cần được cấp quyền. Nếu đóng hẳn app, trình duyệt có thể dừng timer web.</small>
+            </div></div>}
             </div>
           </details>
-          {activeCookStep?.durationMinutes && <button type="button" className="cook-timer-quick-action" disabled={cookTimerRunning} onClick={() => {
-            if (cookTimerSeconds !== null && cookTimerSeconds > 0) {
-              startOrPauseCookTimer();
-              setCookTimerExpanded(true);
-              return;
-            }
-            const seconds = Math.round(activeCookStep.durationMinutes! * 60);
-            primeCookAudio();
-            setCookTimerSeconds(seconds);
-            setCookTimerMinutesDraft(String(Math.floor(seconds / 60)));
-            setCookTimerRemainderDraft(String(seconds % 60));
-            setCookTimerDeadline(Date.now() + seconds * 1000);
-            setCookTimerRunning(true);
-            setCookTimerExpanded(true);
-            alarmFiredForRef.current = "";
-            timerExpiredForRef.current = "";
-          }}>{cookTimerRunning ? `Đang hẹn ${activeCookStep.durationMinutes} phút` : cookTimerSeconds === 0 ? `Hẹn lại ${activeCookStep.durationMinutes} phút` : cookTimerSeconds === null || cookTimerSeconds === Math.round(activeCookStep.durationMinutes * 60) ? `Bắt đầu hẹn ${activeCookStep.durationMinutes} phút` : "Tiếp tục hẹn giờ"} <Clock size={16}/></button>}
-          <section className="cook-ingredients"><div className="cook-ingredients-heading"><h2><CookingPot size={19}/> Nguyên liệu món này</h2><span>{cookingRecipe.ingredients.length} thành phần</span></div>{cookingRecipe.ingredients.map((item) => {
-            const name = item.sourceName ?? nameFor(item.ingredientId);
-            const targetId = resolveIngredientId(name, ingredientIndex);
-            const matchingStock = stock.filter((entry) => {
-              const stockName = entry.name ?? (entry.id.startsWith("custom-") ? entry.id.slice(7).replace(/-/g, " ") : nameFor(entry.id));
-              return entry.id === item.ingredientId
-                || canonical(stockName) === canonical(name)
-                || (!!targetId && resolveIngredientId(stockName, ingredientIndex) === targetId);
-            });
-            const availability = ingredientAvailabilityFor(cookingRecipe)?.find((entry) => entry.ingredientId === item.ingredientId);
-            const present = availability ? ["enough", "shortage", "unknown", "optional"].includes(availability.status) : matchingStock.length > 0 && !matchingStock.some(isExpired);
-            const scaledNeeded = scaleRecipeQuantity(item.quantity, item.unit, cookingRecipe.servings, prefs.servings);
-            const amountLabel = item.quantity === null ? item.note ?? (item.optional ? "Tùy chọn" : "Chưa rõ lượng") : `${formatRecipeQuantity(scaledNeeded ?? item.quantity)} ${item.unit}${scaledNeeded === null && cookingRecipe.servings !== null ? " · lượng gốc" : ""}`.trim();
-            const availabilityLabel = availability?.status === "shortage" && availability.needed !== null && availability.available !== null
-              ? `Có ${formatRecipeQuantity(availability.available)} ${availability.unit} · thiếu ${formatRecipeQuantity(Math.max(0, availability.needed - availability.available))} ${availability.unit}`
-              : availability?.status === "enough" ? "Đủ trong tủ"
-                : availability?.status === "missing" ? "Chưa có trong tủ"
-                  : availability?.status === "unknown" ? "Có trong tủ · chưa rõ lượng"
-                    : item.optional ? "Tùy chọn" : present ? "Có trong tủ · chưa rõ lượng" : "Chưa có trong tủ";
-            return <div className="cook-ingredient-row" key={item.ingredientId}><span className={present ? "ingredient-present-dot" : "ingredient-needed-dot"}/><span>{name}</span><small>{amountLabel}</small><em>{availabilityLabel}</em></div>;
-          })}</section>
           {cookingRecipe.tips.length > 0 && <aside className="cook-tip"><span className="cook-tip-icon"><Lightbulb size={19}/></span><div><h2>Mẹo cho món này</h2>{cookingRecipe.tips.slice(0, 2).map((tip, index) => <p key={`${index}-${tip}`}>{shortSourceTip(tip)}</p>)}</div></aside>}
-          <div className="cook-actions"><button className="cook-previous" onClick={() => { stopCookAlarm(); setCookingStep((step) => Math.max(0, step - 1)); }} disabled={cookingStep === 0} aria-label="Về bước trước"><ArrowLeft size={19}/><span>Trước</span></button><button className="cook-next" onClick={() => {
+          {cookingRecipe.verificationStatus !== "verified" && <p className="cook-source-note cook-source-attribution">Công thức chưa nấu thử · Nguồn: {cookingRecipe.source.url ? <a href={cookingRecipe.source.url} target="_blank" rel="noreferrer">{cookingRecipe.source.title} <ExternalLink size={12}/></a> : cookingRecipe.source.title}{cookingRecipe.instructionReference && cookingRecipe.instructionReference.url !== cookingRecipe.source.url && <> · Tham khảo: <a href={cookingRecipe.instructionReference.url} target="_blank" rel="noreferrer">{cookingRecipe.instructionReference.title} <ExternalLink size={12}/></a></>}</p>}
+          <div className="cook-actions"><button className="cook-previous" onClick={() => { if (pendingCookingStepRef.current !== null) return; stopCookAlarm(); const previousStep = Math.max(0, cookingStep - 1); changeCookingStepAfterClose(previousStep, "rewind"); }} disabled={cookingStep === 0 || pendingCookingStep !== null} aria-label="Về bước trước"><ArrowLeft size={19}/><span>Trước</span></button><button className="cook-next" disabled={pendingCookingStep !== null} onClick={() => {
             stopCookAlarm();
-            setDone((steps) => steps.includes(cookingStep) ? steps : [...steps, cookingStep]);
-            if (cookingStep < cookingRecipe.steps.length - 1) setCookingStep((step) => step + 1); else finishCooking();
+            if (pendingCookingStepRef.current !== null) return;
+            if (cookingStep < cookingRecipe.steps.length - 1) changeCookingStepAfterClose(cookingStep + 1, "complete"); else finishCooking();
           }}>{cookingStep === cookingRecipe.steps.length - 1 ? <><CheckCircle2 size={19}/> Hoàn tất món</> : <><CheckCircle2 size={20}/> Sang bước {cookingStep + 2}</>}</button></div>
         </section>}
         {page === "favorites" && (
@@ -3825,18 +3851,24 @@ function App() {
                   </article>;
                 })}
               </section>}
-              {modal.steps.length > 0 ? <><h3 className="steps-title">{mnnmRecipeSelection || anchayRecipeSelection ? "Các bước thực hiện" : "Cách làm"}</h3>{(mnnmRecipeSelection || anchayRecipeSelection) && <p className="mnnm-steps-summary">{modal.steps.length} bước · theo hướng dẫn gốc</p>}<div className={`steps${mnnmRecipeSelection ? " mnnm-steps" : ""}`}>
+              {modal.steps.length > 0 ? <><h3 className="steps-title">{mnnmRecipeSelection || anchayRecipeSelection ? "Các bước thực hiện" : "Cách làm"}</h3><p className="steps-summary">{modal.steps.length} bước · chạm vào bước để đánh dấu đã xong</p><div className={`steps${mnnmRecipeSelection ? " mnnm-steps" : ""}`}>
                 {modal.steps.map((step, i) => {
                   const phaseSeparator = mnnmRecipeSelection ? step.instruction.indexOf(": ") : -1;
                   const phase = phaseSeparator > 0 ? step.instruction.slice(0, phaseSeparator) : "";
                   const instruction = phase ? step.instruction.slice(phaseSeparator + 2) : step.instruction;
+                  const stepTitle = phase || step.title || "Thực hiện";
                   return <button
                     key={i}
                     className={`step${done.includes(i) ? " done" : ""}${mnnmRecipeSelection ? " mnnm-step" : ""}`}
                     onClick={() => setDone((d) => d.includes(i) ? d.filter((x) => x !== i) : [...d, i])}
+                    aria-pressed={done.includes(i)}
                   >
                     <span>{done.includes(i) ? <Check size={16} /> : i + 1}</span>
-                    {mnnmRecipeSelection ? <span className="mnnm-step-copy">{phase && <small>{phase}</small>}<p>{instruction}</p></span> : (modal.source.title === "Cookpad" || modal.source.title === "AnChay") && step.imageUrl ? <span className="cookpad-step-copy"><p>{step.instruction}</p><img src={step.imageUrl} alt={`Ảnh bước ${i + 1} của ${modal.name}`} loading="lazy" decoding="async" referrerPolicy="no-referrer"/></span> : <p>{step.instruction}</p>}
+                    <span className={`step-copy${mnnmRecipeSelection ? " mnnm-step-copy" : ""}`}>
+                      <small className="step-kicker">{stepTitle}{step.durationMinutes ? ` · ${step.durationMinutes} phút` : ""}</small>
+                      <p>{instruction}</p>
+                      {(modal.source.title === "Cookpad" || modal.source.title === "AnChay") && step.imageUrl && <img src={step.imageUrl} alt={`Ảnh bước ${i + 1} của ${modal.name}`} loading="lazy" decoding="async" referrerPolicy="no-referrer"/>}
+                    </span>
                   </button>;
                 })}
               </div></> : anchayDetailLoad === "loading" ? null : anchayRecipeSelection && anchayDetailLoad === "error" ? null : modal.source.title === "Cookpad" && cookpadDetailLoad === "loading" ? <div className="no-instructions" role="status"><b>Đang tải công thức Cookpad…</b><p>Chỉ tải chi tiết của món đang mở.</p></div> : modal.source.title === "Cookpad" && cookpadDetailLoad === "error" ? <div className="no-instructions" role="alert"><b>Chưa tải được chi tiết món.</b><p>Kiểm tra kết nối rồi thử lại.</p><button type="button" className="text-button" onClick={retryCookpadDetail}>Thử tải lại</button></div> : mnnmDetailLoad === "loading" ? null : <div className="no-instructions"><b>{anchayRecipeSelection ? "Trang AnChay chưa cung cấp hướng dẫn cho món này." : modal.source.title === "Cookpad" ? "Mục này hiện là thông tin tham chiếu từ Cookpad." : "Chưa có hướng dẫn chi tiết trong dữ liệu này."}</b>{anchayRecipeSelection && <p>Thông tin nguyên liệu và các bước được hiển thị đúng theo dữ liệu hiện có; app không tự bổ sung phần còn thiếu.</p>}{modal.source.title === "Cookpad" && <p>Nguyên liệu, định lượng và cách nấu chưa có trong app. Mở nguồn để xem công thức gốc.</p>}{modal.source.url && <a href={modal.source.url} target="_blank" rel="noreferrer">{modal.source.title === "Cookpad" ? "Mở món trên Cookpad" : "Mở trang nguồn"} <ExternalLink size={14}/></a>}</div>}
@@ -3846,6 +3878,7 @@ function App() {
                 {modal.tips.slice(0, 2).map((tip, index) => <p key={`${index}-${tip}`}>{shortSourceTip(tip)}</p>)}
               </div>}
               {mnnmRecipeSelection ? <p className="source">Nguồn Món Ngon Mỗi Ngày · chưa xác minh độc lập · <a href={mnnmRecipeSelection.source_url} target="_blank" rel="noreferrer">Mở nguồn</a></p> : <p className="source">Nguồn: {modal.source.title}{modal.source.url && <> · <a href={modal.source.url} target="_blank" rel="noreferrer">Mở nguồn</a></>}</p>}
+              {modal.id.startsWith("copper:") && <p className="source">Ảnh Copper theo <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>}
               {activeLibraryResultGroup && activeLibraryResultGroup.variants.length > 0 && <section className="library-variants" aria-label="Nguồn và biến thể của món này">
                 <h3>Nguồn / biến thể cùng tên</h3>
                 <p>Một thẻ món được giữ trong danh sách. Chọn nguồn hoặc thành phần khác để xem bản tương ứng.</p>
