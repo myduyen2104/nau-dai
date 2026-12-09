@@ -1571,6 +1571,17 @@ h1, h2, h3 { color: #1a1c18; }
 .fridge-summary-cta { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: #006738; color: #fff; font-size: 12px; font-weight: 800; }
 .fridge-summary-cta svg:last-child { margin-left: auto; }
 .fridge-summary-cta svg:first-child { margin-left: auto; }
+.fridge-result-group { display: grid; gap: 11px; margin-top: 22px; }
+.fridge-result-group + .fridge-result-group { padding-top: 20px; border-top: 1px solid #e9e6db; }
+.fridge-result-group-heading { display: flex; align-items: flex-start; gap: 10px; }
+.fridge-result-group-heading > div { min-width: 0; flex: 1; }
+.fridge-result-group-heading .screen-kicker { font-size: 9px; }
+.fridge-result-group-heading h3 { margin: 5px 0 4px; font: 750 19px/1.25 "Plus Jakarta Sans",sans-serif; letter-spacing: -.025em; }
+.fridge-result-group-heading p { margin: 0; color: #657168; font-size: 11px; line-height: 1.5; }
+.fridge-result-count { min-width: 30px; height: 30px; display: grid; place-items: center; border-radius: 999px; background: #e8f4e9; color: #006738; font-size: 12px; font-weight: 800; }
+.fridge-group-empty { padding: 16px; border: 1px dashed #d9dfd4; border-radius: 15px; background: #fffefa; }
+.fridge-group-empty b { color: #29372d; font-size: 12px; }
+.fridge-group-empty p { margin: 5px 0 0; color: #6a756c; font-size: 11px; line-height: 1.5; }
 .fridge-rescue-panel { margin: 0 0 17px; padding: 15px; border-radius: 16px; background: #ffede2; }
 .fridge-rescue-panel > div:first-child { display: flex; align-items: center; gap: 9px; }
 .rescue-symbol { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #f27a25; color: #fff; }
@@ -3206,6 +3217,68 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* Give the empty-pantry action clear breathing room below its divider. */
 .home-pantry-board .board-pantry-empty { margin-top: 12px; }
 
+.fridge-today-prompt { margin: 16px 0 20px; padding: 18px; border: 1px solid #e7e1d3; border-radius: 18px; background: #fffefa; box-shadow: 0 5px 18px #45351b0a; }
+.fridge-ideas-entry { display: grid; grid-template-columns: 40px minmax(0,1fr); gap: 10px 12px; align-items: start; margin: 14px 0 18px; padding: 16px; border: 1px solid #dce8d9; border-radius: 17px; background: linear-gradient(145deg,#f3f8ee,#fffefa); }
+.fridge-ideas-entry-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: #e5f2e4; color: #087044; }
+.fridge-ideas-entry > div { min-width: 0; }
+.fridge-ideas-entry > div .screen-kicker { font-size: 9px; }
+.fridge-ideas-entry h2 { margin: 3px 0 4px; color: #24352a; font: 750 16px/1.25 "Plus Jakarta Sans",sans-serif; }
+.fridge-ideas-entry p { margin: 0; color: #68736b; font-size: 12px; line-height: 1.5; }
+.fridge-ideas-entry > button { grid-column: 1 / -1; width: 100%; }
+.fridge-ideas-lead h1 { max-width: 20ch; font-size: clamp(27px,5vw,36px); }
+.fridge-ideas-lead p { max-width: 42ch; }
+.fridge-ideas-pantry-link { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 0 11px; border: 1px solid #dce5d9; border-radius: 999px; background: #fffefa; color: #315d42; font-size: 11px; font-weight: 700; }
+.fridge-today-prompt-heading > span { color: #087044; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.fridge-today-prompt-heading h2 { margin: 5px 0; color: #25362b; font: 750 22px/1.25 "Plus Jakarta Sans",sans-serif; }
+.fridge-today-prompt-heading p { margin: 0; color: #68736b; font-size: 12px; line-height: 1.5; }
+.fridge-prompt-meal-types { margin-top: 14px; }
+.fridge-today-prompt-heading > span { display: inline-block; padding: 4px 8px; border-radius: 99px; background: #e8f4e8; color: #087044; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.fridge-today-prompt-heading h2 { max-width: 22ch; margin: 10px 0 5px; font: 750 clamp(21px,5vw,25px)/1.2 "Plus Jakarta Sans",sans-serif; }
+.fridge-mood-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 16px; }
+.fridge-mood-choices button { position: relative; min-width: 0; min-height: 128px; display: grid; align-content: end; justify-items: start; gap: 5px; padding: 11px 9px; overflow: hidden; border: 1px solid #e5e2d8; border-radius: 15px; background: linear-gradient(180deg,#fff 0%,#faf8f1 100%); color: #34483a; text-align: left; cursor: pointer; }
+.fridge-mood-choices button > span { margin: auto auto 3px; font-size: 34px; line-height: 1; }
+.fridge-mood-choices button b { font-size: 12px; line-height: 1.2; }
+.fridge-mood-choices button small { color: #728076; font-size: 9px; line-height: 1.25; }
+.fridge-mood-choices button > svg { position: absolute; top: 8px; right: 8px; color: #087044; }
+.fridge-mood-choices button.is-selected { border: 2px solid #16804d; background: #edf7ee; box-shadow: inset 0 0 0 2px #ffffff; }
+.fridge-choice-section { margin-top: 16px; }
+.fridge-choice-section h3 { margin: 0 0 9px; color: #25362b; font: 750 14px/1.25 "Plus Jakarta Sans",sans-serif; }
+.fridge-category-choices { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
+.fridge-category-choices button { min-height: 39px; padding: 0 5px; border: 1px solid #e4e5da; border-radius: 11px; background: #fffefa; color: #4c5b4f; font: 650 10px "Plus Jakarta Sans",sans-serif; cursor: pointer; }
+.fridge-category-choices button.is-selected { border-color: #18804d; background: #e8f5e9; color: #075d34; box-shadow: inset 0 0 0 1px #18804d; }
+.fridge-preference-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.fridge-preference-chips button { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border: 1px solid #dce8d9; border-radius: 99px; background: #f5f8ef; color: #315d42; font-size: 11px; font-weight: 700; cursor: pointer; }
+.fridge-preference-chips button.is-selected { border-color: #18804d; background: #e3f3e5; box-shadow: inset 0 0 0 1px #18804d; }
+.fridge-random-ideas { display: block; margin: 10px auto 0; padding: 6px 10px; border: 0; background: transparent; color: #087044; font-size: 11px; font-weight: 700; cursor: pointer; }
+.fridge-prompt-quick-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+.fridge-prompt-quick-choices button { min-width: 0; min-height: 90px; display: grid; align-content: start; justify-items: start; gap: 4px; padding: 11px; border: 1px solid #e6e3d9; border-radius: 13px; background: #faf9f4; color: #33483a; text-align: left; cursor: pointer; }
+.fridge-prompt-quick-choices button > span { font-size: 18px; }
+.fridge-prompt-quick-choices button b { font-size: 12px; }
+.fridge-prompt-quick-choices button small { color: #738076; font-size: 10px; line-height: 1.35; }
+.fridge-prompt-quick-choices button.is-selected { border-color: #16804d; background: #edf7ee; box-shadow: inset 0 0 0 1px #16804d; }
+.fridge-prompt-more { margin-top: 12px; border-top: 1px solid #eeece4; }
+.fridge-prompt-more summary { padding: 12px 0 2px; color: #315d42; font-size: 12px; font-weight: 700; cursor: pointer; }
+.fridge-prompt-preferences { display: grid; gap: 10px; margin-top: 8px; }
+.fridge-prompt-preferences .pref-section { margin: 0; padding: 12px; border: 1px solid #ece8dd; border-radius: 13px; background: #fff; }
+.fridge-prompt-preferences .pref-section h2 { font-size: 14px; }
+.fridge-prompt-preferences .pref-row { min-height: 48px; }
+.fridge-prompt-submit { width: 100%; margin-top: 15px; }
+@media (max-width: 480px) {
+  .fridge-today-prompt { margin: 12px 0 16px; padding: 14px; }
+  .fridge-mood-choices { gap: 6px; margin-top: 13px; }
+  .fridge-mood-choices button { min-height: 116px; gap: 4px; padding: 9px 7px; border-radius: 13px; }
+  .fridge-mood-choices button > span { font-size: 30px; }
+  .fridge-mood-choices button b { font-size: 11px; }
+  .fridge-mood-choices button small { font-size: 8px; }
+  .fridge-choice-section { margin-top: 14px; }
+  .fridge-category-choices { gap: 5px; }
+  .fridge-category-choices button { font-size: 9px; }
+  .fridge-prompt-quick-choices { gap: 6px; }
+  .fridge-prompt-quick-choices button { min-height: 86px; padding: 9px 8px; }
+  .fridge-prompt-quick-choices button b { font-size: 11px; }
+  .fridge-prompt-quick-choices button small { font-size: 9px; }
+}
+
 /* Home fridge matches are compact horizontal cards, rather than full recipe posters. */
 .suggestion-preview .preview-scroll { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .suggestion-preview .recipe-card,
@@ -3666,4 +3739,642 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .app-page-cook .cook-header-title { grid-column: 2; grid-row: 1; min-width: 0; text-align: left; }
   .app-page-cook .cook-header-title strong { font-size: 17px; }
   .app-page-cook .cook-more-menu { grid-column: 3; grid-row: 1; justify-self: end; }
+}
+
+/* Meal ideas follows the selected mood-board layout: open canvas, visible progress and generous choices. */
+.fridge-today-prompt { margin: 6px 0 20px; padding: 8px 12px 20px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.fridge-today-prompt-heading { margin-bottom: 18px; }
+.fridge-prompt-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 22px; }
+.fridge-prompt-progress > span { flex: 0 0 auto; padding: 5px 9px; border-radius: 99px; background: #e7f2e6; color: #087044; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.fridge-prompt-progress > i { height: 4px; flex: 1; overflow: hidden; border-radius: 99px; background: #e7e5db; }
+.fridge-prompt-progress > i > b { display: block; width: 50%; height: 100%; border-radius: inherit; background: #138253; }
+.fridge-today-prompt-heading > .screen-kicker { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; color: #087044; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.fridge-today-prompt-heading h1 { margin: 0 0 5px; color: #1d2d25; font: 750 clamp(27px,7vw,34px)/1.1 "Plus Jakarta Sans",sans-serif; letter-spacing: -.045em; text-wrap: balance; }
+.fridge-today-prompt-heading h2 { max-width: none; margin: 20px 0 5px; color: #25362b; font: 750 clamp(20px,5.2vw,24px)/1.2 "Plus Jakarta Sans",sans-serif; letter-spacing: -.03em; text-wrap: balance; }
+.fridge-today-prompt-heading p { font-size: 12px; line-height: 1.5; text-wrap: pretty; }
+.fridge-ideas-pantry-link { min-height: 36px; margin-top: 9px; padding: 0 10px; font-size: 10px; }
+.fridge-mood-choices { gap: 9px; margin-top: 17px; }
+.fridge-mood-choices button { min-height: 144px; gap: 6px; padding: 12px 10px; border-radius: 15px; }
+.fridge-mood-choices button > span { width: 54px; height: 54px; display: grid; place-items: center; margin: auto auto 5px; border-radius: 17px; background: #f1eee4; font-size: 34px; }
+.fridge-mood-choices button b { font-size: 12px; }
+.fridge-mood-choices button small { font-size: 9px; }
+.fridge-mood-choices button.is-selected { border: 2px solid #16804d; background: #edf7ee; box-shadow: 0 3px 10px #16804d12; }
+.fridge-mood-choices button.is-selected > span { background: #deefe0; }
+.fridge-choice-section { margin-top: 17px; }
+.fridge-choice-section h3 { margin-bottom: 9px; font-size: 13px; }
+.fridge-category-choices { gap: 6px; }
+.fridge-category-choices button { min-height: 43px; display: inline-flex; justify-content: center; align-items: center; gap: 4px; padding: 0 4px; border-radius: 12px; font-size: 10px; }
+.fridge-category-choices button > span { font-size: 13px; }
+.fridge-preference-section { margin-top: 16px; }
+.fridge-preference-chips button { min-height: 38px; }
+.fridge-prompt-more { margin-top: 13px; }
+.fridge-prompt-more summary { min-height: 40px; display: flex; align-items: center; padding: 7px 0; }
+.fridge-prompt-submit { min-height: 48px; margin-top: 13px; background: #c95732; box-shadow: 0 3px 8px #8f381d1f; }
+.fridge-prompt-submit:hover { background: #b94b28; }
+.fridge-random-ideas { margin-top: 7px; color: #315d42; }
+@media (max-width: 480px) {
+  .fridge-today-prompt { margin: 0 0 16px; padding: 5px 11px 18px; }
+  .fridge-today-prompt-heading { margin-bottom: 15px; }
+  .fridge-prompt-progress { margin-bottom: 18px; }
+  .fridge-mood-choices { gap: 7px; margin-top: 15px; }
+  .fridge-mood-choices button { min-height: 137px; padding: 10px 8px; }
+  .fridge-mood-choices button > span { width: 48px; height: 48px; font-size: 31px; }
+  .fridge-mood-choices button b { font-size: 11px; }
+  .fridge-mood-choices button small { font-size: 8px; }
+  .fridge-category-choices { gap: 5px; }
+  .fridge-category-choices button { min-height: 42px; font-size: 9px; }
+}
+.fridge-prompt-kicker { width: fit-content; display: flex; align-items: center; gap: 5px; margin-bottom: 4px; color: #087044; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+
+/* Match the approved mood picker: one editorial title, illustration-led cards and compact preference row. */
+.fridge-today-prompt { margin: 0 0 12px; padding: 3px 12px 10px; }
+.fridge-today-prompt-heading { text-align: center; margin: 0 0 17px; }
+.fridge-prompt-progress { margin: 0 0 22px; text-align: left; }
+.fridge-today-prompt-heading h1 { max-width: 22ch; margin: 0 auto 7px; font: 750 clamp(23px,6vw,29px)/1.12 Georgia,"Times New Roman",serif; letter-spacing: -.025em; color: #153a26; }
+.fridge-today-prompt-heading p { margin: 0 auto; max-width: 38ch; font-size: 11px; }
+.fridge-mood-choices { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 0; }
+.fridge-mood-choices button { min-height: 164px; grid-template-rows: 1fr auto auto; align-content: stretch; justify-items: center; gap: 5px; padding: 12px 6px 11px; border: 1px solid #e7dfd2; border-radius: 15px; background: linear-gradient(160deg,#fffdf8,#f8f4e9); text-align: center; }
+.fridge-mood-choices button > span { width: 100%; height: auto; display: flex; align-items: center; justify-content: center; margin: 0; border-radius: 0; background: transparent; font-size: 61px; filter: drop-shadow(0 2px 1px #422b1418); }
+.fridge-mood-choices button b { justify-self: start; padding-left: 5px; font-size: 14px; color: #143d28; }
+.fridge-mood-choices button small { justify-self: start; padding: 0 5px; font-size: 9px; }
+.fridge-mood-choices button > svg,.fridge-mood-choices button > .mood-radio { top: 9px; right: 9px; }
+.fridge-mood-choices button > .mood-radio { position: absolute; width: 14px; height: 14px; border: 1px solid #879687; border-radius: 50%; }
+.fridge-mood-choices button.is-selected { border: 2px solid #16804d; background: #eaf5e8; box-shadow: none; }
+.fridge-mood-choices button.is-selected > span { background: transparent; }
+.fridge-choice-section { margin-top: 13px; }
+.fridge-choice-section h3 { margin-bottom: 8px; font-size: 13px; }
+.fridge-category-choices { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+.fridge-category-choices button { min-height: 43px; gap: 3px; padding: 0 4px; font-size: 10px; background: #fffdf8; }
+.fridge-category-choices button > span { font-size: 16px; }
+.fridge-preference-section { margin-top: 13px; }
+.fridge-preference-section h3 { margin-bottom: 7px; }
+.fridge-preference-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.fridge-preference-chips { flex: 0 0 auto; gap: 6px; }
+.fridge-preference-chips button { min-height: 34px; gap: 5px; padding: 0 9px; font-size: 10px; }
+.fridge-preference-chips button > b { font-size: 13px; line-height: 1; }
+.fridge-prompt-more { flex: 0 0 auto; margin: 0; border: 0; }
+.fridge-prompt-more summary { min-height: 34px; gap: 4px; padding: 4px 5px; font-size: 10px; }
+.fridge-prompt-submit { min-height: 43px; margin-top: 15px; }
+.fridge-random-ideas { margin-top: 4px; padding: 4px 8px; font-size: 10px; }
+.fridge-ideas-pantry-link { display: flex; width: fit-content; min-height: 31px; margin: 8px auto 0; padding: 0 10px; font-size: 9px; }
+@media (max-width: 480px) {
+  .fridge-today-prompt { margin: 0 0 9px; padding: 2px 10px 8px; }
+  .fridge-today-prompt-heading { margin-bottom: 15px; }
+  .fridge-prompt-progress { margin-bottom: 20px; }
+  .fridge-today-prompt-heading h1 { font-size: 24px; }
+  .fridge-mood-choices { gap: 6px; }
+  .fridge-mood-choices button { min-height: 153px; padding: 11px 5px 9px; }
+  .fridge-mood-choices button > span { font-size: 55px; }
+  .fridge-mood-choices button b { font-size: 12px; }
+  .fridge-mood-choices button small { font-size: 8px; }
+  .fridge-category-choices button { min-height: 41px; font-size: 9px; }
+  .fridge-category-choices button > span { font-size: 14px; }
+  .fridge-preference-row { gap: 4px; }
+  .fridge-preference-chips { gap: 4px; }
+  .fridge-preference-chips button { padding: 0 7px; font-size: 9px; }
+  .fridge-prompt-more summary { padding-inline: 2px; font-size: 9px; }
+}
+.fridge-mood-choices button > .fridge-mood-art { width: 100%; height: 92px; display: grid; place-items: center; margin: 0; background: transparent; }
+.fridge-mood-choices button > .fridge-mood-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fridge-mood-choices button.is-selected > .fridge-mood-art { background: transparent; }
+.fridge-category-choices button.is-selected { position: relative; }
+.fridge-category-choices button.is-selected > svg { color: #087044; flex: 0 0 auto; }
+@media (max-width: 480px) {
+  .fridge-mood-choices button { min-height: 151px; grid-template-rows: 90px auto auto; }
+  .fridge-mood-choices button > .fridge-mood-art { height: 88px; }
+}
+@media (max-width: 699px) {
+  .app-page-ideas > main { padding-right: 11px; padding-left: 11px; }
+}
+.fridge-mood-choices button > .fridge-mood-art { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.fridge-mood-choices button > .fridge-mood-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.fridge-mood-choices button > .fridge-mood-art img { transform: scale(1.16); }
+.fridge-category-choices button { min-height: 45px; gap: 3px; padding: 2px 4px; }
+.fridge-category-choices button > .fridge-category-art { width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center; }
+.fridge-category-choices button > .fridge-category-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fridge-category-choices button > .fridge-category-label { white-space: nowrap; }
+.fridge-category-choices button.is-selected > svg { width: 13px; height: 13px; }
+@media (max-width: 480px) {
+  .fridge-category-choices button { min-height: 42px; gap: 2px; padding: 1px 2px; font-size: 9px; }
+  .fridge-category-choices button > .fridge-category-art { width: 22px; height: 22px; flex-basis: 22px; }
+}
+.fridge-category-choices button > .fridge-category-art { width: 28px; height: 28px; flex-basis: 28px; }
+@media (max-width: 480px) {
+  .fridge-category-choices button > .fridge-category-art { width: 26px; height: 26px; flex-basis: 26px; }
+}
+/* Keep each illustrated meal chip inside its equal-width grid cell. */
+.fridge-category-choices { width: 100%; min-width: 0; }
+.fridge-category-choices button { width: 100%; min-width: 0; overflow: hidden; }
+.fridge-category-choices button > .fridge-category-art { width: 21px; height: 21px; flex: 0 0 21px; }
+.fridge-category-choices button > .fridge-category-label { min-width: 0; overflow: hidden; text-overflow: clip; font-size: 9px; }
+.fridge-category-choices button.is-selected > svg { position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; flex: none; }
+.fridge-category-choices button.is-selected { padding-right: 12px; }
+.fridge-preference-row { min-width: 0; }
+.fridge-prompt-more[open] { flex: 1 0 100%; width: 100%; min-width: 0; }
+.fridge-prompt-preferences { width: 100%; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.fridge-prompt-preferences .pref-section { width: 100%; min-width: 0; }
+.fridge-prompt-preferences .pref-row { min-width: 0; }
+@media (max-width: 480px) {
+  .fridge-category-choices button { gap: 2px; padding-inline: 2px; }
+  .fridge-category-choices button.is-selected { padding-right: 12px; }
+  .fridge-category-choices button > .fridge-category-label { font-size: 8px; }
+  .fridge-category-choices button > .fridge-category-art { width: 20px; height: 20px; flex-basis: 20px; }
+}
+.fridge-category-choices button > .fridge-category-art { width: 26px; height: 26px; flex-basis: 26px; }
+.fridge-category-choices button > .fridge-category-label { font-size: 10px; }
+.fridge-category-choices button.is-selected { padding-right: 2px; }
+@media (max-width: 480px) {
+  .fridge-category-choices button > .fridge-category-art { width: 24px; height: 24px; flex-basis: 24px; }
+  .fridge-category-choices button > .fridge-category-label { font-size: 9px; }
+  .fridge-category-choices button.is-selected { padding-right: 2px; }
+}
+.fridge-category-choices button > .fridge-category-art { width: 30px; height: 30px; flex-basis: 30px; }
+@media (max-width: 480px) {
+  .fridge-category-choices button > .fridge-category-art { width: 28px; height: 28px; flex-basis: 28px; }
+}
+
+/* Question-by-question meal planner */
+.fridge-today-prompt { padding-top: 5px; }
+.fridge-preference-context { display: grid; grid-template-columns: 19px minmax(0,1fr); align-items: start; gap: 8px; margin: -5px 0 18px; padding: 11px 12px; border: 1px solid #dce9dc; border-radius: 14px; background: #f1f7ef; color: #27613e; }
+.fridge-preference-context > svg { margin-top: 1px; }
+.fridge-preference-context > div { min-width: 0; display: grid; gap: 4px; }
+.fridge-preference-context b { font-size: 11px; line-height: 1.3; }
+.fridge-preference-context span { color: #4e6754; font-size: 10px; line-height: 1.45; }
+.fridge-preference-context > small { grid-column: 2; color: #748075; font-size: 9px; line-height: 1.35; }
+.fridge-today-prompt-heading { margin-bottom: 22px; }
+.fridge-today-prompt-heading h1 { max-width: 26ch; }
+.fridge-today-prompt-heading p { min-height: 17px; }
+.fridge-wizard-options { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; }
+.fridge-wizard-options > button { position: relative; min-width: 0; min-height: 66px; display: flex; align-items: center; gap: 11px; padding: 9px 38px 9px 11px; border: 1px solid #e4dfd3; border-radius: 15px; background: #fffdf8; color: #27372d; text-align: left; transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease; }
+.fridge-wizard-options > button > img { width: 48px; height: 48px; flex: 0 0 48px; object-fit: contain; }
+.fridge-wizard-options > button > span { min-width: 0; display: grid; gap: 3px; }
+.fridge-wizard-options > button b { font-size: 13px; line-height: 1.25; }
+.fridge-wizard-options > button small { color: #737c73; font-size: 10px; line-height: 1.35; }
+.fridge-wizard-options > button > svg { position: absolute; top: 50%; right: 12px; color: #087044; transform: translateY(-50%); }
+.fridge-wizard-options > button.is-selected { border-color: #16804d; background: #edf7ee; box-shadow: inset 0 0 0 1px #16804d; }
+.staple-options { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.staple-options > button { min-height: 68px; gap: 5px; padding: 7px 18px 7px 6px; border-radius: 13px; }
+.staple-options > button > img { width: 38px; height: 42px; flex-basis: 38px; }
+.staple-options > button > span { font-size: 11px; font-weight: 700; line-height: 1.2; }
+.staple-options > button > svg { top: 8px; right: 6px; width: 14px; height: 14px; transform: none; }
+.protein-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.protein-options > button { min-height: 52px; padding-left: 14px; font-size: 13px; font-weight: 700; }
+.effort-options > button { min-height: 68px; }
+.fridge-wizard-actions { display: flex; gap: 9px; margin-top: 18px; }
+.fridge-wizard-actions .fridge-prompt-submit { flex: 1; width: auto; margin: 0; }
+.fridge-prompt-submit:disabled { background: #d7d9d0; box-shadow: none; color: #777d74; cursor: not-allowed; }
+.fridge-wizard-back { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 13px; border: 1px solid #dedbd0; border-radius: 999px; background: #fffdf8; color: #37473b; font-size: 12px; font-weight: 700; }
+@media (max-width: 480px) {
+  .fridge-today-prompt { padding: 3px 10px 12px; }
+  .fridge-today-prompt-heading { margin-bottom: 19px; }
+  .staple-options { gap: 7px; }
+  .staple-options > button { min-height: 62px; gap: 3px; padding-left: 5px; }
+  .staple-options > button > img { width: 34px; height: 38px; flex-basis: 34px; }
+  .staple-options > button > span { font-size: 10px; }
+  .fridge-wizard-options { gap: 8px; }
+  .fridge-wizard-back { padding-inline: 11px; }
+}
+
+/* Keep the original illustrated meal-idea look while presenting one question per step. */
+.fridge-today-prompt { padding: 4px 10px 16px; }
+.fridge-today-prompt-heading { margin: 0 auto 22px; text-align: center; }
+.fridge-today-prompt-heading h1 { max-width: 24ch; margin: 0 auto 7px; color: #153a26; font: 750 clamp(25px,6vw,31px)/1.12 Alegreya,Georgia,serif; letter-spacing: -.025em; text-wrap: balance; }
+.fridge-today-prompt-heading p { max-width: 38ch; min-height: 0; margin: 0 auto; color: #657168; font-size: 12px; line-height: 1.5; }
+.fridge-prompt-progress { margin-bottom: 24px; }
+.staple-options { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.staple-options > button { min-height: 116px; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-content: stretch; gap: 3px; padding: 10px 5px 9px; border-radius: 15px; background: linear-gradient(160deg,#fffefa,#f7f3e9); text-align: center; }
+.staple-options > button > img { width: 74px; height: 73px; flex: none; object-fit: contain; transform: scale(1.12); }
+.staple-options > button > span { justify-self: center; align-self: end; font-size: 12px; line-height: 1.2; }
+.staple-options > button > svg { top: 7px; right: 7px; width: 16px; height: 16px; }
+.staple-options > button.is-selected { border: 2px solid #16804d; background: #eaf5e8; box-shadow: none; }
+.fridge-wizard-options:not(.staple-options) > button { border-radius: 15px; background: #fffefa; }
+.fridge-wizard-options:not(.staple-options) > button.is-selected { background: #eaf5e8; }
+.fridge-wizard-actions { margin-top: 20px; }
+.fridge-wizard-actions .fridge-prompt-submit { min-height: 48px; }
+.fridge-wizard-back { min-height: 48px; }
+@media (max-width: 480px) {
+  .fridge-today-prompt { padding: 3px 8px 14px; }
+  .fridge-today-prompt-heading { margin-bottom: 20px; }
+  .fridge-today-prompt-heading h1 { font-size: 27px; }
+  .fridge-prompt-progress { margin-bottom: 22px; }
+  .staple-options { gap: 8px; }
+  .staple-options > button { min-height: 108px; padding: 8px 4px 8px; }
+  .staple-options > button > img { width: 68px; height: 68px; }
+  .staple-options > button > span { font-size: 11px; }
+}
+.staple-options > button { min-height: 142px; }
+.staple-options > button > img { width: 92px; height: 92px; transform: scale(1.08); }
+@media (max-width: 480px) {
+  .staple-options > button { min-height: 132px; }
+  .staple-options > button > img { width: 84px; height: 84px; }
+}
+.fridge-today-prompt-heading h1 { font-family: Alegreya, Georgia, serif !important; }
+.fridge-mood-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.fridge-mood-options > button { position: relative; min-width: 0; min-height: 150px; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 2px; padding: 10px 7px 11px; border: 1px solid #e5dfd1; border-radius: 16px; background: linear-gradient(155deg,#fffefa,#f7f2e7); color: #173c27; text-align: left; transition: border-color .16s ease, background-color .16s ease, transform .16s ease; }
+.fridge-mood-options > button > img { width: min(100%,94px); height: 91px; object-fit: contain; align-self: center; }
+.fridge-mood-options > button > span { width: 100%; display: grid; gap: 3px; }
+.fridge-mood-options > button b { font-size: 12px; line-height: 1.2; }
+.fridge-mood-options > button small { color: #778078; font-size: 9px; line-height: 1.25; }
+.fridge-mood-options > button > svg { position: absolute; top: 8px; right: 8px; color: #087044; }
+.fridge-mood-options > button.is-selected { border: 2px solid #16804d; padding: 9px 6px 10px; background: #eaf5e8; box-shadow: 0 3px 9px #1b593015; }
+@media(max-width:390px) { .fridge-mood-options { gap: 6px; } .fridge-mood-options > button { min-height: 137px; padding-inline: 5px; } .fridge-mood-options > button > img { height: 78px; } .fridge-mood-options > button b { font-size: 11px; } .fridge-mood-options > button small { font-size: 8px; } }
+.fridge-today-prompt { padding-top: 0; }
+.fridge-ideas-banner { min-height: 122px; display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow: hidden; margin: 0 0 22px; padding: 17px 16px 15px 18px; border: 1px solid #eadfc9; border-radius: 19px; background: radial-gradient(ellipse at 93% 12%,#f9d6a45e 0,transparent 44%),linear-gradient(115deg,#fff2df 0%,#fff8ed 56%,#f2f4df 100%); box-shadow: 0 6px 18px #593c1710; }
+.fridge-ideas-banner-copy { min-width: 0; display: grid; gap: 6px; }
+.fridge-ideas-banner-copy > span { display: flex; align-items: center; gap: 5px; color: #087044; font-size: 9px; font-weight: 800; letter-spacing: .075em; }
+.fridge-ideas-banner-copy > b { max-width: 22ch; color: #233a2b; font: 700 20px/1.13 Alegreya,Georgia,serif; }
+.fridge-ideas-banner-copy > small { max-width: 33ch; color: #69736a; font-size: 10px; line-height: 1.4; }
+.fridge-ideas-banner-art { flex: 0 0 112px; height: 92px; position: relative; }
+.fridge-ideas-banner-art img { position: absolute; width: 68px; height: 68px; object-fit: contain; filter: drop-shadow(0 4px 4px #57421b18); }
+.fridge-ideas-banner-art img:first-child { z-index: 2; top: 12px; left: 2px; transform: rotate(-9deg); }
+.fridge-ideas-banner-art img:nth-child(2) { z-index: 1; top: -4px; right: 0; transform: rotate(9deg); }
+.fridge-ideas-banner-art img:last-child { z-index: 3; right: 4px; bottom: -6px; width: 50px; height: 50px; }
+.fridge-today-prompt-heading { margin-bottom: 15px; }
+.fridge-ideas-banner { position: relative; min-height: 202px; isolation: isolate; margin: 0 0 26px; padding: 29px 18px 26px 24px; border: 1px solid #eadfc8; border-radius: 24px; background: linear-gradient(110deg,#fff3df 0%,#fff8eb 55%,#f1f2df 100%); box-shadow: 0 6px 16px #60431910; }
+.fridge-ideas-banner::before { position: absolute; z-index: -1; content: ""; width: 154px; height: 154px; right: -23px; top: -51px; border-radius: 50%; background: #fffdf08c; }
+.fridge-ideas-banner-copy { gap: 8px; }
+.fridge-ideas-banner-copy > span { width: fit-content; display: inline-flex; align-items: center; gap: 5px; color: #087044; font-size: 9px; font-weight: 800; letter-spacing: .07em; }
+.fridge-ideas-banner-copy > b { max-width: 16ch; color: #103b22; font: 750 clamp(27px,7vw,36px)/.98 Georgia,"Times New Roman",serif; letter-spacing: -.035em; text-wrap: balance; }
+.fridge-ideas-banner-copy > small { max-width: 30ch; color: #62695c; font: 500 12px/1.45 "Plus Jakarta Sans",Arial,sans-serif; }
+.fridge-ideas-banner-art { flex: 0 0 158px; height: 156px; }
+.fridge-ideas-banner-art img { width: 106px; height: 106px; padding: 2px; border: 1px solid #e9dfcd; border-radius: 17px; background: #fffdf8; box-shadow: 0 4px 9px #4d3b1e16; }
+.fridge-ideas-banner-art img:first-child { top: 32px; left: 0; transform: rotate(-7deg); }
+.fridge-ideas-banner-art img:nth-child(2) { top: 0; right: 0; transform: rotate(6deg); }
+.fridge-ideas-banner-art img:last-child { right: 0; bottom: -4px; width: 72px; height: 72px; padding: 1px; border-radius: 14px; transform: rotate(3deg); }
+.fridge-ideas-banner-copy > b::after { content: ""; display: block; width: 54%; height: 5px; margin: 5px 0 0 4px; border-bottom: 3px solid #75a845; border-radius: 50%; transform: rotate(-2deg); }
+.fridge-today-prompt-heading h1 { font-family: Georgia,"Times New Roman",serif !important; font-weight: 700 !important; color: #103b22 !important; letter-spacing: -.035em !important; }
+@media(max-width:390px) { .fridge-ideas-banner { min-height: 184px; margin-bottom: 22px; padding: 24px 8px 21px 15px; border-radius: 21px; } .fridge-ideas-banner-art { flex-basis: 125px; height: 139px; transform: scale(.9); transform-origin: center right; margin-left: -8px; } .fridge-ideas-banner-copy { gap: 7px; } .fridge-ideas-banner-copy > span { font-size: 8px; } .fridge-ideas-banner-copy > b { max-width: 14ch; font-size: 25px; } .fridge-ideas-banner-copy > small { font-size: 10px; } }
+.style-options > button { min-height: 104px; gap: 14px; padding-left: 13px; }
+.style-options > button > img { width: 72px; height: 72px; flex-basis: 72px; }
+.protein-options { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.protein-options > button { min-height: 116px; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-content: stretch; gap: 3px; padding: 10px 18px 10px 6px; border-radius: 15px; text-align: center; }
+.protein-options > button > img { width: 72px; height: 72px; flex: none; object-fit: contain; }
+.protein-options > button > span { justify-self: center; font-size: 12px; font-weight: 700; }
+.protein-options > button > svg { top: 7px; right: 7px; width: 15px; height: 15px; transform: none; }
+.effort-options > button { min-height: 94px; gap: 14px; }
+.effort-options > button > img { width: 68px; height: 68px; flex-basis: 68px; }
+@media (max-width: 480px) {
+  .style-options > button { min-height: 94px; gap: 10px; }
+  .style-options > button > img { width: 64px; height: 64px; flex-basis: 64px; }
+  .protein-options { gap: 7px; }
+  .protein-options > button { min-height: 104px; padding: 8px 16px 8px 4px; }
+  .protein-options > button > img { width: 62px; height: 62px; }
+  .protein-options > button > span { font-size: 11px; }
+  .effort-options > button { min-height: 86px; }
+}
+.protein-options > button { min-height: 132px; }
+.protein-options > button > img { width: 88px; height: 88px; transform: scale(1.14); }
+.effort-options > button > img { transform: scale(1.12); }
+@media (max-width: 480px) {
+  .protein-options > button { min-height: 124px; }
+  .protein-options > button > img { width: 80px; height: 80px; }
+}
+.fridge-ideas-banner { min-height: 166px; margin: 0 0 22px; padding: 21px 13px 19px 20px; gap: 3px; border-radius: 22px; background: linear-gradient(112deg,#fff0d9 0%,#fff8ed 55%,#f1f1df 100%); }
+.fridge-ideas-banner::before { width: 145px; height: 145px; right: -28px; top: -45px; background: #fffef38c; }
+.fridge-ideas-banner-copy { flex: 1 1 0; gap: 6px; }
+.fridge-ideas-banner-copy > span { font-size: 8px; letter-spacing: .08em; }
+.fridge-ideas-banner-copy > b { max-width: 13ch; font-size: clamp(24px,6.3vw,31px); line-height: 1.02; }
+.fridge-ideas-banner-copy > b::after { width: 45%; margin-top: 3px; border-color: #79a849; }
+.fridge-ideas-banner-copy > small { max-width: 25ch; font-size: 9px; line-height: 1.4; }
+.fridge-ideas-banner-art { flex: 0 0 136px; height: 138px; margin-left: -7px; }
+.fridge-ideas-banner-art img { width: 94px; height: 94px; border-radius: 16px; }
+.fridge-ideas-banner-art img:first-child { top: 30px; left: -2px; transform: rotate(-8deg); }
+.fridge-ideas-banner-art img:nth-child(2) { top: 0; right: 0; transform: rotate(7deg); }
+.fridge-ideas-banner-art img:last-child { width: 67px; height: 67px; right: 0; bottom: -1px; }
+.fridge-ideas-banner { min-height: 180px; padding: 18px 12px 17px 20px; }
+.fridge-ideas-banner-copy > b { max-width: 12ch; font-size: clamp(23px,6vw,30px); }
+.fridge-ideas-banner-art { flex: 0 0 176px; height: 154px; margin-left: -26px; }
+.fridge-ideas-banner-art img { position: absolute; width: 260px; height: 190px; max-width: none; right: -37px; top: -18px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; object-fit: contain; }
+@media(max-width:390px) { .fridge-ideas-banner { min-height: 168px; padding-left: 15px; } .fridge-ideas-banner-copy > b { max-width: 11ch; font-size: 23px; } .fridge-ideas-banner-art { flex-basis: 153px; height: 145px; margin-left: -25px; } .fridge-ideas-banner-art img { width: 235px; height: 176px; right: -38px; top: -15px; } }
+@media(max-width:390px) {
+  .fridge-ideas-banner { min-height: 154px; padding: 18px 8px 16px 15px; }
+  .fridge-ideas-banner-copy > b { max-width: 12ch; font-size: 24px; }
+  .fridge-ideas-banner-art { flex-basis: 120px; height: 127px; }
+}
+.fridge-ideas-banner-art img.is-hero-art { position: absolute; z-index: 1; width: 260px; height: 190px; max-width: none; right: -37px; top: -18px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; object-fit: contain; filter: none; transform: none; }
+@media(max-width:390px) { .fridge-ideas-banner-art img.is-hero-art { width: 235px; height: 176px; right: 48px; top: -15px; } }
+.fridge-ideas-banner > img.is-hero-art { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; max-width: none; padding: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; object-fit: cover; object-position: 70% center; }
+.fridge-mood-options > button > img { mix-blend-mode: multiply; }
+.fridge-mood-options > button b { font-size: 14px; }
+.fridge-mood-options > button small { font-size: 9px; }
+.fridge-prompt-submit:disabled { background: #c85130; color: #fff; opacity: .82; }
+.fridge-today-prompt-heading h1 { font-size: clamp(25px,6.5vw,32px) !important; }
+.fridge-ideas-banner-art img.is-hero-art { width: 230px; height: 170px; right: 18px; top: -8px; }
+.fridge-ideas-banner { position: relative; min-height: 184px; display: block; overflow: hidden; padding: 0; margin-bottom: 14px; border: 1px solid #eee0c4; border-radius: 19px; background: #fff2d9; box-shadow: 0 3px 12px #4b371710; }
+.fridge-ideas-banner::before { z-index: 1; inset: 0 auto 0 0; width: 66%; height: auto; border-radius: 0; background: linear-gradient(90deg,#fff0d9 0%,#fff2dfed 72%,#fff2df00 100%); pointer-events: none; }
+.fridge-ideas-banner-art { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.fridge-ideas-banner-art img.is-hero-art { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; object-fit: cover; object-position: 70% center; }
+.fridge-ideas-banner-copy { position: absolute; z-index: 2; inset: 0 auto 0 21px; width: 55%; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.fridge-ideas-banner-copy > span { width: fit-content; font-family: "Plus Jakarta Sans",Arial,sans-serif; font-size: 9px; letter-spacing: .1em; }
+.fridge-ideas-banner-copy > b { max-width: 12ch; font: italic 700 clamp(23px,6.3vw,31px)/1.08 Georgia,"Times New Roman",serif; letter-spacing: -.03em; }
+.fridge-ideas-banner-copy > b { font-family: Georgia,"Times New Roman",serif !important; font-style: italic !important; font-weight: 700 !important; }
+.fridge-ideas-banner-copy > b { max-width: 16ch; font-size: clamp(22px,5.8vw,28px); line-height: 1.08; }
+.fridge-today-prompt-heading h1 { font-size: clamp(30px,7.2vw,38px) !important; }
+.fridge-mood-options > button { min-height: 178px; }
+.fridge-mood-options > button > img { height: 120px; }
+@media(max-width:390px) { .fridge-mood-options > button { min-height: 164px; } .fridge-mood-options > button > img { height: 108px; } }
+.fridge-ideas-banner-copy > b::after { width: 55%; margin-top: 7px; border-bottom: 3px solid #e96617; transform: rotate(-3deg); }
+.fridge-today-prompt-heading { margin: 0 0 19px; }
+.fridge-today-prompt-heading .fridge-prompt-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.fridge-prompt-progress > span { flex: 0 0 auto; color: #31552f; font: 700 15px/1 "Plus Jakarta Sans",Arial,sans-serif; }
+.fridge-prompt-progress > i { height: 7px; border-radius: 99px; background: #d9ddc9; }
+.fridge-prompt-progress > i > b { border-radius: inherit; background: #f06a0a !important; }
+.fridge-today-prompt-heading h1 { max-width: 22ch; margin: 0 0 19px; font: 700 clamp(28px,7vw,36px)/1.04 Georgia,"Times New Roman",serif !important; text-align: left; }
+.fridge-today-prompt-heading p { display: none; }
+.fridge-mood-options { gap: 9px; }
+.fridge-mood-options > button { min-height: 168px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px 7px 13px; border: 1px solid transparent; border-radius: 18px; text-align: center; }
+.fridge-mood-options > button:nth-child(1) { background: #fff0d5; }
+.fridge-mood-options > button:nth-child(2) { background: #f1f2d9; }
+.fridge-mood-options > button:nth-child(3) { background: #fff0d5; }
+.fridge-mood-options > button > img { width: min(100%,122px); height: 108px; }
+.fridge-mood-options > button b { margin-top: 4px; color: #173b25; font: 700 16px/1.15 Georgia,"Times New Roman",serif; }
+.fridge-mood-options > button small { display: none; }
+.fridge-mood-options > button.is-selected { border: 2px solid #087044; padding: 9px 6px 12px; background: #e8f2df; }
+.fridge-wizard-actions { margin-top: 26px; }
+.fridge-wizard-actions .fridge-prompt-submit { min-height: 54px; border-radius: 999px; background: #f06a0a; box-shadow: none; color: white; font: 700 15px Georgia,"Times New Roman",serif; }
+.fridge-prompt-submit:disabled { background: #f06a0a; opacity: 1; color: #fff; }
+@media(max-width:390px) { .fridge-ideas-banner { min-height: 165px; } .fridge-ideas-banner-copy { left: 15px; width: 58%; } .fridge-ideas-banner-copy > b { font-size: 23px; } .fridge-today-prompt-heading h1 { font-size: 28px !important; } .fridge-mood-options { gap: 7px; } .fridge-mood-options > button { min-height: 150px; } .fridge-mood-options > button > img { height: 94px; } .fridge-mood-options > button b { font-size: 14px; } }
+
+.home-suggestion-entry { width: 100%; min-width: 0; display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: 11px; margin: 9px 0 15px; padding: 11px 14px; border: 1px solid #e5e0d4; border-radius: 15px; background: #fffefa; color: #24362a; text-align: left; }
+.home-suggestion-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: #e7f4e8; color: #087044; }
+.home-suggestion-entry > span:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
+.home-suggestion-entry b { font-size: 13px; }
+.home-suggestion-entry small { color: #68746b; font-size: 10px; }
+.home-suggestion-entry > svg { color: #68746b; }
+.meal-suggestion-form { padding: 2px 10px 18px; }
+.meal-question { min-width: 0; margin: 21px 0 0; padding: 0; }
+.meal-question-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 11px; }
+.meal-question-heading > div { min-width: 0; }
+.meal-question-heading .screen-kicker { color: #087044; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.meal-question-heading h1,.meal-question-heading h2 { margin: 4px 0 4px; color: #173b27; font: 700 clamp(22px,6vw,28px)/1.1 Georgia,"Times New Roman",serif; letter-spacing: -.025em; }
+.meal-question-heading h2 { font-size: clamp(19px,5vw,23px); }
+.meal-question-heading p { max-width: 38ch; margin: 0; color: #68736b; font-size: 11px; line-height: 1.45; }
+.meal-clear-choice { flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 1px solid #e5e0d4; border-radius: 999px; background: #fffefa; color: #087044; font-size: 10px; font-weight: 700; }
+.meal-intent-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.meal-intent-options > button { position: relative; min-width: 0; min-height: 72px; display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: center; gap: 8px; padding: 8px 28px 8px 9px; border: 1px solid #e5dfd1; border-radius: 14px; background: linear-gradient(150deg,#fffefa,#f7f3e8); color: #26372b; text-align: left; }
+.meal-intent-options > button > img { width: 42px; height: 42px; object-fit: contain; mix-blend-mode: multiply; }
+.meal-intent-options > button > span { min-width: 0; display: grid; gap: 3px; }
+.meal-intent-options > button b { font-size: 11px; line-height: 1.2; }
+.meal-intent-options > button small { color: #727a70; font-size: 9px; line-height: 1.25; }
+.meal-intent-options > button > svg { position: absolute; top: 8px; right: 8px; color: #087044; }
+.meal-intent-options > button.is-selected,.meal-ingredient-chips > button.is-selected { border-color: #16804d; background: #eaf5e8; box-shadow: inset 0 0 0 1px #16804d; }
+.meal-ingredient-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.meal-ingredient-chips > button { min-width: 0; min-height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid #e3e0d5; border-radius: 999px; background: #fffefa; color: #294032; font-size: 11px; font-weight: 650; }
+.meal-ingredient-icon { width: 23px; height: 23px; flex: 0 0 23px; }
+.meal-ingredient-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.meal-ingredient-chips > button > svg { color: #087044; }
+.meal-quick-ingredients { margin-top: 4px; }
+.meal-more-ingredients-toggle { min-height: 35px; display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; padding: 0 2px; border: 0; background: transparent; color: #087044; font-size: 11px; font-weight: 750; }
+.meal-more-ingredients-toggle[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.meal-other-ingredients { position: relative; }
+.meal-other-ingredients .searchbox { min-height: 42px; }
+.meal-ingredient-search-results { display: grid; gap: 3px; margin-top: 5px; padding: 5px; border: 1px solid #e9e4d7; border-radius: 13px; background: #fffefa; box-shadow: 0 5px 14px #402c1310; }
+.meal-ingredient-search-results > button { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 0; border-radius: 9px; background: transparent; color: #26372b; text-align: left; }
+.meal-ingredient-search-results > button > span:nth-child(2) { flex: 1; font-size: 12px; }
+.meal-ingredient-search-results > button > svg { color: #087044; }
+.meal-time-question { margin-top: 23px; }
+.meal-time-options { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.meal-time-options > button { min-width: 0; min-height: 54px; display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid #e5dfd1; border-radius: 13px; background: #fffefa; color: #314035; text-align: left; }
+.meal-time-options > button.is-selected { border-color: #16804d; background: #eaf5e8; box-shadow: inset 0 0 0 1px #16804d; }
+.meal-time-radio { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 2px; border: 1.5px solid #778277; border-radius: 50%; background: #fff; }
+.meal-time-options > button.is-selected .meal-time-radio { border: 4px solid #087044; }
+.meal-time-options > button > span:last-child { min-width: 0; display: grid; gap: 4px; }
+.meal-time-options b { font-size: 10px; line-height: 1.2; }
+.meal-time-options small { color: #778078; font-size: 8px; line-height: 1.3; }
+.meal-suggestion-form .fridge-wizard-actions { margin-top: 21px; }
+.meal-suggestion-form .fridge-prompt-submit { min-height: 49px; }
+.meal-data-status,.meal-source-warning { display: flex; align-items: center; gap: 8px; margin: 13px 0 0; color: #66736a; font-size: 11px; line-height: 1.4; }
+.meal-source-warning { padding: 9px 11px; border: 1px solid #ead8ba; border-radius: 11px; background: #fff6e7; color: #785228; }
+.meal-loading-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #16804d; animation: meal-loading-pulse 1s ease-in-out infinite alternate; }
+@keyframes meal-loading-pulse { to { opacity: .35; transform: scale(.72); } }
+.meal-result-summary { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 16px; }
+.meal-result-summary > span { padding: 6px 9px; border-radius: 999px; background: #f1f3e9; color: #445348; font-size: 10px; }
+.meal-result-summary b { color: #087044; }
+.meal-result-item { min-width: 0; display: grid; gap: 5px; }
+.meal-readiness-tag { width: fit-content; padding: 4px 8px; border-radius: 999px; background: #fff1df; color: #96501e; font-size: 10px; font-weight: 750; }
+.meal-readiness-tag.is-ready { background: #e4f4e7; color: #087044; }
+.meal-result-reason { margin: 0; color: #68756b; font-size: 10px; line-height: 1.4; }
+.meal-additional-group { margin-top: 25px; padding-top: 20px; border-top: 1px solid #e9e6db; }
+.meal-result-item .recipe-card { width: 100%; }
+.meal-wizard-progress { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 12px; margin: 3px 0 18px; }
+.meal-wizard-progress > span { padding: 5px 9px; border-radius: 999px; background: #e5f4e7; color: #087044; font-size: 10px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+.meal-wizard-progress > div { height: 4px; overflow: hidden; border-radius: 999px; background: #e4e3d9; }
+.meal-wizard-progress i { display: block; height: 100%; border-radius: inherit; background: #16804d; transition: width .24s ease; }
+.meal-wizard-active { min-height: 270px; animation: meal-question-in .2s ease-out both; }
+@keyframes meal-question-in { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.meal-suggestion-form .fridge-wizard-actions { align-items: center; margin-top: 22px; }
+.meal-suggestion-form .fridge-wizard-actions .meal-wizard-skip { min-height: 46px; padding: 0 10px; border: 0; background: transparent; color: #596b5e; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.meal-suggestion-form .fridge-wizard-actions .fridge-wizard-back { flex: 0 0 auto; }
+.meal-suggestion-form .fridge-wizard-actions .fridge-prompt-submit { min-height: 48px; }
+.meal-wizard-result-intro { display: grid; justify-items: center; gap: 8px; padding: 14px 4px 4px; text-align: center; }
+.meal-wizard-result-intro > .screen-kicker { display: inline-flex; align-items: center; gap: 5px; }
+.meal-wizard-result-intro h1 { margin: 0; color: #153a26; font: 750 25px/1.16 "Plus Jakarta Sans",sans-serif; letter-spacing: -.03em; }
+.meal-wizard-result-intro p { margin: 0; color: #657168; font-size: 11px; line-height: 1.5; }
+.meal-edit-choices { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 0 12px; border: 1px solid #e2e6dc; border-radius: 999px; background: #fffefa; color: #087044; font-size: 11px; font-weight: 700; }
+.meal-ingredient-section-label { display: block; margin: 17px 0 8px; color: #758078; font-size: 9px; font-weight: 800; letter-spacing: .09em; }
+.meal-ingredient-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.meal-ingredient-grid > button { position: relative; min-width: 0; min-height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; padding: 7px 6px 10px; border: 1px solid #e5dfd1; border-radius: 15px; background: linear-gradient(155deg,#fffefa,#f8f4e9); color: #294032; text-align: center; font-size: 10px; font-weight: 700; transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease; }
+.meal-ingredient-grid > button.is-selected { border-color: #16804d; background: #eaf5e8; box-shadow: inset 0 0 0 1px #16804d; }
+.meal-ingredient-grid > button > span:not(.meal-ingredient-icon):not(.meal-ingredient-art) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.meal-ingredient-grid > button > svg { position: absolute; top: 6px; right: 6px; width: 15px; height: 15px; padding: 2px; border-radius: 50%; background: #16804d; color: #fff; }
+.meal-ingredient-art { width: min(100%,92px); height: 91px; flex: 1 1 auto; display: block; background-image: url('/images/meal-ideas/ingredient-sprite.png'); background-repeat: no-repeat; background-size: 500% 100%; background-position-y: center; mix-blend-mode: multiply; }
+.meal-ingredient-art.is-chicken { background-position-x: 0%; }
+.meal-ingredient-art.is-carrot { background-position-x: 25%; }
+.meal-ingredient-art.is-potato { background-position-x: 50%; }
+.meal-ingredient-art.is-quail { background-position-x: 75%; }
+.meal-ingredient-art.is-fish { background-position-x: 100%; }
+.meal-ingredient-art.is-pork,.meal-ingredient-art.is-beef,.meal-ingredient-art.is-tomato,.meal-ingredient-art.is-mushroom,.meal-ingredient-art.is-egg,.meal-ingredient-art.is-tofu { background-position-x: 0%; }
+.meal-quick-ingredients { margin: 0; }
+.meal-suggestion-form .meal-more-ingredients-toggle { margin-top: 12px; }
+@media(max-width:360px) { .meal-ingredient-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.meal-question-heading { position: relative; justify-content: center; margin: 8px auto 20px; text-align: center; }
+.meal-question-heading > div { width: 100%; }
+.meal-question-heading .screen-kicker { display: block; }
+.meal-question-heading h1 { max-width: 22ch; margin: 8px auto 7px; font: 700 clamp(25px,7vw,31px)/1.08 Georgia,"Times New Roman",serif; letter-spacing: -.025em; }
+.meal-question-heading p { max-width: 37ch; margin: 0 auto; }
+.meal-ingredient-section-label { margin: 14px 0 9px; }
+.meal-ingredient-grid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; }
+.meal-ingredient-grid > button { grid-column: span 2; min-height: 132px; gap: 7px; padding: 8px 6px 10px; border-radius: 16px; font-size: 11px; }
+.meal-ingredient-grid > button:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+.meal-ingredient-grid > button:last-child:nth-child(5) { grid-column: 4 / span 2; }
+.meal-ingredient-art { width: min(100%,92px); height: 88px; }
+.meal-ingredient-grid > button.is-selected { background: linear-gradient(155deg,#f1faef,#e5f4e4); }
+.meal-intent-options > button:nth-child(5):last-child { grid-column: 1 / -1; width: calc(50% - 4px); justify-self: center; }
+.meal-intent-options > button { min-height: 84px; grid-template-columns: 50px minmax(0,1fr); gap: 9px; padding: 9px 27px 9px 10px; }
+.meal-intent-options > button > img { width: 50px; height: 50px; }
+.meal-time-question { margin-top: 8px; }
+.meal-time-options { grid-template-columns: 1fr; gap: 8px; }
+.meal-time-options > button { min-height: 59px; align-items: center; gap: 10px; padding: 9px 12px; }
+.meal-time-options b { font-size: 12px; }
+.meal-time-options small { font-size: 10px; }
+.meal-suggestion-form .fridge-wizard-actions { margin-top: 20px !important; padding-top: 0; }
+@media(max-width:390px) {
+  .meal-question-heading { margin-top: 5px; margin-bottom: 17px; }
+  .meal-question-heading h1 { font-size: clamp(24px,6.7vw,29px); }
+  .meal-ingredient-grid { gap: 8px; }
+  .meal-ingredient-grid > button { min-height: 126px; }
+  .meal-ingredient-art { height: 82px; }
+}
+@media(max-width:699px) {
+  .app > main.ideas-main { padding-bottom: 34px; }
+  .app > main.ideas-main > .meal-suggestion-form { min-height: 0; display: block; }
+}
+@media(max-width:390px) {
+  .home-suggestion-entry { gap: 8px; padding-inline: 10px; }
+  .meal-suggestion-form { padding-inline: 4px; }
+  .meal-question { margin-top: 19px; }
+  .meal-intent-options { gap: 6px; }
+  .meal-intent-options > button { min-height: 66px; grid-template-columns: 36px minmax(0,1fr); gap: 6px; padding: 7px 23px 7px 7px; }
+  .meal-intent-options > button > img { width: 36px; height: 36px; }
+  .meal-intent-options > button b { font-size: 10px; }
+  .meal-intent-options > button small { font-size: 8px; }
+  .meal-time-options { gap: 5px; }
+  .meal-time-options > button { min-height: 70px; gap: 5px; padding: 8px 5px; }
+  .meal-time-options b { font-size: 9px; }
+  .meal-time-options small { font-size: 7px; }
+  .meal-suggestion-form .fridge-wizard-actions { gap: 4px; }
+  .meal-suggestion-form .fridge-wizard-actions .meal-wizard-skip { padding-inline: 7px; font-size: 10px; }
+}
+.meal-wizard-result-intro { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 4px 0 10px; border-bottom: 1px solid #e8e4d8; text-align: left; }
+.meal-wizard-result-intro > div { min-width: 0; }
+.meal-wizard-result-intro h1 { margin: 0; font: 750 21px/1.2 "Plus Jakarta Sans",sans-serif; letter-spacing: -.035em; }
+.meal-wizard-result-intro p { margin: 3px 0 0; font-size: 10px; line-height: 1.35; }
+.meal-wizard-result-intro .meal-edit-choices { min-height: 34px; flex: 0 0 auto; margin: 0; padding: 0 10px; font-size: 10px; }
+.meal-result-summary { align-items: center; gap: 6px 12px; margin: 0 0 11px; }
+.meal-result-summary > span { padding: 0; background: transparent; color: #66736a; font-size: 10px; }
+.meal-result-summary b { font-size: 12px; }
+.fridge-result-group.meal-primary-group { gap: 8px; margin-top: 0; }
+.fridge-result-group.meal-primary-group .fridge-result-group-heading { align-items: center; }
+.fridge-result-group.meal-primary-group .fridge-result-group-heading h3,.meal-additional-group .fridge-result-group-heading h3 { margin: 0; font-size: 15px; line-height: 1.25; }
+.meal-additional-group { gap: 9px; margin-top: 17px; padding-top: 14px; }
+.meal-additional-group .fridge-result-group-heading { align-items: center; }
+.meal-result-recipes { display: grid; gap: 9px; }
+.meal-result-recipes .meal-result-item { display: block; }
+.app .meal-result-recipes .recipe-card { min-height: 146px; display: grid; grid-template-columns: 112px minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border: 1px solid #e9e4d8; border-radius: 15px; background: #fffefa; box-shadow: 0 2px 8px #3527180a; }
+.app .meal-result-recipes .food-thumb,.app .meal-result-recipes .food-thumb.has-recipe-image { grid-column: 1; grid-row: 1 / span 2; width: 112px; min-width: 112px; height: 100%; min-height: 146px; aspect-ratio: auto; align-self: stretch; border-radius: 0; }
+.app .meal-result-recipes .card-content { grid-column: 2; grid-row: 1; min-width: 0; width: auto; display: grid; align-content: start; gap: 5px; padding: 9px 9px 5px; }
+.meal-result-recipes .card-tags { gap: 4px; }
+.meal-result-recipes .card-tags span { padding: 3px 6px; border-radius: 999px; font-size: 8px; line-height: 1.2; }
+.app .meal-result-recipes .recipe-card-title { display: -webkit-box; overflow: hidden; margin: 0; font-size: 13px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.app .meal-result-recipes .card-meta { flex-wrap: wrap; gap: 3px 8px; font-size: 9px; line-height: 1.25; }
+.app .meal-result-recipes .card-meta svg { width: 12px; height: 12px; }
+.meal-card-recommendation-meta { min-width: 0; display: grid; gap: 3px; }
+.meal-card-reason { display: -webkit-box; overflow: hidden; color: #59675d; font-size: 9px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.app .meal-result-recipes .honest-caption { display: block; overflow: hidden; color: #798078; font-size: 8px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.app .meal-result-recipes .recipe-card-cta { position: static; grid-column: 2; grid-row: 2; width: auto; min-height: 28px; justify-content: center; margin: 0 8px 7px; padding: 0 8px; border-radius: 999px; background: #e8f4e9; color: #006738; font-size: 9px; }
+.app .meal-result-recipes .recipe-card-cta svg { width: 13px; height: 13px; }
+.meal-result-recipes .meal-readiness-tag { background: #fff1df; color: #96501e; }
+.meal-result-recipes .meal-readiness-tag.is-ready { background: #e4f4e7; color: #087044; }
+.meal-result-recipes .recipe-readiness-tag { background: #e4f4e7; color: #087044; }
+.meal-result-recipes .recipe-card-credit { font-size: 7px; }
+.meal-result-recipes .urgent-dot { right: auto; left: 5px; }
+/* Keep recommendation cards calm and scannable: one status, one reason, no stats. */
+.app .fridge-recommendations .meal-result-recipes .card-tags { min-height: 0; gap: 0; }
+.app .fridge-recommendations .meal-result-recipes .card-tags > :not(.meal-readiness-tag) { display: none; }
+.app .fridge-recommendations .meal-result-recipes .card-tags .meal-readiness-tag { width: fit-content; padding: 3px 7px; border-radius: 999px; background: #f4eee2; color: #6d5a3c; font-size: 9px; font-weight: 700; }
+.app .fridge-recommendations .meal-result-recipes .card-tags .meal-readiness-tag.is-ready { background: #e4f4e7; color: #087044; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card-cta { grid-column: 2; grid-row: 2; width: fit-content; min-height: 22px; justify-content: flex-start; gap: 2px; margin: 0 0 5px 9px; padding: 0 2px; border-radius: 0; background: transparent; color: #087044; font-size: 9px; font-weight: 700; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card-cta svg { display: block; width: 12px; height: 12px; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card-title { font-size: 14px; line-height: 1.3; }
+.app .fridge-recommendations .meal-result-recipes .card-meta { color: #69756d; }
+.app .fridge-recommendations .meal-result-recipes .meal-card-reason { color: #52675a; font-size: 10px; }
+.app .fridge-recommendations .meal-result-recipes .honest-caption { font-size: 9px; }
+/* Image-forward recipe cards for the meal suggestion results. */
+.app .fridge-recommendations .fridge-result-group.meal-primary-group,
+.app .fridge-recommendations .fridge-result-group.meal-additional-group { gap: 13px; margin-top: 18px; }
+.app .fridge-recommendations .fridge-result-group-heading h3 { font-size: 18px; }
+.app .fridge-recommendations .fridge-result-group-heading p { margin-top: 3px; font-size: 11px; }
+.app .fridge-recommendations .meal-result-recipes { gap: 14px; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card { min-height: 0; grid-template-columns: minmax(0,1fr); grid-template-rows: 190px auto auto; border-radius: 18px; }
+.app .fridge-recommendations .meal-result-recipes .food-thumb,
+.app .fridge-recommendations .meal-result-recipes .food-thumb.has-recipe-image { grid-column: 1; grid-row: 1; width: 100%; min-width: 0; height: 190px; min-height: 190px; aspect-ratio: auto; border-radius: 0; }
+.app .fridge-recommendations .meal-result-recipes .food-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card-credit,
+.app .fridge-recommendations .meal-result-recipes .urgent-dot { display: none; }
+.app .fridge-recommendations .meal-result-recipes .card-content { grid-column: 1; grid-row: 2; display: grid; gap: 5px; padding: 12px 14px 4px; }
+.app .fridge-recommendations .meal-result-recipes .card-tags,
+.app .fridge-recommendations .meal-result-recipes .card-meta,
+.app .fridge-recommendations .meal-result-recipes .honest-caption { display: none; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card-title { font-size: 17px; line-height: 1.32; -webkit-line-clamp: 2; }
+.app .fridge-recommendations .meal-result-recipes .meal-card-recommendation-meta { display: block; }
+.app .fridge-recommendations .meal-result-recipes .meal-card-reason { color: #53675a; font-size: 11px; line-height: 1.4; -webkit-line-clamp: 1; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card-cta { grid-column: 1; grid-row: 3; min-height: 38px; justify-content: center; margin: 0 13px 12px; padding: 0 14px; border: 1px solid #d8e8db; border-radius: 999px; background: #edf6ed; color: #006738; font-size: 11px; }
+.app .fridge-recommendations .meal-result-recipes .recipe-card-cta svg { width: 14px; height: 14px; }
+@media(max-width:390px) {
+  .meal-wizard-result-intro h1 { font-size: 19px; }
+  .meal-wizard-result-intro p { font-size: 9px; }
+  .app .meal-result-recipes .recipe-card { min-height: 138px; grid-template-columns: 98px minmax(0,1fr); }
+  .app .meal-result-recipes .food-thumb,.app .meal-result-recipes .food-thumb.has-recipe-image { width: 98px; min-width: 98px; min-height: 138px; }
+  .app .meal-result-recipes .card-content { gap: 4px; padding: 8px 7px 4px; }
+  .app .meal-result-recipes .recipe-card-title { font-size: 13px; }
+  .app .meal-result-recipes .card-tags span { padding: 3px 5px; font-size: 8px; }
+  .app .fridge-recommendations .meal-result-recipes .recipe-card { grid-template-rows: 174px auto auto; }
+  .app .fridge-recommendations .meal-result-recipes .food-thumb,
+  .app .fridge-recommendations .meal-result-recipes .food-thumb.has-recipe-image { height: 174px; min-height: 174px; }
+  .app .fridge-recommendations .meal-result-recipes .recipe-card-title { font-size: 16px; }
+}
+
+/* Conversation-led first step in the meal suggestion flow. */
+.app .meal-suggestion-form .meal-intent-banner { height: 118px; min-height: 118px; margin: 0 0 14px; border-radius: 16px; }
+.app .meal-suggestion-form .meal-intent-banner::before,
+.app .meal-suggestion-form .meal-intent-banner .fridge-ideas-banner-copy { display: none; }
+.app .meal-suggestion-form .meal-intent-banner > img.is-hero-art { object-position: center; }
+.app .meal-intent-question { min-height: 0; margin-top: 10px; }
+.meal-conversation-intro { display: flex; align-items: center; gap: 10px; margin: 0 0 15px; }
+.meal-conversation-intro > span { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #f4ead5; color: #087044; }
+.meal-conversation-intro h1 { margin: 0; color: #173b27; font: 750 20px/1.2 "Plus Jakarta Sans",sans-serif; letter-spacing: -.035em; }
+.meal-conversation-intro p { margin: 3px 0 0; color: #68736b; font-size: 11px; }
+.meal-conversation-question { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 0 0 12px; padding: 10px 14px; border-radius: 4px 17px 17px 17px; background: #edf3e4; color: #22442e; }
+.meal-conversation-question > svg { flex: 0 0 auto; color: #087044; }
+.meal-conversation-question h2 { margin: 0; font: 700 15px/1.3 "Plus Jakarta Sans",sans-serif; }
+.meal-answer-list { display: grid; gap: 8px; }
+.meal-answer-list > button { min-height: 70px; display: grid; grid-template-columns: 54px minmax(0,1fr) 26px; align-items: center; gap: 12px; padding: 7px 12px; border: 1px solid #e9e2d5; border-radius: 18px; background: #fffefa; color: #263b2d; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.meal-answer-list > button:active { transform: scale(.99); }
+.meal-answer-list > button.is-selected { border-color: #167a4a; background: #eef6e9; box-shadow: inset 0 0 0 1px #167a4a; }
+.meal-answer-list > button > img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #f4efe4; }
+.meal-answer-list > button > span:nth-child(2) { font-size: 13px; font-weight: 750; }
+.meal-answer-check { width: 23px; height: 23px; display: grid; place-items: center; border: 1.5px solid #b6c0b5; border-radius: 50%; color: #fff; }
+.meal-answer-list > button.is-selected .meal-answer-check { border-color: #087044; background: #087044; }
+.meal-selection-summary { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 13px; background: #edf4e6; color: #355b40; font-size: 10px; line-height: 1.35; }
+.meal-selection-summary > svg { flex: 0 0 auto; }
+.meal-selection-summary b { color: #16472a; }
+.meal-selection-summary.is-empty { background: #f5f3eb; color: #6c766e; }
+.meal-selection-summary.is-empty > svg { color: #8a978d; }
+.meal-wizard-layout { min-height: max(0px,calc(100dvh - 204px)); display: flex; flex-direction: column; }
+.meal-wizard-layout > .meal-question { flex: 1 0 auto; }
+.meal-wizard-layout > .fridge-wizard-actions { margin-top: auto !important; padding: 18px 0 14px; }
+.meal-protein-grid > button.is-selected,.meal-method-grid > button.is-selected { border-color: #16804d; background: #eaf5e8; box-shadow: inset 0 0 0 1px #16804d; }
+.meal-flow-context { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: -6px 0 13px; color: #768176; font-size: 9px; }
+.meal-flow-context > span { margin-right: 2px; }
+.meal-flow-context > b { padding: 4px 8px; border: 1px solid #e1eadb; border-radius: 999px; background: #f0f6eb; color: #31533b; font-weight: 700; }
+.meal-protein-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.meal-protein-any { min-height: 40px; margin: 0 0 10px; padding: 0 13px; border: 1px solid #e5dfd1; border-radius: 999px; background: #fffefa; color: #405747; font-size: 11px; font-weight: 700; }
+.meal-protein-any.is-selected { border-color: #16804d; background: #eaf5e8; color: #087044; }
+.meal-protein-grid > button { position: relative; min-width: 0; min-height: 58px; display: grid; grid-template-columns: 27px minmax(0,1fr); justify-items: start; align-items: center; gap: 6px; padding: 5px 6px; border: 1px solid #e8e0d1; border-radius: 13px; background: linear-gradient(155deg,#fffefa,#f7f2e7); color: #294032; font-size: 10px; font-weight: 700; text-align: left; }
+.meal-protein-icon { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: #f2ecdf; font-size: 17px; }
+.meal-protein-grid > button > svg { position: absolute; top: 6px; right: 6px; color: #087044; }
+.meal-method-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.meal-method-grid > button { min-height: 58px; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #e8e0d1; border-radius: 14px; background: #fffefa; color: #294032; font-size: 12px; font-weight: 700; }
+.meal-method-grid > button > span { font-size: 19px; }
+.meal-method-grid > button > svg { margin-left: auto; color: #087044; }
+.meal-method-unavailable { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid #e8e0d1; border-radius: 14px; background: #f8f5ed; color: #5b6d5f; font-size: 11px; line-height: 1.45; }
+.meal-method-unavailable > svg { flex: 0 0 auto; color: #087044; }
+.app .meal-suggestion-form .meal-intent-question ~ .fridge-wizard-actions { margin-top: 18px !important; }
+.app .meal-suggestion-form .meal-intent-question ~ .fridge-wizard-actions .meal-wizard-skip { min-height: 42px; padding-inline: 8px; font-size: 10px; }
+.app .meal-suggestion-form.meal-intent-layout { min-height: max(0px, calc(100dvh - 204px)); display: flex; flex-direction: column; }
+.app > main.ideas-main > .meal-suggestion-form.meal-intent-layout { min-height: calc(100vh - 204px) !important; }
+.app > main.ideas-main > .meal-suggestion-form.meal-intent-layout { display: flex !important; flex-direction: column !important; }
+.app .meal-suggestion-form.meal-intent-layout .meal-intent-question ~ .fridge-wizard-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 9px; margin-top: auto !important; padding: 18px 0 14px; }
+.app .meal-suggestion-form.meal-intent-layout .meal-intent-question ~ .fridge-wizard-actions .meal-wizard-skip { width: 100%; min-height: 48px; border: 1px solid #e5dfd1; border-radius: 15px; background: #fffefa; color: #34513d; font-size: 11px; }
+.app .meal-suggestion-form.meal-intent-layout .meal-intent-question ~ .fridge-wizard-actions .fridge-prompt-submit { min-height: 48px; margin: 0; }
+@media(max-width:390px) {
+  .app .meal-suggestion-form .meal-intent-banner { height: 102px; min-height: 102px; }
+  .meal-conversation-intro { margin-bottom: 12px; }
+  .meal-conversation-intro h1 { font-size: 18px; }
+  .meal-answer-list > button { min-height: 62px; grid-template-columns: 46px minmax(0,1fr) 24px; gap: 10px; padding-inline: 10px; }
+  .meal-answer-list > button > img { width: 45px; height: 45px; }
+  .app .meal-suggestion-form.meal-intent-layout { min-height: max(0px, calc(100dvh - 204px)); }
+}
+@media(max-height:760px) {
+  .app > main.ideas-main > .meal-suggestion-form.meal-intent-layout { min-height: 0 !important; }
 }

@@ -526,7 +526,8 @@ export const ingredients: Ingredient[] = [
   { id: "vegan-fish-sauce", name: "Nước mắm chay", aliases: ["vegetarian fish sauce"], category: "Gia vị", emoji: "🫙", vegan: true },
   { id: "chicken-immature-eggs", name: "Trứng gà non", aliases: ["trứng non", "chicken immature eggs"], category: "Trứng", emoji: "🥚" },
   { id: "scallop", name: "Sò điệp", aliases: ["cồi sò điệp", "scallop"], category: "Hải sản", emoji: "🐚", containsSeafood: true, vegan: false },
-  { id: "water-chestnut", name: "Củ năng", aliases: ["củ sắn", "củ đậu", "water chestnut"], category: "Rau củ", emoji: "🥔" },
+  { id: "water-chestnut", name: "Củ năng", aliases: ["mã thầy", "water chestnut"], category: "Rau củ", emoji: "🥔" },
+  { id: "jicama", name: "Củ đậu", aliases: ["củ sắn", "yam bean", "jicama"], category: "Rau củ", emoji: "🥔" },
   { id: "tapioca-starch", name: "Bột năng", aliases: ["tapioca starch"], category: "Tinh bột", emoji: "🌾" },
   { id: "wheat-starch", name: "Bột tàn mì", aliases: ["wheat starch", "bột mì tinh"], category: "Tinh bột", emoji: "🌾" },
   { id: "mung-bean-starch", name: "Bột đậu xanh", aliases: ["mung bean starch"], category: "Tinh bột", emoji: "🌾" },
@@ -550,6 +551,10 @@ export const ingredients: Ingredient[] = [
   { id: "mustard-greens", name: "Cải ngọt", aliases: ["choy sum", "mustard greens"], category: "Rau củ", emoji: "🥬" },
   { id: "pork-crackling", name: "Tóp mỡ", aliases: ["pork crackling"], category: "Thịt", emoji: "🥓", containsMeat: true, vegan: false },
   { id: "pork-paste", name: "Giò sống", aliases: ["mọc sống", "pork paste"], category: "Thịt", emoji: "🥩", containsMeat: true, vegan: false },
+  { id: "pork-skin", name: "Bì lợn", aliases: ["bì heo", "pork skin"], category: "Thịt", emoji: "🥓", containsMeat: true, vegan: false },
+  { id: "wood-ear", name: "Mộc nhĩ", aliases: ["nấm mèo", "wood ear mushroom"], category: "Rau củ", emoji: "🍄" },
+  { id: "gac", name: "Gấc", aliases: ["thịt gấc", "gac fruit"], category: "Trái cây", emoji: "🔴" },
+  { id: "gardenia-seed", name: "Hạt dành dành", aliases: ["dành dành", "gardenia seed"], category: "Gia vị", emoji: "🌼" },
 ];
 export type RecipeIngredient = {
   ingredientId: string;
@@ -647,7 +652,7 @@ const sourcedDish = (args: {
     steps: args.steps.map((instruction, index) => ({ order: index + 1, instruction, title: recipeStepTitle(instruction) })),
     description: `${args.name} — công thức đã biên tập từ nguồn gốc; xem nguồn để đối chiếu.`,
     equipment: ["Tô trộn", "Dao và thớt", args.method.includes("hấp") ? "Xửng hấp" : "Chảo hoặc nồi"],
-    tips: args.tips ?? [], tags: [args.category, args.method],
+    tips: args.tips ?? [], tags: [args.category, args.method, ...(args.id === "moc-van-am-tet-ha-noi" ? ["Món Tết"] : [])],
     source: { type: "website", url: args.sourceUrl, title: args.sourceTitle },
     instructionReference: recipeSource(args.sourceUrl, args.sourceTitle, "exact"),
     verificationStatus: "adapted", dataStatus: "full_recipe",
@@ -695,6 +700,86 @@ const dimSumRecipes: Recipe[] = [
     amounts:[["chicken",400,"g thịt đùi gà bỏ xương"],["shrimp",160,"g"],["cornstarch",25,"g hoặc bột năng"],["baking-powder",7,"g"],["stock-cube",0.5,"muỗng canh bột nêm gà"],["chili-powder",0.5,"muỗng canh bột ớt Hàn, tùy chọn",true],["lemongrass",0.5,"muỗng canh bột sả"],["garlic",0.5,"muỗng canh bột tỏi"],["onion",0.5,"muỗng canh bột hành"],["pepper",0.5,"muỗng canh"],["msg",1,"muỗng cà phê"],["salt",0.5,"muỗng cà phê"],["sugar",0.5,"muỗng cà phê"],["oil",350,"ml chiên, chia phần 50 ml ướp"]],
     steps:["Xát thịt gà với chút muối, rửa sạch, thấm khô rồi thái miếng nhỏ. Bóc vỏ, rút chỉ tôm, rửa và để thật ráo; băm nhỏ tôm.","Trộn gà và tôm với bột ngọt, bột nêm gà, muối, đường, bột ớt (nếu dùng), bột sả, bột hành, bột tỏi, tiêu, bột bắp, bột nở và 50 ml dầu ăn.","Bọc kín tô và để ngăn đá khoảng 2 giờ cho hỗn hợp thật lạnh nhưng chưa đông cứng. Chia thành 4–5 mẻ nhỏ, xay từng mẻ đến khi nhuyễn mịn, dẻo quánh; dừng giữa các lượt nếu cối nóng.","Làm nóng xửng với nước sôi. Thoa chút dầu lên tay, lấy thìa cà phê hỗn hợp vo thành viên nhỏ rồi xếp lên xửng; hấp khoảng 5 phút cho viên định hình và chín sơ.","Đun dầu trong chảo sâu lòng ở lửa vừa. Chiên từng mẻ viên chả, lật thường xuyên đến khi vàng đều và chín nóng bên trong; vớt ra giấy thấm dầu.","Ăn nóng với tương ớt, hoặc để nguội hoàn toàn rồi cấp đông kín. Khi dùng lại, chiên nóng đến khi phần giữa nóng đều." ],tips:["Giữ thịt lạnh trước và trong khi xay để chả không bị bở; dùng nhiệt kế thực phẩm nếu có để đảm bảo tâm viên gà chín an toàn."]}),
 ];
+
+const tetRecipes: Recipe[] = [
+  sourcedDish({
+    id: "moc-van-am-tet-ha-noi",
+    name: "Mọc vân ám ngũ sắc",
+    category: "Món đông",
+    method: "hấp và làm đông",
+    imageUrl: "https://vcdn1-giadinh.vnecdn.net/2023/01/06/Buoc-5-5-2141-1672982498.jpg?dpr=1&fit=crop&h=0&q=100&s=eEmVmB6GXs18dojBMOVOtw&w=1020",
+    sourceUrl: "https://vnexpress.net/doi-song-cooking-moc-van-am-4556979.html",
+    sourceTitle: "Cách làm mọc vân ám - món thất truyền của Tết Hà Nội xưa — VnExpress",
+    servings: 4,
+    preparationTime: 30,
+    cookingTime: 30,
+    difficulty: "Trung bình",
+    cuisine: "vietnamese",
+    amounts: [
+      ["pork-paste", 500, "g giò sống"], ["pork-bones", 500, "g xương lợn"], ["pork-skin", 200, "g bì lợn"],
+      ["gac", 30, "g thịt gấc để tạo màu đỏ"], ["pandan-leaf", 6, "lá, xay lọc lấy nước tạo màu xanh"],
+      ["gardenia-seed", 4, "hạt, ngâm lấy nước tạo màu vàng"], ["dried-mushroom", 20, "g nấm hương khô, ngâm mềm băm nhỏ tạo màu đen"],
+      ["wood-ear", 20, "g mộc nhĩ khô, ngâm mềm băm nhỏ"], ["quail-egg", 15, "quả trứng cút luộc"],
+      ["carrot", 1, "củ nhỏ, tỉa hoa trang trí", true], ["snow-peas", 50, "g đậu Hà Lan trang trí", true],
+      ["fish-sauce", 1, "muỗng canh hoặc nêm vừa ăn", true], ["stock-cube", 1, "muỗng cà phê, gia giảm", true],
+      ["pepper", 0.5, "muỗng cà phê"], ["salt", 1, "muỗng cà phê, chia phần nêm"],
+      ["cooking-wine", 1, "muỗng canh rượu trắng sơ chế bì"], ["ginger", 20, "g gừng đập dập sơ chế bì"],
+      ["shallot", 3, "củ hành khô đập dập ninh nước dùng"], ["water", 1800, "ml, chia để ninh xương và bì"],
+      ["oil", 1, "muỗng cà phê thoa tay khi vê mọc", true],
+    ],
+    steps: [
+      "Luộc sơ bì lợn với nước và 1 muỗng canh rượu trắng, vớt ra rửa sạch. Chia bì: một phần cắt hạt lựu trộn với giò sống, phần còn lại để ninh lấy nước đông; sau khi ninh, phần bì này sẽ thái sợi.",
+      "Trộn giò sống với bì hạt lựu, mộc nhĩ và nấm hương đã ngâm mềm, thái nhỏ. Nêm tiêu và một ít hạt nêm; giò sống vốn đã mặn nên nêm nhẹ. Quết đến khi hỗn hợp dẻo, chia đều thành 5 phần.",
+      "Tạo 5 màu: giữ một phần trắng nguyên bản; trộn lần lượt một phần với thịt gấc dầm nhuyễn để có màu đỏ, nước lá dứa xay lọc để có màu xanh, nước hạt dành dành ngâm nóng để có màu vàng, và nấm hương băm để có màu sẫm. Điều chỉnh lượng nước màu từ từ để nhân không bị nhão.",
+      "Làm ẩm hoặc thoa chút dầu lên tay. Bọc mỗi phần mọc quanh trứng cút luộc nếu dùng, vê thành viên tròn; hấp riêng từng màu ở lửa nhỏ vừa khoảng 25–30 phút đến khi mọc chín. Gắp ra để nguội.",
+      "Chà bì lợn còn lại với gừng đập dập để khử mùi. Chần xương lợn và bì qua nước sôi, rửa sạch. Cho vào nồi với khoảng 1,8 lít nước, hành khô đập dập và chút muối; ninh lửa nhỏ, hé vung và thường xuyên hớt bọt để nước trong. Ninh đến khi bì mềm nhừ, nước có độ dính tự nhiên; lọc lấy nước trong, để nguội bớt và hớt váng mỡ.",
+      "Xếp các viên mọc ngũ sắc vào bát sâu lòng, trang trí cà rốt tỉa hoa và đậu Hà Lan đã chần. Rắc phần bì thái sợi, chan nước dùng bì đã lọc ngập viên mọc. Để nguội rồi cho vào ngăn mát tủ lạnh ít nhất 6–8 giờ, đến khi nước đông trong và chắc. Dùng lạnh, có thể ăn kèm mắm ớt.",
+    ],
+    tips: [
+      "Nguồn VnExpress ghi 500 g giò sống, 500 g xương lợn, 200 g bì lợn và nêu các nguyên liệu tạo màu/trang trí nhưng không định lượng. Định lượng phần màu và trứng cút được đối chiếu từ công thức mọc vân ám của Điện máy XANH; gia vị và lượng nước là mức tham khảo để nấu mẻ gia đình.",
+      "Thời gian nấu tham khảo 60 phút theo bài VnExpress, chưa tính thời gian làm đông. Mẻ này cần ít nhất 6–8 giờ trong tủ lạnh để đông hoàn toàn.",
+    ],
+  }),
+];
+
+const banhNgheGoCong = sourcedDish({
+  id: "banh-nghe-go-cong",
+  name: "Bánh nghệ Gò Công",
+  category: "Món ăn nhẹ",
+  method: "hấp",
+  imageUrl: "https://cdn.tgdd.vn/2021/06/CookProduct/1200-1200x676-64.jpg",
+  sourceUrl: "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-nghe-go-cong-dai-ngon-thom-beo-don-gian-11189",
+  sourceTitle: "Cách làm bánh nghệ Gò Công — Điện máy XANH",
+  servings: 4,
+  preparationTime: 45,
+  cookingTime: 15,
+  difficulty: "Dễ",
+  cuisine: "vietnamese",
+  amounts: [
+    ["glutinous-rice-flour", 200, "g bột nếp"], ["rice-flour", 100, "g bột gạo"],
+    ["tapioca-starch", 100, "g bột năng"], ["salt", 1, "muỗng cà phê"],
+    ["water", 300, "ml nước sôi, cho từ từ vào bột"], ["water", 100, "ml nước, thêm khi nhào"],
+    ["oil", 2, "muỗng canh"],
+  ],
+  steps: [
+    "Cho bột nếp, bột gạo, bột năng và muối vào tô lớn, trộn đều. Đong riêng 300 ml nước vừa sôi; rót từng ít một vào hỗn hợp bột, vừa rót vừa dùng muỗng khuấy để bột hút nước đồng đều và không vón cục.",
+    "Khi bột đã kết dính và bớt nóng, thêm từ từ 100 ml nước còn lại rồi dùng tay nhào. Nhào đến khi khối bột dẻo, mịn, không còn bột khô; nếu bột còn nóng, chờ nguội bớt trước khi nhào để tránh bỏng.",
+    "Thoa 2 muỗng canh dầu ăn đều quanh khối bột, đặt lại vào tô và đậy kín. Để bột nghỉ 20 phút cho bột mềm và dễ bắt sợi. Trong lúc chờ, cắt giấy nến thành nhiều miếng khoảng 7 × 10 cm, chuẩn bị xửng hấp và đun sẵn nước.",
+    "Cho một phần bột vào túi bắt kem, cắt đầu túi vừa đủ để bóp thành sợi. Trên từng miếng giấy nến, bóp nhiều đường bột song song theo chiều dọc, sau đó bóp thêm các đường ngang đan qua để tạo miếng lưới chữ nhật. Làm từng ít bánh để các sợi không bị khô trước khi hấp.",
+    "Xếp các miếng giấy nến có bánh vào xửng, chừa khoảng cách để hơi nước lưu thông. Khi nước trong nồi sôi mạnh, đặt xửng lên, đậy kín nắp và hấp 8–10 phút. Bánh chín khi các sợi bột chuyển trong, dẻo và kết dính; lấy ra cẩn thận vì giấy và hơi nước rất nóng.",
+    "Để bánh nguội bớt rồi nhẹ tay cuộn từng miếng lại, gỡ giấy nến. Phết mỡ hành lên trên hoặc dọn ăn kèm thịt heo quay, rau sống và nước mắm chua ngọt theo khẩu vị.",
+  ],
+  tips: [
+    "Nguồn ghi phần đồ ăn kèm là ‘một ít’ và không nêu định lượng cụ thể; app để phần ăn kèm tùy chọn, không tự đặt số lượng.",
+    "Tên bánh nghệ Gò Công không có nghĩa là bánh dùng củ nghệ; công thức nguồn dùng bột nếp, bột gạo và bột năng, bánh thành phẩm trắng ngà trong.",
+  ],
+});
+banhNgheGoCong.ingredients.push(
+  { ingredientId: "scallion", sourceName: "Mỡ hành ăn kèm", quantity: null, unit: "tùy thích", optional: true, role: "optional" },
+  { ingredientId: "fish-sauce", sourceName: "Nước mắm chua ngọt ăn kèm", quantity: null, unit: "tùy thích", optional: true, role: "optional" },
+  { ingredientId: "pork", sourceName: "Thịt heo quay ăn kèm", quantity: null, unit: "tùy thích", optional: true, role: "optional" },
+);
+banhNgheGoCong.optional.push("scallion", "fish-sauce", "pork");
 
 type SauceAmount = [ingredientId: string, quantity: number, unit: string, optional?: boolean];
 const dippingSauce = (id: string, name: string, amounts: SauceAmount[], steps: string[], imageUrl: string, tips = "Nêm nếm lại theo độ mặn, chua và cay của nguyên liệu thực tế."): Recipe => {
@@ -1477,11 +1562,14 @@ export const recipes: Recipe[] = [
       ["Chuẩn bị bánh: lấy 4–5 miếng bánh tráng dai, xếp chồng lên nhau rồi bẻ thành vài đoạn nhỏ để dễ cắt. Dùng kéo cắt thành miếng vuông khoảng 3–4 cm, cho vào một tô lớn, khô. Không làm ướt bánh ở bước này.", "Pha gia vị áo bánh: trong chén nhỏ, khuấy 1–2 muỗng cà phê dầu ăn (hoặc mỡ hành) với 1 muỗng cà phê muối tôm và 1 muỗng cà phê sa tế đến khi thành hỗn hợp đỏ cam đồng nhất. Nếm một giọt, nếu muốn cay hơn thì thêm một ít sa tế; nếu sa tế đã mặn, đừng thêm muối.", "Áo gia vị: rưới khoảng một nửa hỗn hợp lên bánh tráng, dùng tay sạch có mang găng hoặc đũa đảo từ dưới lên. Rưới nốt phần còn lại và đảo/xóc thêm 1–2 phút, tách các miếng đang dính vào nhau. Bánh đạt khi từng miếng có lớp dầu mỏng, màu đều và không đọng sốt ở đáy tô. Có thể cho bánh và sốt vào túi thực phẩm sạch, chừa khoảng trống rồi xóc nhẹ thay cho trộn bằng tay.", "Chọn độ mềm: ăn kiểu khô giòn thì bỏ qua bước thêm nước. Nếu thích bánh mềm dẻo, dùng nước đã đun sôi để nguội; xịt hoặc rưới từng 1 muỗng cà phê quanh tô rồi xóc 20–30 giây. Chờ khoảng nửa phút cho bánh hút nước rồi thử một miếng. Chỉ thêm tiếp từng ít một đến khi bánh vừa mềm; tối đa khoảng 2 muỗng canh cho mẻ này, không đổ hết cùng lúc vì bánh dễ nhão và dính cục.", "Thêm topping sau cùng: cho 1 muỗng canh chà bông heo và 1 muỗng cà phê hành phi vào, đảo nhẹ để chà bông không bị vụn. Nếu dùng tép sấy, thêm khoảng 1 muỗng cà phê (hoặc tùy thích) rồi trộn thêm một lần; không cần ngâm tép vì sẽ mất độ giòn.", "Nếm thử một miếng. Thiếu cay thì thêm chút sa tế; thiếu vị mặn thì rắc từng nhúm nhỏ muối tôm rồi trộn lại. Dọn ăn ngay để hành phi, tép sấy còn thơm giòn. Nếu đã thêm nước, không để dành vì bánh nhanh mềm và topping mất độ giòn."],
       ),
     imageUrl: "/images/recipes/snacks/banh-trang-cha-bong-tep-kho.webp", servings: 2,
+    required: ["rice-paper", "oil", "shrimp-salt", "shrimp-satay", "shallot", "pork"], optional: ["dried-shrimp", "water"],
     ingredients: measured(["rice-paper", 5, "miếng"], ["oil", 1.5, "muỗng cà phê"], ["shrimp-salt", 1, "muỗng cà phê"], ["shrimp-satay", 1, "muỗng cà phê"], ["shallot", 1, "muỗng cà phê hành phi"], ["pork", 1, "muỗng canh chà bông heo"], ["dried-shrimp", 1, "muỗng cà phê tép sấy khô", true], ["water", 2, "muỗng canh nước đun sôi để nguội, chỉ dùng nếu muốn bánh mềm", true]),
     source: { type: "website", url: "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-banh-trang-cha-bong-171343", title: "Cách làm bánh tráng chà bông sa tế — FPT Shop" },
     instructionReference: recipeSource("https://hayan.vn/vao-bep/cach-lam-banh-trang-sa-te-long-an-dac-san-mien-tay-an-la-ghien-p6337.html", "Bánh tráng sa tế Long An, có tép sấy — HAY ĂN", "similar"),
   },
   ...dimSumRecipes,
+  ...tetRecipes,
+  banhNgheGoCong,
   ...dippingSauceRecipes,
 ];
 
