@@ -8,6 +8,9 @@ dist/
 # Codex workspace clone
 .codex-workspace/
 
+# Local performance traces and visual QA exports
+/artifacts/
+
 # Local Git-related file
 /FETCH_HEAD
 

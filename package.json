@@ -27,7 +27,6 @@
     "normalize:ingredients": "node scripts/normalize-ingredients.mjs",
     "dedupe:recipes": "node scripts/deduplicate-recipes.mjs",
     "validate:dataset": "node scripts/validate-dataset.mjs",
-    "index:recipes": "node scripts/build-recipe-index.mjs",
     "sync:youtube": "node scripts/sync-youtube.mjs",
     "build:meal-suggestions": "node scripts/build-meal-suggestion-index.mjs"
   },

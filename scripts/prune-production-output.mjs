@@ -18,6 +18,24 @@ for (const record of manifest.records) {
   }
 }
 
+// These paths are assembled from option data at runtime, so they do not appear
+// as complete image URLs in the bundled JavaScript for the generic scanner.
+const appSourcePath = resolve(root, "src/main.tsx");
+const appSource = await readFile(appSourcePath, "utf8").catch((error) => error?.code === "ENOENT" ? "" : Promise.reject(error));
+if (appSource) {
+  const mealIntentBlock = appSource.match(/const mealIntentOptions:[\s\S]*?=\s*\[([\s\S]*?)\n\];/);
+  if (!mealIntentBlock) throw new Error("Could not read dynamic meal intent image options from src/main.tsx");
+  for (const [, name] of mealIntentBlock[1].matchAll(/art:\s*"([a-z0-9-]+)"/g)) {
+    expectedImages.add(`images/meal-ideas/${name}.webp`);
+  }
+
+  const combinationBlock = appSource.match(/const flexibleCombinationImages:[\s\S]*?=\s*\{([\s\S]*?)\n\};/);
+  if (!combinationBlock) throw new Error("Could not read flexible combination image options from src/main.tsx");
+  for (const [, filename] of combinationBlock[1].matchAll(/:\s*"([a-z0-9-]+\.webp)"/g)) {
+    expectedImages.add(`images/recipes/flexible/combinations/${filename}`);
+  }
+}
+
 async function walk(directory) {
   const found = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
