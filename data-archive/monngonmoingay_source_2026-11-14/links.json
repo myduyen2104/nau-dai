@@ -1,8 +1,8 @@
 {
   "source": "https://monngonmoingay.com/sitemap_index.xml",
-  "generated_at": "2026-12-20T14:16:27.716116+00:00",
+  "generated_at": "2026-12-27T15:14:31.380010+00:00",
   "sitemap_count": 13,
-  "unique_recipe_url_count": 2490,
+  "unique_recipe_url_count": 2485,
   "records": [
     {
       "url": "https://monngonmoingay.com/suon-cong-nuong-rau-cu/",
@@ -2885,14 +2885,9 @@
       "sitemap": "/monan-sitemap3.xml"
     },
     {
-      "url": "https://monngonmoingay.com/bun-xi-quach-nuoc-tuong/",
-      "lastmod": "2025-06-10T02:22:41+00:00",
-      "sitemap": "/monan-sitemap3.xml"
-    },
-    {
       "url": "https://monngonmoingay.com/ca-ap-chao-vi-sa-te/",
       "lastmod": "2025-06-10T02:16:43+00:00",
-      "sitemap": "/monan-sitemap3.xml"
+      "sitemap": "/monan-sitemap4.xml"
     },
     {
       "url": "https://monngonmoingay.com/ca-basa-chien-gion-vi-chanh/",
@@ -3887,11 +3882,6 @@
     {
       "url": "https://monngonmoingay.com/canh-bi-ngoi-quan-tom/",
       "lastmod": "2025-06-06T08:13:38+00:00",
-      "sitemap": "/monan-sitemap4.xml"
-    },
-    {
-      "url": "https://monngonmoingay.com/canh-boaro-nau-dau-hu-non/",
-      "lastmod": "2025-06-06T08:12:13+00:00",
       "sitemap": "/monan-sitemap4.xml"
     },
     {
@@ -5827,7 +5817,7 @@
     {
       "url": "https://monngonmoingay.com/muc-xao-nam-huong/",
       "lastmod": "2025-05-28T19:17:53+00:00",
-      "sitemap": "/monan-sitemap6.xml"
+      "sitemap": "/monan-sitemap7.xml"
     },
     {
       "url": "https://monngonmoingay.com/muc-xao-nuoc-cot-dua/",
@@ -6817,16 +6807,6 @@
     {
       "url": "https://monngonmoingay.com/xoi-ga-chien/",
       "lastmod": "2025-05-27T02:20:00+00:00",
-      "sitemap": "/monan-sitemap7.xml"
-    },
-    {
-      "url": "https://monngonmoingay.com/xoi-tom-cu-sen/",
-      "lastmod": "2025-05-27T02:19:41+00:00",
-      "sitemap": "/monan-sitemap7.xml"
-    },
-    {
-      "url": "https://monngonmoingay.com/xuc-xich-ech/",
-      "lastmod": "2025-05-27T02:15:01+00:00",
       "sitemap": "/monan-sitemap7.xml"
     },
     {
@@ -9742,11 +9722,6 @@
     {
       "url": "https://monngonmoingay.com/tom-xot-nu-bach-hoa/",
       "lastmod": "2024-04-15T03:48:39+00:00",
-      "sitemap": "/monan-sitemap10.xml"
-    },
-    {
-      "url": "https://monngonmoingay.com/lau-bau-cua/",
-      "lastmod": "2024-04-15T03:14:31+00:00",
       "sitemap": "/monan-sitemap10.xml"
     },
     {
